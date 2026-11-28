@@ -1,0 +1,1705 @@
+# build_static_pages.py
+# Genera index.html estático autocontenido para GitHub Pages con soporte completo
+# de Modo Claro (Paper) / Modo Oscuro (Monolith), Carrusel con Trackpad,
+# Simuladores HTML5 Canvas (Wheeler, Planck/GUP, Dirac, Feynman) y Gráficos Plotly.js.
+
+import json
+import html
+from pathlib import Path
+from components_fisica import (
+    get_wheeler_sim_html,
+    get_planck_sim_html,
+    get_dirac_sim_html,
+    get_propagator_sim_html,
+)
+
+# Importamos HISTORICAL_MILESTONES extrayéndolo de gemelo_digital_app
+import ast
+
+app_code = Path("gemelo_digital_app.py").read_text(encoding="utf-8")
+start_marker = "HISTORICAL_MILESTONES = ["
+start_idx = app_code.index(start_marker)
+end_marker = "\ndef render_timeline_landing"
+end_idx = app_code.index(end_marker, start_idx)
+milestones_namespace = {}
+exec(app_code[start_idx:end_idx], milestones_namespace)
+HISTORICAL_MILESTONES = milestones_namespace["HISTORICAL_MILESTONES"]
+
+# Pre-generamos los HTML de los 4 simuladores en versión clara y oscura para inyectarlos en iframes srcdoc
+SIMS = {
+    "wheeler_light": get_wheeler_sim_html(is_light=True),
+    "wheeler_dark": get_wheeler_sim_html(is_light=False),
+    "planck_light": get_planck_sim_html(is_light=True),
+    "planck_dark": get_planck_sim_html(is_light=False),
+    "dirac_light": get_dirac_sim_html(is_light=True),
+    "dirac_dark": get_dirac_sim_html(is_light=False),
+    "prop_light": get_propagator_sim_html(is_light=True),
+    "prop_dark": get_propagator_sim_html(is_light=False),
+}
+
+index_html = """<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SYNTHESIS LAB · Instituto de Física Teórica & Gemelo Digital</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <style>
+    :root[data-theme="light"] {{
+      --bg-app: #F8FAFC;
+      --bg-gradient: radial-gradient(circle at 50% 0%, rgba(2, 132, 199, 0.04) 0%, transparent 60%), linear-gradient(180deg, #FAFBFD 0%, #F1F5F9 100%);
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F8FAFC;
+      --bg-track: #F1F5F9;
+      --bg-pill-group: #E2E8F0;
+      --border-pill-group: #CBD5E1;
+      --pill-active-bg: #0F172A;
+      --pill-active-text: #FFFFFF;
+      --pill-inactive-text: #475569;
+      --border-card: #E2E8F0;
+      --shadow-card: 0 4px 20px rgba(15, 23, 42, 0.04);
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --accent: #0284C7;
+      --accent-soft: #E0F2FE;
+      --accent-text: #0369A1;
+      --quote-bg: #F8FAFC;
+      --quote-border: #0F172A;
+      --note-bg: #F0F9FF;
+      --note-border: #0284C7;
+      --note-text: #0369A1;
+      --btn-primary-bg: #0F172A;
+      --btn-primary-text: #FFFFFF;
+      --btn-sec-bg: #FFFFFF;
+      --btn-sec-text: #334155;
+      --btn-sec-border: #CBD5E1;
+    }}
+
+    :root[data-theme="dark"] {{
+      --bg-app: #04070D;
+      --bg-gradient: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08) 0%, transparent 55%), linear-gradient(180deg, #04070D 0%, #070C16 100%);
+      --bg-card: rgba(8, 13, 24, 0.85);
+      --bg-subtle: rgba(12, 19, 34, 0.72);
+      --bg-track: rgba(5, 9, 17, 0.78);
+      --bg-pill-group: rgba(9, 14, 24, 0.85);
+      --border-pill-group: rgba(255, 255, 255, 0.09);
+      --pill-active-bg: #FFFFFF;
+      --pill-active-text: #090D16;
+      --pill-inactive-text: #94A3B8;
+      --border-card: rgba(255, 255, 255, 0.09);
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.55);
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-text: #7DD3FC;
+      --quote-bg: rgba(255, 255, 255, 0.03);
+      --quote-border: #38BDF8;
+      --note-bg: rgba(56, 189, 248, 0.07);
+      --note-border: #38BDF8;
+      --note-text: #E2E8F0;
+      --btn-primary-bg: #F8FAFC;
+      --btn-primary-text: #090D16;
+      --btn-sec-bg: rgba(15, 23, 42, 0.7);
+      --btn-sec-text: #CBD5E1;
+      --btn-sec-border: rgba(255, 255, 255, 0.12);
+    }}
+
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      background-color: var(--bg-app);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 18px 28px 60px 28px;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }}
+    .container {{
+      max-width: 1280px;
+      margin: 0 auto;
+    }}
+
+    /* TOP HEADER */
+    .top-header {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-card);
+    }}
+    .brand {{
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }}
+    .brand-logo {{
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }}
+    .brand-sub {{
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }}
+
+    /* SEGMENTED CONTROLS */
+    .segmented-group {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-pill-group);
+      border: 1px solid var(--border-pill-group);
+      border-radius: 12px;
+      padding: 4px;
+    }}
+    .seg-btn {{
+      background: transparent;
+      color: var(--pill-inactive-text);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }}
+    .seg-btn:hover {{
+      color: var(--text-primary);
+    }}
+    .seg-btn.active {{
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }}
+
+    /* MASTHEAD */
+    .paper-masthead {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 28px 34px 24px 34px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }}
+    .paper-pretitle {{
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }}
+    .paper-headline {{
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+    }}
+    .paper-byline {{
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 10px 0;
+      margin-bottom: 14px;
+      border-top: 1px solid var(--border-card);
+      border-bottom: 1px solid var(--border-card);
+    }}
+    .paper-byline b {{ color: var(--text-primary); }}
+    .paper-abstract {{
+      background: var(--bg-subtle);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      line-height: 1.72;
+      color: var(--text-secondary);
+    }}
+    .paper-abstract b {{ color: var(--text-primary); }}
+
+    /* CARRUSEL HORIZONTAL SUPERIOR (ANTES DE LAS DOS COLUMNAS) */
+    .carousel-shell {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 18px;
+      padding: 18px 20px 16px 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 24px;
+      position: relative;
+    }}
+    .carousel-topbar {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }}
+    .carousel-counter {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+    }}
+    .pad-hint {{
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-track);
+      border: 1px solid var(--border-card);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 500;
+    }}
+    .year-nodes-bar {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 14px;
+      padding: 6px 8px;
+      background: var(--bg-track);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }}
+    .year-nodes-bar::-webkit-scrollbar {{ display: none; }}
+    .year-node {{
+      flex: 1 0 auto;
+      text-align: center;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      user-select: none;
+    }}
+    .year-node:hover {{ color: var(--text-primary); background: var(--bg-card); }}
+    .year-node.active {{
+      background: var(--accent);
+      color: #FFFFFF;
+      font-weight: 700;
+    }}
+
+    .carousel-viewport-wrap {{
+      position: relative;
+      background: var(--bg-track);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      overflow: hidden;
+    }}
+    .carousel-track {{
+      display: flex;
+      align-items: stretch;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px calc(50% - 175px);
+      scrollbar-width: none;
+      cursor: grab;
+    }}
+    .carousel-track:active {{ cursor: grabbing; }}
+    .carousel-track::-webkit-scrollbar {{ display: none; }}
+
+    .carousel-card {{
+      flex: 0 0 350px;
+      scroll-snap-align: center;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+      transform: scale(0.92);
+      opacity: 0.52;
+    }}
+    .carousel-card:hover {{ opacity: 0.85; }}
+    .carousel-card.active {{
+      transform: scale(1.03);
+      opacity: 1;
+      border-color: var(--accent);
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.18);
+    }}
+    .c-thumb {{
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      object-fit: cover;
+      object-position: top center;
+      flex-shrink: 0;
+      border: 1px solid var(--border-card);
+    }}
+    .c-body {{ min-width: 0; flex: 1; }}
+    .c-meta-top {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }}
+    .c-year {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--accent);
+    }}
+    .c-focus-pill {{
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      opacity: 0;
+    }}
+    .carousel-card.active .c-focus-pill {{ opacity: 1; }}
+    .c-author {{
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 3px;
+    }}
+    .c-work {{
+      font-size: 12px;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      line-height: 1.35;
+    }}
+    .nav-paddle {{
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      color: var(--text-primary);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }}
+    .nav-paddle:hover {{ background: var(--accent); color: #FFFFFF; }}
+    .nav-paddle.left {{ left: 10px; }}
+    .nav-paddle.right {{ right: 10px; }}
+
+    /* TWO-COLUMN GRID */
+    .two-col-grid {{
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 26px;
+      align-items: start;
+    }}
+    .two-col-equal {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }}
+    @media (max-width: 900px) {{
+      .two-col-grid, .two-col-equal {{ grid-template-columns: 1fr; }}
+    }}
+
+    /* CARDS & BOXES */
+    .paper-prose-card {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 14px;
+    }}
+    .paper-prose-card h3 {{
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 6px 0 12px 0;
+      letter-spacing: -0.015em;
+    }}
+    .paper-prose-card p {{
+      font-size: 14.5px;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }}
+    .paper-prose-card p:last-child {{ margin-bottom: 0; }}
+    .paper-prose-card b {{ color: var(--text-primary); }}
+
+    .math-display {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 12px 0;
+      overflow-x: auto;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }}
+
+    .paper-quote {{
+      background: var(--quote-bg);
+      border-left: 3px solid var(--quote-border);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-style: italic;
+      font-size: 14.5px;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }}
+    .paper-note {{
+      background: var(--note-bg);
+      border-left: 3px solid var(--note-border);
+      border-radius: 0 10px 10px 0;
+      padding: 14px 18px;
+      margin: 14px 0;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--note-text);
+    }}
+    .paper-figure-header {{
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }}
+    .paper-figure-body {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      padding: 10px;
+    }}
+    .paper-figure-caption {{
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+    }}
+    .paper-figure-caption b {{ color: var(--text-primary); }}
+
+    .metrics-grid {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0;
+    }}
+    .metric-card {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }}
+    .metric-lbl {{
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }}
+    .metric-val {{
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }}
+    .metric-delta {{
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--accent);
+      margin-top: 2px;
+    }}
+
+    /* LAB PORTAL CARDS */
+    .lab-portal-card {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s ease, border-color 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }}
+    .lab-portal-card:hover {{
+      transform: translateY(-3px);
+      border-color: var(--accent);
+    }}
+    .lab-portal-icon {{ font-size: 32px; margin-bottom: 10px; display: inline-block; }}
+    .lab-portal-title {{ font-size: 18px; font-weight: 800; color: var(--text-primary); margin-bottom: 8px; }}
+    .lab-portal-tags {{ display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }}
+    .lab-portal-tag {{
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-track);
+      color: var(--accent-text);
+      border: 1px solid var(--border-card);
+    }}
+    .lab-portal-desc {{
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }}
+
+    /* BUTTONS */
+    .btn-primary {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border: 1px solid var(--btn-primary-bg);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }}
+    .btn-primary:hover {{ opacity: 0.92; transform: translateY(-1px); }}
+    .btn-secondary {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      border: 1px solid var(--btn-sec-border);
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }}
+    .btn-secondary:hover {{ border-color: var(--accent); color: var(--text-primary); }}
+
+    /* FORCING BAR */
+    .forcing-bar {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 14px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      align-items: center;
+    }}
+    @media (max-width: 900px) {{
+      .forcing-bar {{ grid-template-columns: 1fr 1fr; }}
+    }}
+    .forcing-item label {{
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }}
+    .forcing-item input[type=range], .forcing-item select {{
+      width: 100%;
+      accent-color: var(--accent);
+    }}
+    .forcing-item select {{
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-card);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12.5px;
+    }}
+
+    .view-section {{ display: none; }}
+    .view-section.active {{ display: block; }}
+    .sub-view {{ display: none; }}
+    .sub-view.active {{ display: block; }}
+
+    .split-section-divider {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 8px 0 18px 0;
+    }}
+    .split-line {{ flex: 1; height: 1px; background: var(--border-card); }}
+    .split-label {{
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }}
+    iframe.sim-frame {{
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+    }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- CABECERA SUPERIOR + SELECTOR DE TEMA -->
+    <header class="top-header">
+      <div class="brand">
+        <span class="brand-logo">SYNTHESIS LAB</span>
+        <span class="brand-sub">· INSTITUTO DE FÍSICA TEÓRICA</span>
+      </div>
+      <div class="segmented-group" id="theme-switcher">
+        <button class="seg-btn active" data-theme-val="light" onclick="setTheme('light')">☀️ Versión Clara (Paper)</button>
+        <button class="seg-btn" data-theme-val="dark" onclick="setTheme('dark')">🌙 Modo Oscuro (Monolith)</button>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN PRINCIPAL DE DIVISIONES -->
+    <div style="margin-bottom: 18px;">
+      <div class="segmented-group" id="main-nav">
+        <button class="seg-btn active" data-div="timeline" onclick="switchDivision('timeline')">📜 Cronología (Inicio)</button>
+        <button class="seg-btn" data-div="optica" onclick="switchDivision('optica')">🌿 1. Ecología y Luz</button>
+        <button class="seg-btn" data-div="bioacustica" onclick="switchDivision('bioacustica')">🔊 2. Bioacústica</button>
+        <button class="seg-btn" data-div="informacional" onclick="switchDivision('informacional')">🌐 3. Campos Informacionales</button>
+        <button class="seg-btn" data-div="fundamental" onclick="switchDivision('fundamental')">⚛️ 4. Física Fundamental</button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN CARRUSEL + TARJETAS LAB
+         ===================================================================== -->
+    <section id="view-timeline" class="view-section active">
+      <div class="paper-masthead">
+        <div class="paper-pretitle">ARCHIVO HISTÓRICO INTERACTIVO · HISTORIA & FILOSOFÍA DE LA FÍSICA</div>
+        <h1 class="paper-headline">Los Grandes Momentos de la Física: De los Principia de Newton al Espaciotiempo Cuántico</h1>
+        <div class="paper-byline">
+          <b>Curaduría Histórica:</b> Cambridge Digital Library · Princeton Einstein Papers · Royal Society · Lorentz Institute · Nobel Foundation &nbsp;|&nbsp;
+          <b>Archivo:</b> Fuentes Primarias Abiertas
+        </div>
+        <div class="paper-abstract">
+          <b>Abstract:</b> Cronología interactiva en formato carrusel de las doce revoluciones paradigmáticas que transformaron nuestra comprensión del cosmos. Desliza horizontalmente con dos dedos sobre el carrusel para recorrer las épocas: cada hito actualiza instantáneamente el expediente en dos columnas con iconografía de época, análisis conceptual, ecuaciones en KaTeX y acceso directo a los manuscritos originales.
+        </div>
+      </div>
+
+      <!-- 1. CARRUSEL HORIZONTAL A ANCHO COMPLETO (ARRIBA DE LAS DOS COLUMNAS) -->
+      <div class="carousel-shell" id="carousel-shell">
+        <div class="carousel-topbar">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="paper-pretitle" style="margin:0;">CARRUSEL HISTÓRICO INTERACTIVO</span>
+            <span class="carousel-counter" id="slide-counter">01 / 12</span>
+          </div>
+          <div class="pad-hint">⟷ Desliza horizontalmente con dos dedos en el trackpad para cambiar de hito</div>
+        </div>
+        <div class="year-nodes-bar" id="year-nodes"></div>
+        <div class="carousel-viewport-wrap">
+          <button class="nav-paddle left" onclick="scrollToSlide(activeIndex - 1)" title="Hito anterior">‹</button>
+          <div class="carousel-track" id="carousel-track"></div>
+          <button class="nav-paddle right" onclick="scrollToSlide(activeIndex + 1)" title="Siguiente hito">›</button>
+        </div>
+      </div>
+
+      <!-- 2. DIVISOR ANTES DE PARTIR EN DOS COLUMNAS -->
+      <div class="split-section-divider">
+        <div class="split-line"></div>
+        <div class="split-label" id="split-label">EXPEDIENTE DOCUMENTAL EN DOS COLUMNAS · 1687 SIR ISAAC NEWTON</div>
+        <div class="split-line"></div>
+      </div>
+
+      <!-- 3. EXPEDIENTE EN DOS COLUMNAS -->
+      <div class="two-col-grid">
+        <div>
+          <div class="paper-prose-card" style="padding:0; overflow:hidden;">
+            <img id="detail-img" src="" alt="" style="width:100%; height:360px; object-fit:cover; object-position:top center; display:block; border-bottom:1px solid var(--border-card);">
+            <div id="detail-caption" style="padding:12px 16px; font-size:12.5px; color:var(--text-muted); font-style:italic;"></div>
+          </div>
+          <div style="margin: 12px 0;">
+            <a id="detail-link" href="#" target="_blank" class="btn-primary"></a>
+          </div>
+          <blockquote id="detail-quote" class="paper-quote"></blockquote>
+        </div>
+
+        <div>
+          <div class="paper-prose-card">
+            <div id="detail-pretitle" class="paper-pretitle"></div>
+            <h3 id="detail-headline"></h3>
+            <div id="detail-work" style="font-size:14.5px; font-weight:700; margin-bottom:12px;"></div>
+            <p id="detail-summary"></p>
+          </div>
+          <div class="paper-prose-card">
+            <div class="paper-pretitle">FORMULACIÓN MATEMÁTICA NUCLEAR</div>
+            <div id="detail-math" class="math-display"></div>
+            <p id="detail-eq-notes" style="font-size:13px; color:var(--text-muted); margin-top:8px;"></p>
+          </div>
+          <div class="paper-note">
+            <b>Legado Histórico & Trascendencia:</b> <span id="detail-legacy"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SECCIONES DEL LABORATORIO COMO TARJETAS / BOTONES EN DOS COLUMNAS -->
+      <div style="border-bottom: 1px solid var(--border-card); margin: 40px 0 26px 0;"></div>
+      <div style="margin-bottom: 22px;">
+        <div class="paper-pretitle">INSTITUTO DE FÍSICA TEÓRICA & MODELACIÓN COMPUTACIONAL</div>
+        <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 8px;">Divisiones del Laboratorio Científico</h2>
+        <p style="color: var(--text-muted); font-size: 14.5px;">Explora las cuatro divisiones de investigación de frontera. Cada área integra gemelos digitales en tiempo real, formulación matemática rigurosa y simuladores interactivos:</p>
+      </div>
+
+      <div class="two-col-equal">
+        <div class="lab-portal-card">
+          <div>
+            <span class="lab-portal-icon">🌿</span>
+            <div class="lab-portal-title">División 1 · Ecología & Óptica Cuántica</div>
+            <div class="lab-portal-tags">
+              <span class="lab-portal-tag">PROSPECT-SAIL</span>
+              <span class="lab-portal-tag">SIF Fraunhofer 760nm</span>
+              <span class="lab-portal-tag">Termodinámica TSEB</span>
+              <span class="lab-portal-tag">Weibull PLC</span>
+            </div>
+            <div class="lab-portal-desc">Gemelo digital agroecológico multiescala. Inversión espectral de reflectancia foliar, balance de calor latente desacoplado y modelo de fractura elástica del agua en xilema bajo tensión negativa metaestable.</div>
+          </div>
+          <button class="btn-primary" onclick="switchDivision('optica')">🌿 Explorar Ecología y Luz →</button>
+        </div>
+
+        <div class="lab-portal-card">
+          <div>
+            <span class="lab-portal-icon">🔊</span>
+            <div class="lab-portal-title">División 2 · Bioacústica Vegetal & Fonones</div>
+            <div class="lab-portal-tags">
+              <span class="lab-portal-tag">UAE 100-350 kHz</span>
+              <span class="lab-portal-tag">Wavelet CWT db4</span>
+              <span class="lab-portal-tag">Cristal Fonónico</span>
+              <span class="lab-portal-tag">Anisotropía</span>
+            </div>
+            <div class="lab-portal-desc">Mecano-acústica de la ruptura de meniscos capilares en árboles vivos. Detección no destructiva de emisiones ultrasónicas, discriminación de ruido ambiental mediante ondículas y tensores de elasticidad vascular.</div>
+          </div>
+          <button class="btn-primary" onclick="switchDivision('bioacustica')">🔊 Explorar Bioacústica Vegetal →</button>
+        </div>
+
+        <div class="lab-portal-card">
+          <div>
+            <span class="lab-portal-icon">🌐</span>
+            <div class="lab-portal-title">División 3 · Campos Informacionales & Complejidad</div>
+            <div class="lab-portal-tags">
+              <span class="lab-portal-tag">Estructuras Disipativas</span>
+              <span class="lab-portal-tag">Prigogine σ</span>
+              <span class="lab-portal-tag">Schreiber Transfer Entropy</span>
+              <span class="lab-portal-tag">Friston Free Energy</span>
+            </div>
+            <div class="lab-portal-desc">Termodinámica fuera del equilibrio en redes biológicas. Mínima disipación entrópica, enrutamiento causal asimétrico suelo-tallo-follaje y minimización de energía libre variacional para la coherencia del ecosistema.</div>
+          </div>
+          <button class="btn-primary" onclick="switchDivision('informacional')">🌐 Explorar Campos Informacionales →</button>
+        </div>
+
+        <div class="lab-portal-card">
+          <div>
+            <span class="lab-portal-icon">⚛️</span>
+            <div class="lab-portal-title">División 4 · Física Fundamental & QED</div>
+            <div class="lab-portal-tags">
+              <span class="lab-portal-tag">Wheeler 1940</span>
+              <span class="lab-portal-tag">Planck GUP</span>
+              <span class="lab-portal-tag">Ecuación de Dirac</span>
+              <span class="lab-portal-tag">Propagador SF iε</span>
+            </div>
+            <div class="lab-portal-desc">Monografía interactiva sobre el universo de un solo electrón con 4 simuladores en tiempo real: corte espacial de Cauchy en Minkowski, microscopio cuántico-gravitacional, fase relativista de Dirac y polos causales de Feynman.</div>
+          </div>
+          <button class="btn-primary" onclick="switchDivision('fundamental')">⚛️ Explorar Física Fundamental →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 1: ECOLOGÍA Y LUZ (GEMELO DIGITAL BIOFÍSICO)
+         ===================================================================== -->
+    <section id="view-optica" class="view-section">
+      <button class="btn-secondary" onclick="switchDivision('timeline')">🏛️ ← Volver a Cronología (Landing)</button>
+
+      <div class="forcing-bar">
+        <div class="forcing-item">
+          <label>Especie Vegetal</label>
+          <select id="opt-especie" onchange="updateOptica()">
+            <option value="avellano">Avellano europeo</option>
+            <option value="vid">Vid Cabernet</option>
+            <option value="cerezo">Cerezo Bing</option>
+          </select>
+        </div>
+        <div class="forcing-item">
+          <label>Ψ_50 Letal: <span id="lbl-psi50">-2.8</span> MPa</label>
+          <input type="range" id="opt-psi50" min="-5.0" max="-1.0" step="0.1" value="-2.8" oninput="updateOptica()">
+        </div>
+        <div class="forcing-item">
+          <label>VPD Aire: <span id="lbl-vpd">3.6</span> kPa</label>
+          <input type="range" id="opt-vpd" min="0.5" max="6.0" step="0.1" value="3.6" oninput="updateOptica()">
+        </div>
+        <div class="forcing-item">
+          <label>Radiación Rg: <span id="lbl-rg">920</span> W/m²</label>
+          <input type="range" id="opt-rg" min="100" max="1100" step="20" value="920" oninput="updateOptica()">
+        </div>
+        <div class="forcing-item">
+          <label>Ψ Suelo: <span id="lbl-psisoil">-0.42</span> MPa</label>
+          <input type="range" id="opt-psisoil" min="-2.5" max="-0.02" step="0.02" value="-0.42" oninput="updateOptica()">
+        </div>
+      </div>
+
+      <div class="paper-masthead">
+        <div class="paper-pretitle">MONOGRAFÍA CIENTÍFICA INTERACTIVA · BIOFÍSICA VEGETAL & TRANSFERENCIA RADIATIVA</div>
+        <h1 class="paper-headline">Gemelo Digital Biofísico: Acoplamiento Cuántico-Hidráulico del Continuo Suelo-Planta-Atmósfera</h1>
+        <div class="paper-byline">
+          <b>Marco Teórico:</b> Jacquemoud & Baret (PROSPECT) · Verhoef (SAIL) · Norman & Kustas (TSEB) · Tyree & Sperry (Xylem Cavitation) &nbsp;|&nbsp;
+          <b>Afiliación:</b> Wageningen · NASA-JPL · Caltech
+        </div>
+        <div class="paper-abstract">
+          <b>Abstract:</b> Formulación unificada del gemelo digital agroecológico a partir de principios físicos primeros. Se resuelve simultáneamente la transferencia radiativa foliar (PROSPECT-SAIL), la competencia de desexcitación cuántica de excitones en el Fotosistema II (Fluorescencia Solar Inducida SIF), el balance energético de dos fuentes (TSEB) y la pérdida de conductividad hidráulica en el xilema bajo tensión negativa metaestable.
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div class="segmented-group" id="optica-nav">
+          <button class="seg-btn active" onclick="switchSub('optica', 0, this)">Síntesis · Gemelo Digital Unificado</button>
+          <button class="seg-btn" onclick="switchSub('optica', 1, this)">Área 1 · Óptica Cuántica (PROSPECT-SAIL)</button>
+          <button class="seg-btn" onclick="switchSub('optica', 2, this)">Área 2 · Fotoquímica & SIF</button>
+          <button class="seg-btn" onclick="switchSub('optica', 3, this)">Área 3 · Termodinámica TSEB</button>
+          <button class="seg-btn" onclick="switchSub('optica', 4, this)">Área 4 · Hidráulica & Cavitación</button>
+        </div>
+      </div>
+
+      <!-- Sub 0: Síntesis -->
+      <div id="optica-sub-0" class="sub-view active">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SÍNTESIS EJECUTIVA · CONTINUO SUELO-PLANTA-ATMÓSFERA (SPAC)</div>
+              <h3>Gobierno Hidráulico y Termodinámico del Dosel</h3>
+              <p>El transporte de agua desde la rizósfera hasta la atmósfera obedece a la caída de potencial químico a través de resistencias hidráulicas acopladas en serie. La planta regula su conductancia estomática \\(g_s\\) para maximizar la asimilación de carbono evitando cruzar el umbral de fractura capilar \\(\\Psi_{{50}}\\).</p>
+            </div>
+            <div class="math-display">$$J_w = -K_{{\\text{{xilema}}}}(\\Psi) \\frac{{\\partial \\Psi}}{{\\partial z}} = \\frac{{\\Psi_{{\\text{{suelo}}}} - \\Psi_{{\\text{{tallo}}}}}}{{R_{{\\text{{raíz}}}} + R_{{\\text{{xilema}}}}}}, \\qquad \\Phi_{{\\text{{PSII}}}} + \\Phi_{{\\text{{NPQ}}}} + \\Phi_{{\\text{{SIF}}}} = 1$$</div>
+            <div class="metrics-grid">
+              <div class="metric-card"><div class="metric-lbl">Potencial Xilema (Ψ_stem)</div><div class="metric-val" id="m-psistem">-1.48 MPa</div><div class="metric-delta" id="m-hsm">HSM: +1.32 MPa</div></div>
+              <div class="metric-card"><div class="metric-lbl">Pérdida Conductividad (PLC)</div><div class="metric-val" id="m-plc">1.4 %</div><div class="metric-delta">Weibull Sigmoide</div></div>
+              <div class="metric-card"><div class="metric-lbl">Conductancia Pura (g_s)</div><div class="metric-val" id="m-gs">0.320 mol/m²s</div><div class="metric-delta" id="m-tc">T_canopia: 30.8 °C</div></div>
+              <div class="metric-card"><div class="metric-lbl">Rendimiento Cuántico Φ_PSII</div><div class="metric-val" id="m-phipsii">0.680</div><div class="metric-delta" id="m-phisif">Φ_SIF: 0.032</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 1.1 · PERFIL DE POTENCIAL HÍDRICO SPAC & CURVA WEIBULL</span><span>ACOPLAMIENTO EN TIEMPO REAL</span></div>
+            <div class="paper-figure-body"><div id="plot-opt-spac" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Diagnóstico del Gemelo Digital:</b> Caída de potencial hídrico desde el suelo hasta la hoja y posición operativa instantánea sobre la curva de vulnerabilidad a la cavitación.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 1: PROSPECT-SAIL -->
+      <div id="optica-sub-1" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 1.1 · TRANSFERENCIA RADIATIVA FOLIAR</div>
+              <h3>Inversión Espectral PROSPECT-D + 4SAIL</h3>
+              <p>La hoja se modela como una pila de \\(N\\) placas dieléctricas separadas por espacios de aire intercelulares. Los coeficientes de absorción específica de clorofila \\(C_{{ab}}\\), agua equivalente \\(EWT\\) y materia seca \\(LMA\\) determinan la reflectancia hemisférica direccional \\(R(\\lambda)\\).</p>
+            </div>
+            <div class="math-display">$$k(\\lambda) = \\frac{{C_{{ab}} k_{{ab}}(\\lambda) + C_w k_w(\\lambda) + C_m k_m(\\lambda)}}{{N}}, \\qquad R(\\lambda) = f\\big(N, C_{{ab}}, EWT, LMA, LAI\\big)$$</div>
+            <div class="paper-note"><b>Detección Precoz en SWIR (1450 y 1940 nm):</b> Las bandas de absorción vibracional del enlace O–H en el infrarrojo de onda corta detectan la caída de contenido hídrico foliar antes de que se degrade la clorofila en el espectro visible.</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 1.2 · ESPECTRO CONTINUO DE REFLECTANCIA R(λ)</span><span>PROSPECT-SAIL (400 - 2400 NM)</span></div>
+            <div class="paper-figure-body"><div id="plot-opt-rtm" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Firma multiespectral:</b> El borde rojo (<i>Red-Edge</i> a 715 nm) y los valles hídricos SWIR responden dinámicamente al potencial del suelo y la turgencia foliar.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 2: Fotoquímica & SIF -->
+      <div id="optica-sub-2" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 1.2 · FOTOQUÍMICA CUÁNTICA & SIF</div>
+              <h3>Ley de Conservación de Excitones en el Fotosistema II</h3>
+              <p>Todo fotón absorbido por la antena de clorofila sigue tres vías cuánticas competitivas: transporte electrónico fotoquímico (\\(\\Phi_{{\\text{{PSII}}}}\\)), disipación térmica regulada por el ciclo de las xantofilas (\\(\\Phi_{{\\text{{NPQ}}}}\\)) o reemisión radiativa como Fluorescencia Solar Inducida (\\(\\Phi_{{\\text{{SIF}}}}\\)).</p>
+            </div>
+            <div class="math-display">$$\\Phi_{{\\text{{PSII}}}} + \\Phi_{{\\text{{NPQ}}}} + \\Phi_{{\\text{{SIF}}}} = 1, \\qquad \\text{{SIF}}(\\lambda) = \\text{{PAR}} \\cdot f_{{\\text{{APAR}}}} \\cdot \\Phi_{{\\text{{SIF}}}}(\\lambda) \\cdot f_{{\\text{{esc}}}}(\\lambda)$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 1.3 · ESPECTRO DE EMISIÓN DE FLUORESCENCIA SIF</span><span>LÍNEAS FRAUNHOFER O2-B (687 NM) Y O2-A (760 NM)</span></div>
+            <div class="paper-figure-body"><div id="plot-opt-sif" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Diagnóstico cuántico temprano:</b> Los dobletes de emisión a 685 nm y 740 nm revelan el bloqueo del aceptor \\(Q_A\\) por cierre estomático 48–72 h antes del amarilleamiento foliar.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 3: TSEB -->
+      <div id="optica-sub-3" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 1.3 · BALANCE ENERGÉTICO DE DOS FUENTES (TSEB)</div>
+              <h3>Desacople Térmico Suelo-Dosel y Conductancia Pura</h3>
+              <p>El modelo Two-Source Energy Balance (Norman & Kustas) separa la radiancia térmica del suelo desnudo caliente de la temperatura real de la canopia \\(T_c\\), invirtiendo la conductancia estomática \\(g_s\\) sin recurrir a factores empíricos \\(K_c\\).</p>
+            </div>
+            <div class="math-display">$$R_{{n,c}} = H_c + \\lambda \\mathcal{{T}}_r, \\qquad R_{{n,s}} = H_s + G + \\lambda E_s$$</div>
+            <div class="math-display">$$g_s = \\frac{{1}}{{(R_{{\\text{{canopy}}}} / \\text{{LAI}})}} \\times \\left( \\frac{{P_{{\\text{{atm}}}}}}{{R_{{\\text{{gas}}}} T_c}} \\right)$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 1.4 · PARTICIÓN DE FLUJOS ENERGÉTICOS TSEB</span><span>BALANCE RADIATIVO SUELO-DOSEL (W/M²)</span></div>
+            <div class="paper-figure-body"><div id="plot-opt-tseb" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Desacople radiativo:</b> La canopia sana convierte la radiación neta en calor latente transpiratorio (\\(\\lambda \\mathcal{{T}}_r\\)), mientras que el suelo seco la disipa como calor sensible (\\(H_s\\)).</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub 4: Hidráulica & Cavitación -->
+      <div id="optica-sub-4" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 1.4 · DINÁMICA DE FRACTURA EN AGUA METAESTABLE</div>
+              <h3>Cavitación por Air-Seeding y Margen de Seguridad (HSM)</h3>
+              <p>La savia xilemática asciende bajo presiones absolutas negativas (\\(\\Psi < 0\\text{{ MPa}}\\)). Cuando la diferencia de presión a través de las membranas de las punteaduras supera la presión capilar de Young-Laplace, una microburbuja nuclea la embolia del vaso:</p>
+            </div>
+            <div class="math-display">$$\\Delta P_{{\\text{{crit}}}} = -\\frac{{4 \\gamma \\cos\\theta}}{{d_{{\\text{{poro}}}}}}, \\qquad \\text{{PLC}}(\\Psi) = \\frac{{100}}{{1 + \\exp\\big[a(\\Psi_{{\\text{{stem}}}} - \\Psi_{{50}})\\big]}}$$</div>
+            <div class="paper-note"><b>Umbral de Colapso Vascular:</b> Mantener \\(\\text{{HSM}} = \\Psi_{{\\text{{stem}}}} - \\Psi_{{50}} > +0.60\\text{{ MPa}}\\) previene el fallo hidráulico irreversible del árbol.</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 1.5 · CURVA DE VULNERABILIDAD WEIBULL-PAMMENTER</span><span>PÉRDIDA DE CONDUCTIVIDAD PLC (%)</span></div>
+            <div class="paper-figure-body"><div id="plot-opt-weibull" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Estado vascular instantáneo:</b> El marcador rojo indica el punto de operación actual del xilema respecto al umbral letal \\(\\Psi_{{50}}\\).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 2: BIOACÚSTICA VEGETAL & FONONES
+         ===================================================================== -->
+    <section id="view-bioacustica" class="view-section">
+      <button class="btn-secondary" onclick="switchDivision('timeline')">🏛️ ← Volver a Cronología (Landing)</button>
+
+      <div class="paper-masthead">
+        <div class="paper-pretitle">MONOGRAFÍA CIENTÍFICA INTERACTIVA · BIOFÍSICA FONÓNICA & TRANSDUCCIÓN ACÚSTICA</div>
+        <h1 class="paper-headline">Bioacústica Vegetal & Emisión Acústica Ultrasónica: Detección Precoz de Cavitación y Resonancias Celulares</h1>
+        <div class="paper-byline">
+          <b>Marco Teórico:</b> J. A. Milburn (1966) · M. T. Tyree & M. A. Dixon (1983) · Monica Gagliano (2012) · Alexandre Ponomarenko (2014) &nbsp;|&nbsp;
+          <b>Afiliación:</b> Université Grenoble Alpes · Tel Aviv Plant Acoustics · Caltech
+        </div>
+        <div class="paper-abstract">
+          <b>Abstract:</b> Investigación mecano-acústica y fonónica de las emisiones acústicas ultrasónicas (UAE, \\(100 - 1000\\text{{ kHz}}\\)) provocadas por la fractura elástica de la columna de agua bajo tensión metaestable en los microvasos xilemáticos.
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div class="segmented-group">
+          <button class="seg-btn active" onclick="switchSub('bio', 0, this)">Capítulo 1 · Eventos UAE & Ruptura de Meniscos</button>
+          <button class="seg-btn" onclick="switchSub('bio', 1, this)">Capítulo 2 · Análisis Tiempo-Frecuencia Wavelet</button>
+          <button class="seg-btn" onclick="switchSub('bio', 2, this)">Capítulo 3 · Guías de Onda Fonónicas Anisótropas</button>
+        </div>
+      </div>
+
+      <div id="bio-sub-0" class="sub-view active">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 2.1 · MECÁNICA DEL CHASQUIDO ULTRASÓNICO</div>
+              <h3>Física del Pulso de Cavitación en Microvasos</h3>
+              <p>Al romperse el menisco capilar dentro de una traqueida, la pared lignificada elásticamente tensada se relaja en microsegundos, liberando energía elástica que se propaga como un paquete de ondas ultrasónicas (100–350 kHz):</p>
+            </div>
+            <div class="math-display">$$\\Delta E_{{\\text{{elástica}}}} = \\frac{{1}}{{2}} V_{{\\text{{conduit}}}} \\frac{{\\Delta P^2}}{{K_{{\\text{{agua}}}}}}$$</div>
+            <div class="metrics-grid">
+              <div class="metric-card"><div class="metric-lbl">Sensores Acoplados</div><div class="metric-val">12 Canales</div><div class="metric-delta">Piezo 500 kHz</div></div>
+              <div class="metric-card"><div class="metric-lbl">Tasa de Eventos (UAE)</div><div class="metric-val">16.4 clicks/min</div><div class="metric-delta">Pico térmico</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 2.1 · OSCILOGRAMA DE EMISIÓN ACÚSTICA ULTRASÓNICA (UAE)</span><span>BURSTS DE DESCOMPRESIÓN (0 - 100 MS)</span></div>
+            <div class="paper-figure-body"><div id="plot-bio-uae" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Diagnóstico acústico in situ:</b> Cada ráfaga de alta frecuencia corresponde a un evento individual de embolia microvascular.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bio-sub-1" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 2.2 · ANÁLISIS ESPECTRAL Y DISCRIMINACIÓN DE RUIDO</div>
+              <h3>Separación de Cavitación Genuina vs Ruido Ambiental</h3>
+              <p>El viento y el roce foliar inducen vibraciones de baja frecuencia (\\(< 30\\text{{ kHz}}\\)). Mediante la Transformada Wavelet Continua (CWT) con ondículas de Daubechies (db4) se aísla la firma pura de cavitación:</p>
+            </div>
+            <div class="math-display">$$W(a, b) = \\frac{{1}}{{\\sqrt{{a}}}} \\int_{{-\\infty}}^{{\\infty}} x(t) \\, \\psi^*\\left(\\frac{{t - b}}{{a}}\\right) dt$$</div>
+            <div class="paper-note"><b>Inmunidad acústica:</b> El filtrado centrado en 185 kHz logra una relación señal-ruido \\(\\text{{SNR}} > +22\\text{{ dB}}\\).</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 2.2 · DENSIDAD ESPECTRAL DE POTENCIA (PSD)</span><span>FILTRO MORLET-DAUBECHIES (10 - 500 KHZ)</span></div>
+            <div class="paper-figure-body"><div id="plot-bio-psd" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Firma fonónica diferencial:</b> Pico neto de cavitación a 185 kHz completamente desacoplado del ruido mecánico sub-30 kHz.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bio-sub-2" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 2.3 · DINÁMICA FONÓNICA EN MEDIOS POROSOS ANISÓTROPOS</div>
+              <h3>Propagación de Ondas Elásticas en Matrices Lignocelulósicas</h3>
+              <p>La madera opera como un cristal fonónico ortótropo con tensor de rigidez \\(C_{{ijkl}}\\). La velocidad axial longitudinal triplica la velocidad radial y tangencial:</p>
+            </div>
+            <div class="math-display">$$\\rho \\frac{{\\partial^2 u_i}}{{\\partial t^2}} = C_{{ijkl}} \\frac{{\\partial^2 u_k}}{{\\partial x_j \\partial x_l}} - \\eta_{{ijkl}} \\frac{{\\partial^3 u_k}}{{\\partial x_j \\partial x_l \\partial t}}, \\qquad \\alpha(f) = \\alpha_0 f^2$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 2.3 · DIAGRAMA POLAR DE VELOCIDADES DE GRUPO ACÚSTICAS</span><span>ANISOTROPÍA ELÁSTICA DEL XILEMA (M/S)</span></div>
+            <div class="paper-figure-body"><div id="plot-bio-polar" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Guía de onda vascular:</b> La velocidad axial (\\(V_L \\approx 4500\\text{{ m/s}}\\)) canaliza los pulsos ultrasónicos a lo largo de las fibras del tronco.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 3: CAMPOS INFORMACIONALES & COMPLEJIDAD
+         ===================================================================== -->
+    <section id="view-informacional" class="view-section">
+      <button class="btn-secondary" onclick="switchDivision('timeline')">🏛️ ← Volver a Cronología (Landing)</button>
+
+      <div class="paper-masthead">
+        <div class="paper-pretitle">MONOGRAFÍA CIENTÍFICA INTERACTIVA · FÍSICA ESTADÍSTICA & TERMODINÁMICA FUERA DEL EQUILIBRIO</div>
+        <h1 class="paper-headline">Campos Informacionales, Flujo Entrópico y Coherencia en Redes Biológicas Autoorganizadas</h1>
+        <div class="paper-byline">
+          <b>Marco Teórico:</b> Ilya Prigogine (1977) · Claude Shannon (1948) · Thomas Schreiber (2000) · Karl Friston (2010) &nbsp;|&nbsp;
+          <b>Afiliación:</b> Santa Fe Institute · Max Planck Institute · Princeton IAS
+        </div>
+        <div class="paper-abstract">
+          <b>Abstract:</b> Tratamiento formal de los sistemas biológicos como estructuras disipativas abiertas que operan lejos del equilibrio termodinámico. Se cuantifica el enrutamiento causal mediante la Entropía de Transferencia (\\(T_{{X \\to Y}}\\)), la tasa de producción entrópica de Prigogine (\\(\\sigma\\)) y la Energía Libre Variacional (\\(\\mathcal{{F}}\\)).
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div class="segmented-group">
+          <button class="seg-btn active" onclick="switchSub('info', 0, this)">Capítulo 1 · Estructuras Disipativas & Producción de Entropía</button>
+          <button class="seg-btn" onclick="switchSub('info', 1, this)">Capítulo 2 · Entropía de Transferencia (Causalidad)</button>
+          <button class="seg-btn" onclick="switchSub('info', 2, this)">Capítulo 3 · Topología Coherente & Energía Libre</button>
+        </div>
+      </div>
+
+      <div id="info-sub-0" class="sub-view active">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 3.1 · TERMODINÁMICA FUERA DEL EQUILIBRIO (PRIGOGINE)</div>
+              <h3>Estructuras Disipativas y Mantenimiento del Orden Biológico</h3>
+              <p>Los sistemas vivos mantienen su orden interno exportando entropía positiva al entorno a través de flujos metabólicos y transpiratorios acoplados:</p>
+            </div>
+            <div class="math-display">$$\\frac{{dS}}{{dt}} = \\frac{{d_e S}}{{dt}} + \\frac{{d_i S}}{{dt}}, \\qquad \\sigma = \\frac{{d_i S}}{{dt}} = \\sum_k J_k X_k \\ge 0$$</div>
+            <div class="metrics-grid">
+              <div class="metric-card"><div class="metric-lbl">Producción Entrópica (σ)</div><div class="metric-val">0.35 mW/K·m³</div><div class="metric-delta">Mínimo de Prigogine</div></div>
+              <div class="metric-card"><div class="metric-lbl">Exponente de Hurst (H)</div><div class="metric-val">0.78</div><div class="metric-delta">Memoria fractal persistente</div></div>
+            </div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 3.1 · TRAYECTORIA DE FASE ENTRÓPICA & ESTADO ESTACIONARIO</span><span>PRODUCCIÓN ENTRÓPICA σ VS FUERZA X</span></div>
+            <div class="paper-figure-body"><div id="plot-info-ent" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Atractor biofísico:</b> Convergencia hacia el vértice de mínima disipación entrópica de Onsager-Prigogine.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="info-sub-1" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 3.2 · CAUSALIDAD INFORMACIONAL EN REDES VIVAS</div>
+              <h3>Entropía de Transferencia y Enrutamiento Causal Asimétrico</h3>
+              <p>Para medir la dirección causal del flujo de información entre suelo, raíz, tallo, hoja y atmósfera se evalúa la Entropía de Transferencia no lineal de Schreiber:</p>
+            </div>
+            <div class="math-display">$$T_{{X \\to Y}} = \\sum p\\big(y_{{t+1}}, y_t^{{(k)}}, x_t^{{(l)}}\\big) \\log_2 \\frac{{p\\big(y_{{t+1}} \\mid y_t^{{(k)}}, x_t^{{(l)}}\\big)}}{{p\\big(y_{{t+1}} \\mid y_t^{{(k)}}\\big)}}$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 3.2 · MATRIZ DE ENTROPÍA DE TRANSFERENCIA DIRECCIONAL</span><span>SCHREIBER CAUSALITY MATRIX (BITS/S)</span></div>
+            <div class="paper-figure-body"><div id="plot-info-te" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Enrutamiento Causal:</b> Autopista informacional acrópeta (Raíz → Tallo → Hoja: 0.94 y 0.88 bits/s) y acoplamiento con la atmósfera.</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="info-sub-2" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 3.3 · ENERGÍA LIBRE VARIACIONAL & COHERENCIA ESPACIAL</div>
+              <h3>Principio de Energía Libre de Friston</h3>
+              <p>La red biológica minimiza su energía libre variacional \\(\\mathcal{{F}}\\) para acotar la sorpresa sensorial (entropía de Shannon) y preservar su integridad homeostática:</p>
+            </div>
+            <div class="math-display">$$\\mathcal{{F}} = \\mathbb{{E}}_q\\big[\\ln q(s) - \\ln p(s, o)\\big] = D_{{\\text{{KL}}}}\\big(q(s)\\,\\|\\,p(s \\mid o)\\big) - \\ln p(o) \\ge -\\ln p(o)$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 3.3 · TOPOLOGÍA COHERENTE DEL CAMPO INFORMACIONAL</span><span>RESONANCIA ESPACIAL DE FLUJOS ENERGÉTICOS</span></div>
+            <div class="paper-figure-body"><div id="plot-info-f" style="height:360px;"></div></div>
+            <div class="paper-figure-caption"><b>Densidad de Coherencia:</b> Vórtices espaciales de sincronización donde la conductancia hidráulica y la fluorescencia cuántica minimizan la dispersión entrópica.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 4: FÍSICA FUNDAMENTAL & QED (4 SIMULADORES INTERACTIVOS)
+         ===================================================================== -->
+    <section id="view-fundamental" class="view-section">
+      <button class="btn-secondary" onclick="switchDivision('timeline')">🏛️ ← Volver a Cronología (Landing)</button>
+
+      <div class="paper-masthead">
+        <div class="paper-pretitle">MONOGRAFÍA CIENTÍFICA INTERACTIVA · FÍSICA FUNDAMENTAL & QED</div>
+        <h1 class="paper-headline">El Universo de un Solo Electrón: De las Líneas de Mundo en Minkowski a la Espuma de Planck</h1>
+        <div class="paper-byline">
+          <b>Marco Teórico:</b> John A. Wheeler (1940) · Richard Feynman (1949) · Paul Dirac (1928) · Max Planck (1899) &nbsp;|&nbsp;
+          <b>Afiliación:</b> Princeton IAS · Caltech · Cambridge
+        </div>
+        <div class="paper-abstract">
+          <b>Abstract:</b> ¿Por qué todos los electrones del cosmos poseen idéntica masa, carga negativa y espín semientero con infinita precisión? Esta monografía interactiva examina la hipótesis geométrica de Wheeler de una única hebra temporal cerrada, la formulación relativista de Dirac-Stückelberg-Feynman para la antimateria, el límite de resolución operacional bajo el Principio de Incertidumbre Generalizado (GUP) en la escala de Planck y el propagador causal \\(S_F(p)\\).
+        </div>
+      </div>
+
+      <div style="margin-bottom: 16px;">
+        <div class="segmented-group">
+          <button class="seg-btn active" onclick="switchSub('fund', 0, this)">Capítulo 1 · Universo de Wheeler (Línea de Mundo)</button>
+          <button class="seg-btn" onclick="switchSub('fund', 1, this)">Capítulo 2 · Escala de Planck (Microscopio & GUP)</button>
+          <button class="seg-btn" onclick="switchSub('fund', 2, this)">Capítulo 3 · Ecuación de Dirac (Antimateria)</button>
+          <button class="seg-btn" onclick="switchSub('fund', 3, this)">Capítulo 4 · Propagador S_F & Ruptura TCC</button>
+        </div>
+      </div>
+
+      <!-- Cap 1: Wheeler -->
+      <div id="fund-sub-0" class="sub-view active">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 1.1 · INTUICIÓN FÍSICA & EL MISTERIO CUÁNTICO</div>
+              <h3>¿Por qué todos los electrones del cosmos son rigurosamente idénticos?</h3>
+              <p>En el universo cuántico, todos los electrones poseen exactamente la misma masa, carga eléctrica (\\(-e\\)) y espín (\\(1/2\\)) hasta el último decimal medible.</p>
+              <blockquote class="paper-quote">«¡Feynman, ya sé por qué todos los electrones tienen la misma masa y la misma carga!... ¡Porque todos son el mismo electrón!» — John Archibald Wheeler a Richard Feynman (Primavera de 1940)</blockquote>
+              <p>Al cortar una única línea de mundo anudada \\(x^\\mu(\\tau)\\) mediante una hipersuperficie espacial de Cauchy \\(\\Sigma_t\\), cada cruce hacia el futuro (\\(dt/d\\tau > 0\\)) se detecta como un electrón \\(e^-\\), y cada tramo retrógrado (\\(dt/d\\tau < 0\\)) como un positrón \\(e^+\\).</p>
+            </div>
+            <div class="math-display">$$j^\\mu(x) = q \\int_{{-\\infty}}^{{\\infty}} d\\tau \\, \\frac{{dx^\\mu(\\tau)}}{{d\\tau}} \\, \\delta^{{(4)}}\\!\\big(x - x(\\tau)\\big), \\qquad \\partial_\\mu j^\\mu(x) = 0$$</div>
+            <div class="math-display">$$Q(t) = \\int_{{\\Sigma_t}} j^0(t, \\vec{{x}})\\,d^3x = -e\\cdot N(e^-) + e\\cdot N(e^+) = \\text{{constante}}$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 1.1 · SIMULADOR DE CORTE DE CAUCHY ESPACIO-TEMPORAL</span><span>LÍNEA DE MUNDO C^∞ EN MINKOWSKI</span></div>
+            <div class="paper-figure-body"><iframe id="iframe-wheeler" class="sim-frame" style="height:590px;"></iframe></div>
+            <div class="paper-figure-caption"><b>Observación experimental:</b> Arrastra el deslizador temporal \\(t\\) o pulsa <i>«▶ Evolucionar t»</i> para observar la creación y aniquilación de pares en los puntos de retorno temporal.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cap 2: Planck & GUP -->
+      <div id="fund-sub-1" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 2.1 · LA BARRERA OPERACIONAL DE PLANCK</div>
+              <h3>¿Existe un límite absoluto a la divisibilidad del espacio y el tiempo?</h3>
+              <p>Si intentamos resolver distancias inferiores a la longitud de Planck (\\(\\ell_P \\approx 1.62 \\times 10^{{-35}}\\text{{ m}}\\)), la energía del fotón sonda (\\(E \\sim \\hbar c / \\Delta x\\)) concentra tanta masa-energía que su radio de Schwarzschild supera la región a medir (\\(R_S > \\Delta x\\)), colapsando en un microagujero negro:</p>
+            </div>
+            <div class="math-display">$$\\Delta x \\ge \\frac{{\\hbar}}{{2 \\Delta p}} + \\beta \\ell_P^2 \\frac{{\\Delta p}}{{\\hbar}} \\implies \\Delta x_{{\\text{{mín}}}} = \\sqrt{{2\\beta}}\\,\\ell_P$$</div>
+            <div class="paper-note"><b>Espuma Cuántica:</b> El espacio-tiempo deja de ser una variedad diferenciable clásica a escala de Planck.</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 2.1 · MICROSCOPIO CUÁNTICO-GRAVITATORIO & HORIZONTE R_S</span><span>CURVA GUP (Δx vs Δp)</span></div>
+            <div class="paper-figure-body"><iframe id="iframe-planck" class="sim-frame" style="height:570px;"></iframe></div>
+            <div class="paper-figure-caption"><b>Observación experimental:</b> Desplaza el momento de la sonda desde el régimen de Heisenberg hasta el régimen trans-Planckiano dominado por la gravedad.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cap 3: Dirac -->
+      <div id="fund-sub-2" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 3.1 · REINTERPRETACIÓN DE FEYNMAN-STÜCKELBERG</div>
+              <h3>De las Energías Negativas de Dirac a la Inversión Temporal</h3>
+              <p>Stückelberg (1941) y Feynman (1949) demostraron que un estado de energía negativa propagándose hacia el pasado (\\(-t\\)) es físicamente idéntico a una antipartícula (positrón \\(e^+\\)) con energía positiva propagándose hacia el futuro (\\(+t\\)):</p>
+            </div>
+            <div class="math-display">$$(i \\gamma^\\mu \\partial_\\mu - m)\\psi(x) = 0, \\qquad \\{\\gamma^\\mu, \\gamma^\\nu\\} = 2\\eta^{{\\mu\\nu}}$$</div>
+            <div class="math-display">$$\\psi^{{(-)}}(x) = v^s(p)e^{{+i(E_p t - \\vec{{p}}\\cdot\\vec{{x}})}} \\equiv v^s(p)e^{{-i(E_p(-t) + \\vec{{p}}\\cdot\\vec{{x}})}}, \\qquad q_{{\\text{{eff}}}} = q\\cdot\\operatorname{{sgn}}\\left(\\frac{{dt}}{{d\\tau}}\\right) = +e$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 3.1 · INVERSIÓN TEMPORAL DE LA 4-CORRIENTE (q_eff = +e)</span><span>SIMULADOR DE FASE FERMIÓNICA DE DIRAC</span></div>
+            <div class="paper-figure-body"><iframe id="iframe-dirac" class="sim-frame" style="height:385px;"></iframe></div>
+            <div class="paper-figure-caption"><b>Observación experimental:</b> Alterna entre modo Electrón (\\(dt/d\\tau > 0\\)) y modo Positrón (\\(dt/d\\tau < 0\\)) para verificar la inversión de fase y carga efectiva.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cap 4: Propagador S_F -->
+      <div id="fund-sub-3" class="sub-view">
+        <div class="two-col-grid">
+          <div>
+            <div class="paper-prose-card">
+              <div class="paper-pretitle">SECCIÓN 4.1 · PROPAGADOR DE FEYNMAN & ASIMETRÍA DE SÁJAROV</div>
+              <h3>¿Por qué colapsó la hebra única y cómo la salvó la Teoría Cuántica de Campos?</h3>
+              <p>La objeción de Feynman («¿Dónde están todos los positrones?») demostró que el universo tiene una asimetría leptónica/bariónica (\\(\\eta_B \\approx 6 \\times 10^{{-10}}\\)). En Teoría Cuántica de Campos (TCC), la indistinguibilidad proviene de que todos los electrones son excitaciones del mismo campo cuántico universal \\(\\hat{{\\psi}}(x)\\), cuyo propagador causal desplaza los polos mediante \\(i\\varepsilon\\):</p>
+            </div>
+            <div class="math-display">$$S_F(p) = \\frac{{i(\\not{{p}} + m)}}{{p^2 - m^2 + i\\varepsilon}} = \\frac{{i(\\gamma^\\mu p_\\mu + m)}}{{(p^0)^2 - (\\vec{{p}}^2 + m^2) + i\\varepsilon}}$$</div>
+            <div class="math-display">$$S_F(x - x') = \\int \\frac{{d^3p}}{{(2\\pi)^3 2E_p}} \\Big[ \\theta(t - t')(\\not{{p}} + m)e^{{-ip\\cdot(x-x')}} + \\theta(t' - t)(-\\not{{p}} + m)e^{{+ip\\cdot(x-x')}} \\Big]$$</div>
+          </div>
+          <div>
+            <div class="paper-figure-header"><span>FIGURA 4.1 · PLANO COMPLEJO DE MOMENTOS p⁰ & PRESCRIPCIÓN iε</span><span>CONTORNOS CAUSALES DE JORDAN</span></div>
+            <div class="paper-figure-body"><iframe id="iframe-prop" class="sim-frame" style="height:405px;"></iframe></div>
+            <div class="paper-figure-caption"><b>Observación experimental:</b> Conmuta entre \\(t > t'\\) (cierre inferior capturando el polo \\(+E_p - i\\varepsilon\\)) y \\(t < t'\\) (cierre superior capturando \\(-E_p + i\\varepsilon\\)).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const MILESTONES = __MILESTONES_JSON__;
+    const SIMS = __SIMS_JSON__;
+    let currentTheme = 'light';
+    let activeIndex = 0;
+
+    /* =========================================================================
+       1. CARRUSEL CON TRACKPAD (SCROLL-SNAP HORIZONTAL)
+       ========================================================================= */
+    const track = document.getElementById('carousel-track');
+    const yearNodesContainer = document.getElementById('year-nodes');
+    const counterEl = document.getElementById('slide-counter');
+    const splitLabelEl = document.getElementById('split-label');
+
+    MILESTONES.forEach((m, idx) => {{
+      const node = document.createElement('div');
+      node.className = 'year-node' + (idx === 0 ? ' active' : '');
+      node.textContent = m.short_title;
+      node.addEventListener('click', () => scrollToSlide(idx));
+      yearNodesContainer.appendChild(node);
+
+      const card = document.createElement('div');
+      card.className = 'carousel-card' + (idx === 0 ? ' active' : '');
+      card.innerHTML = `
+        <img class="c-thumb" src="${{m.image_url}}" alt="${{m.author}}">
+        <div class="c-body">
+          <div class="c-meta-top">
+            <span class="c-year">${{m.year}}</span>
+            <span class="c-focus-pill">EN FOCO</span>
+          </div>
+          <div class="c-author">${{m.author}}</div>
+          <div class="c-work">${{m.work}}</div>
+        </div>
+      `;
+      card.addEventListener('click', () => scrollToSlide(idx));
+      track.appendChild(card);
+    }});
+
+    const cards = Array.from(track.querySelectorAll('.carousel-card'));
+    const yearNodes = Array.from(yearNodesContainer.querySelectorAll('.year-node'));
+
+    function renderDetail(idx) {{
+      const m = MILESTONES[idx];
+      counterEl.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(MILESTONES.length).padStart(2, '0');
+      splitLabelEl.textContent = 'EXPEDIENTE DOCUMENTAL EN DOS COLUMNAS · ' + m.year + ' ' + m.author.toUpperCase();
+
+      document.getElementById('detail-img').src = m.image_url;
+      document.getElementById('detail-img').alt = m.author;
+      document.getElementById('detail-caption').textContent = m.image_caption;
+      const linkEl = document.getElementById('detail-link');
+      linkEl.href = m.primary_url;
+      linkEl.textContent = '📖 ' + m.primary_label;
+      document.getElementById('detail-quote').textContent = m.quote;
+      document.getElementById('detail-pretitle').textContent = m.category + ' · AÑO ' + m.year;
+      document.getElementById('detail-headline').textContent = m.author + ' (' + m.year + ')';
+      document.getElementById('detail-work').textContent = m.work;
+      document.getElementById('detail-summary').textContent = m.summary;
+      document.getElementById('detail-eq-notes').textContent = m.eq_notes;
+      document.getElementById('detail-legacy').textContent = m.legacy;
+
+      const mathEl = document.getElementById('detail-math');
+      if (window.katex) {{
+        katex.render(m.equation, mathEl, {{ displayMode: true, throwOnError: false }});
+      }}
+    }}
+
+    function setActiveSlide(idx) {{
+      if (idx < 0 || idx >= MILESTONES.length) return;
+      activeIndex = idx;
+      cards.forEach((c, i) => c.classList.toggle('active', i === idx));
+      yearNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+      renderDetail(idx);
+    }}
+
+    function scrollToSlide(idx) {{
+      const targetIndex = (idx + MILESTONES.length) % MILESTONES.length;
+      const card = cards[targetIndex];
+      if (!card) return;
+      const trackCenter = track.clientWidth / 2;
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      track.scrollTo({{ left: cardCenter - trackCenter, behavior: 'smooth' }});
+      setActiveSlide(targetIndex);
+    }}
+
+    let ticking = false;
+    track.addEventListener('scroll', () => {{
+      if (!ticking) {{
+        window.requestAnimationFrame(() => {{
+          const trackRect = track.getBoundingClientRect();
+          const centerX = trackRect.left + trackRect.width / 2;
+          let closestIdx = activeIndex;
+          let minDistance = Infinity;
+          cards.forEach((card, i) => {{
+            const r = card.getBoundingClientRect();
+            const dist = Math.abs(centerX - (r.left + r.width / 2));
+            if (dist < minDistance) {{ minDistance = dist; closestIdx = i; }}
+          }});
+          if (closestIdx !== activeIndex) setActiveSlide(closestIdx);
+          ticking = false;
+        }});
+        ticking = true;
+      }}
+    }}, {{ passive: true }});
+
+    document.getElementById('carousel-shell').addEventListener('wheel', (e) => {{
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {{
+        if (!track.contains(e.target)) {{ track.scrollLeft += e.deltaX; e.preventDefault(); }}
+      }} else if (Math.abs(e.deltaY) > 4 && track.contains(e.target)) {{
+        track.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }}
+    }}, {{ passive: false }});
+
+    /* =========================================================================
+       2. NAVEGACIÓN DE DIVISIONES, CAPÍTULOS Y TEMA CLARO / OSCURO
+       ========================================================================= */
+    function loadSimulators() {{
+      const suffix = currentTheme === 'light' ? '_light' : '_dark';
+      document.getElementById('iframe-wheeler').srcdoc = SIMS['wheeler' + suffix];
+      document.getElementById('iframe-planck').srcdoc = SIMS['planck' + suffix];
+      document.getElementById('iframe-dirac').srcdoc = SIMS['dirac' + suffix];
+      document.getElementById('iframe-prop').srcdoc = SIMS['prop' + suffix];
+    }}
+
+    function setTheme(theme) {{
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      document.querySelectorAll('#theme-switcher .seg-btn').forEach(btn => {{
+        btn.classList.toggle('active', btn.getAttribute('data-theme-val') === theme);
+      }});
+      loadSimulators();
+      updateOptica();
+      renderBioCharts();
+      renderInfoCharts();
+    }}
+
+    function switchDivision(divName) {{
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById('view-' + divName).classList.add('active');
+      document.querySelectorAll('#main-nav .seg-btn').forEach(btn => {{
+        btn.classList.toggle('active', btn.getAttribute('data-div') === divName);
+      }});
+      window.scrollTo({{ top: 0, behavior: 'smooth' }});
+      setTimeout(() => {{
+        window.dispatchEvent(new Event('resize'));
+        if (divName === 'optica') updateOptica();
+        if (divName === 'bioacustica') renderBioCharts();
+        if (divName === 'informacional') renderInfoCharts();
+      }}, 60);
+    }}
+
+    function switchSub(prefix, idx, btnEl) {{
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.querySelectorAll(`[id^="${{prefix}}-sub-"]`).forEach(el => el.classList.remove('active'));
+      document.getElementById(`${{prefix}}-sub-${{idx}}`).classList.add('active');
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+    }}
+
+    /* =========================================================================
+       3. MOTOR BIOFÍSICO Y GRÁFICOS PLOTLY.JS DINÁMICOS
+       ========================================================================= */
+    function getPlotlyLayout(xTitle, yTitle) {{
+      const isLight = currentTheme === 'light';
+      return {{
+        margin: {{ t: 24, r: 20, b: 48, l: 58 }},
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: isLight ? '#FFFFFF' : 'rgba(6,11,20,0.65)',
+        font: {{ color: isLight ? '#334155' : '#CBD5E1', family: '-apple-system, BlinkMacSystemFont, sans-serif' }},
+        xaxis: {{ title: xTitle, gridcolor: isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.06)' }},
+        yaxis: {{ title: yTitle, gridcolor: isLight ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.06)' }},
+        legend: {{ orientation: 'h', y: 1.12 }}
+      }};
+    }}
+
+    function updateOptica() {{
+      const especie = document.getElementById('opt-especie').value;
+      const psi50 = parseFloat(document.getElementById('opt-psi50').value);
+      const vpd = parseFloat(document.getElementById('opt-vpd').value);
+      const rg = parseFloat(document.getElementById('opt-rg').value);
+      const psiSoil = parseFloat(document.getElementById('opt-psisoil').value);
+
+      document.getElementById('lbl-psi50').textContent = psi50.toFixed(1);
+      document.getElementById('lbl-vpd').textContent = vpd.toFixed(1);
+      document.getElementById('lbl-rg').textContent = rg.toFixed(0);
+      document.getElementById('lbl-psisoil').textContent = psiSoil.toFixed(2);
+
+      const aWeibull = especie === 'avellano' ? 3.2 : (especie === 'vid' ? 2.5 : 3.8);
+      const lai = especie === 'avellano' ? 3.5 : (especie === 'vid' ? 2.2 : 2.9);
+      const psiStem = psiSoil - 0.22 * vpd - 0.0005 * rg;
+      const hsm = psiStem - psi50;
+      const plc = 100.0 / (1.0 + Math.exp(aWeibull * (psiStem - psi50)));
+      const fracAp = Math.max(0.05, Math.min(1.0, 1.0 - plc / 100.0));
+      const gs = 0.38 * fracAp;
+      const tc = 32.5 + (rg - 600) * 0.004 - 3.2 * fracAp;
+      const phiPsii = 0.72 * fracAp;
+      const phiSif = 0.015 + 0.025 * fracAp;
+      const ewt = Math.max(0.004, Math.min(0.025, 0.016 * (1.0 - 0.18 * Math.abs(psiSoil))));
+
+      document.getElementById('m-psistem').textContent = psiStem.toFixed(2) + ' MPa';
+      document.getElementById('m-hsm').textContent = 'HSM: ' + (hsm >= 0 ? '+' : '') + hsm.toFixed(2) + ' MPa';
+      document.getElementById('m-plc').textContent = plc.toFixed(1) + ' %';
+      document.getElementById('m-gs').textContent = gs.toFixed(3) + ' mol/m²s';
+      document.getElementById('m-tc').textContent = 'T_canopia: ' + tc.toFixed(1) + ' °C';
+      document.getElementById('m-phipsii').textContent = phiPsii.toFixed(3);
+      document.getElementById('m-phisif').textContent = 'Φ_SIF: ' + phiSif.toFixed(3);
+
+      const isLight = currentTheme === 'light';
+      const lineCol = isLight ? '#0284C7' : '#38BDF8';
+
+      // 1. SPAC
+      Plotly.react('plot-opt-spac', [{{
+        x: ['Suelo', 'Raíz', 'Xilema Tallo', 'Hoja'],
+        y: [psiSoil, psiSoil - 0.25, psiStem, psiStem - 0.35],
+        type: 'scatter', mode: 'lines+markers',
+        line: {{ color: lineCol, width: 3 }},
+        marker: {{ size: 10, color: '#E11D48' }},
+        name: 'Potencial Ψ (MPa)'
+      }}], getPlotlyLayout('Compartimento Vascular SPAC', 'Potencial Hídrico Ψ (MPa)'), {{ responsive: true }});
+
+      // 2. PROSPECT-SAIL
+      const wl = [], refl = [];
+      for (let w = 400; w <= 2400; w += 15) {{
+        wl.push(w);
+        const rVis = 0.08 + 0.12 * Math.exp(-Math.pow((w - 550)/65, 2));
+        const rRe = 0.45 / (1.0 + Math.exp(-(w - 715)/25));
+        const absW = (ewt / 0.015) * (
+          0.15 * Math.exp(-Math.pow((w - 970)/40, 2)) +
+          0.28 * Math.exp(-Math.pow((w - 1200)/60, 2)) +
+          0.45 * Math.exp(-Math.pow((w - 1450)/80, 2)) +
+          0.55 * Math.exp(-Math.pow((w - 1940)/90, 2))
+        );
+        refl.push(Math.max(0.015, Math.min(0.88, rVis + rRe - absW)));
+      }}
+      Plotly.react('plot-opt-rtm', [{{
+        x: wl, y: refl, type: 'scatter', mode: 'lines',
+        line: {{ color: lineCol, width: 2.5 }}, name: 'Reflectancia R(λ)'
+      }}], getPlotlyLayout('Longitud de onda (nm)', 'Reflectancia Espectral'), {{ responsive: true }});
+
+      // 3. SIF
+      const sifWl = [], sifVal = [];
+      for (let w = 650; w <= 850; w += 2) {{
+        sifWl.push(w);
+        const p685 = 1.4 * Math.exp(-Math.pow((w - 685)/15, 2)) * (1 - 0.75 * Math.exp(-0.5 * lai));
+        const p740 = 2.2 * Math.exp(-Math.pow((w - 740)/28, 2)) * (1 - Math.exp(-0.45 * lai));
+        sifVal.push((p685 + p740) * (phiSif / 0.04) * (rg / 900.0));
+      }}
+      Plotly.react('plot-opt-sif', [{{
+        x: sifWl, y: sifVal, type: 'scatter', mode: 'lines',
+        line: {{ color: '#D97706', width: 2.8 }}, name: 'Emisión SIF'
+      }}], getPlotlyLayout('Longitud de onda (nm)', 'Radiancia SIF (mW/m²/sr/nm)'), {{ responsive: true }});
+
+      // 4. TSEB
+      const trFlux = rg * 0.52 * fracAp;
+      Plotly.react('plot-opt-tseb', [
+        {{ x: ['Radiación Neta (Rn)', 'Calor Latente (λE)', 'Calor Sensible (H)', 'Suelo (G)'], y: [rg*0.72, trFlux, rg*0.72 - trFlux, 0], type: 'bar', name: 'Canopia Vegetal', marker: {{ color: lineCol }} }},
+        {{ x: ['Radiación Neta (Rn)', 'Calor Latente (λE)', 'Calor Sensible (H)', 'Suelo (G)'], y: [rg*0.28, 25, rg*0.28 - 90, 65], type: 'bar', name: 'Suelo Desnudo', marker: {{ color: '#D97706' }} }}
+      ], Object.assign(getPlotlyLayout('Componente de Balance', 'Flujo de Energía (W/m²)'), {{ barmode: 'group' }}), {{ responsive: true }});
+
+      // 5. Weibull
+      const pAx = [], plcAx = [];
+      for (let p = -6.0; p <= 0; p += 0.05) {{
+        pAx.push(p);
+        plcAx.push(100.0 / (1.0 + Math.exp(aWeibull * (p - psi50))));
+      }}
+      Plotly.react('plot-opt-weibull', [
+        {{ x: pAx, y: plcAx, type: 'scatter', mode: 'lines', line: {{ color: lineCol, width: 3 }}, name: 'Curva PLC (%)' }},
+        {{ x: [psiStem], y: [plc], type: 'scatter', mode: 'markers', marker: {{ size: 13, color: '#E11D48' }}, name: 'Estado Operativo' }}
+      ], getPlotlyLayout('Tensión Xilemática (MPa)', 'Pérdida de Conductividad PLC (%)'), {{ responsive: true }});
+    }}
+
+    function renderBioCharts() {{
+      const isLight = currentTheme === 'light';
+      const lineCol = isLight ? '#0284C7' : '#38BDF8';
+
+      // UAE
+      const tMs = [], sig = [];
+      for (let i = 0; i <= 500; i++) {{
+        const t = i * 0.2;
+        tMs.push(t);
+        const b1 = 1.4 * Math.exp(-Math.pow((t - 24)/1.4, 2)) * Math.sin(2 * Math.PI * 0.42 * t);
+        const b2 = 2.1 * Math.exp(-Math.pow((t - 58)/1.0, 2)) * Math.sin(2 * Math.PI * 0.50 * t);
+        const b3 = 1.1 * Math.exp(-Math.pow((t - 82)/1.6, 2)) * Math.sin(2 * Math.PI * 0.38 * t);
+        sig.push(b1 + b2 + b3 + (Math.sin(i * 12.3) * 0.03));
+      }}
+      Plotly.react('plot-bio-uae', [{{
+        x: tMs, y: sig, type: 'scatter', mode: 'lines', line: {{ color: lineCol, width: 1.8 }}, name: 'Señal UAE'
+      }}], getPlotlyLayout('Tiempo de Adquisición (ms)', 'Amplitud Piezoeléctrica (V)'), {{ responsive: true }});
+
+      // PSD
+      const freqs = [], pNoise = [], pCav = [];
+      for (let f = 5; f <= 500; f += 3) {{
+        freqs.push(f);
+        pNoise.push(0.8 * Math.exp(-f / 25.0));
+        pCav.push(2.4 * Math.exp(-Math.pow((f - 185)/35.0, 2)));
+      }}
+      Plotly.react('plot-bio-psd', [
+        {{ x: freqs, y: pNoise, type: 'scatter', mode: 'lines', line: {{ color: '#64748B', dash: 'dash', width: 2 }}, name: 'Ruido Viento (<30 kHz)' }},
+        {{ x: freqs, y: pCav, type: 'scatter', mode: 'lines', line: {{ color: lineCol, width: 3 }}, name: 'Cavitación Xilema (185 kHz)' }}
+      ], getPlotlyLayout('Frecuencia (kHz)', 'Densidad Espectral (dB/Hz)'), {{ responsive: true }});
+
+      // Polar
+      const theta = [], rPolar = [];
+      for (let a = 0; a <= 360; a += 3) {{
+        theta.push(a);
+        const rad = a * Math.PI / 180;
+        rPolar.push(1800 + 2700 * Math.pow(Math.cos(rad), 2));
+      }}
+      Plotly.react('plot-bio-polar', [{{
+        type: 'scatterpolar', r: rPolar, theta: theta, mode: 'lines', fill: 'toself',
+        fillcolor: isLight ? 'rgba(2, 132, 199, 0.15)' : 'rgba(56, 189, 248, 0.14)',
+        line: {{ color: lineCol, width: 3 }}, name: 'Velocidad de Grupo (m/s)'
+      }}], {{
+        margin: {{ t: 25, r: 25, b: 25, l: 25 }},
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        font: {{ color: isLight ? '#334155' : '#CBD5E1' }},
+        polar: {{
+          bgcolor: isLight ? '#FFFFFF' : 'rgba(6,11,20,0.65)',
+          radialaxis: {{ visible: true, range: [0, 5000], gridcolor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }},
+          angularaxis: {{ gridcolor: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)' }}
+        }}
+      }}, {{ responsive: true }});
+    }}
+
+    function renderInfoCharts() {{
+      const isLight = currentTheme === 'light';
+      const lineCol = isLight ? '#0284C7' : '#38BDF8';
+
+      // Prigogine
+      const xF = [], sTraj = [];
+      for (let x = 0.1; x <= 4.0; x += 0.04) {{
+        xF.push(x);
+        sTraj.push(0.35 + 0.08 * Math.pow(x - 1.8, 2));
+      }}
+      Plotly.react('plot-info-ent', [
+        {{ x: xF, y: sTraj, type: 'scatter', mode: 'lines', line: {{ color: lineCol, width: 3 }}, name: 'Producción Entrópica σ' }},
+        {{ x: [1.8], y: [0.35], type: 'scatter', mode: 'markers', marker: {{ size: 13, color: '#E11D48' }}, name: 'Mínimo de Prigogine' }}
+      ], getPlotlyLayout('Fuerza Termodinámica Generalizada (X)', 'Disipación Entrópica σ (mW/K·m³)'), {{ responsive: true }});
+
+      // Transfer Entropy Heatmap
+      const nodos = ['Suelo', 'Raíz', 'Tallo', 'Hoja', 'Atmósfera'];
+      const teZ = [
+        [0.00, 0.82, 0.31, 0.12, 0.05],
+        [0.18, 0.00, 0.94, 0.45, 0.08],
+        [0.09, 0.22, 0.00, 0.88, 0.14],
+        [0.04, 0.11, 0.35, 0.00, 0.92],
+        [0.02, 0.05, 0.18, 0.42, 0.00]
+      ];
+      Plotly.react('plot-info-te', [{{
+        z: teZ, x: nodos, y: nodos, type: 'heatmap',
+        colorscale: isLight ? [[0, '#FFFFFF'], [0.5, '#93C5FD'], [1, '#0284C7']] : [[0, '#060B14'], [0.5, '#0369A1'], [1, '#38BDF8']]
+      }}], getPlotlyLayout('Nodo Destino (Y)', 'Nodo Fuente (X)'), {{ responsive: true }});
+
+      // Friston Contour
+      const gx = [], gy = [], gz = [];
+      for (let i = 0; i < 40; i++) {{
+        const v = -3 + i * (6 / 39);
+        gx.push(v); gy.push(v);
+      }}
+      for (let j = 0; j < 40; j++) {{
+        const row = [];
+        for (let i = 0; i < 40; i++) {{
+          const d = Math.sqrt(gx[i]*gx[i] + gy[j]*gy[j]);
+          row.push(Math.exp(-d/2.2) * Math.cos(3 * d) * Math.sin(gx[i]));
+        }}
+        gz.push(row);
+      }}
+      Plotly.react('plot-info-f', [{{
+        z: gz, x: gx, y: gy, type: 'contour', showscale: false,
+        colorscale: isLight ? [[0, '#F8FAFC'], [0.35, '#BAE6FD'], [0.7, '#0284C7'], [1, '#0F172A']] : [[0, '#04070D'], [0.35, '#0C4A6E'], [0.7, '#0284C7'], [1, '#F8FAFC']]
+      }}], getPlotlyLayout('Coordenada Espacial X', 'Coordenada Espacial Y'), {{ responsive: true }});
+    }}
+
+    window.addEventListener('DOMContentLoaded', () => {{
+      renderDetail(0);
+      loadSimulators();
+      updateOptica();
+      renderBioCharts();
+      renderInfoCharts();
+      if (window.renderMathInElement) {{
+        renderMathInElement(document.body, {{
+          delimiters: [
+            {{ left: '$$', right: '$$', display: true }},
+            {{ left: '\\\\(', right: '\\\\)', display: false }}
+          ],
+          throwOnError: false
+        }});
+      }}
+    }});
+  </script>
+</body>
+</html>
+"""
+
+index_html = (
+    index_html.replace("{{", "{")
+    .replace("}}", "}")
+    .replace("__MILESTONES_JSON__", json.dumps(HISTORICAL_MILESTONES, ensure_ascii=False))
+    .replace("__SIMS_JSON__", json.dumps(SIMS, ensure_ascii=False))
+)
+Path("index.html").write_text(index_html, encoding="utf-8")
+Path(".nojekyll").write_text("", encoding="utf-8")
+print("Generated index.html and .nojekyll successfully:", len(index_html), "bytes")
