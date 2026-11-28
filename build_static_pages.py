@@ -12,6 +12,7 @@ from components_fisica import (
     get_dirac_sim_html,
     get_propagator_sim_html,
 )
+from latent_dynamics_module import get_latent_dynamics_assets
 
 # Importamos HISTORICAL_MILESTONES extrayéndolo de gemelo_digital_app
 import ast
@@ -52,11 +53,20 @@ index_html = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>SYNTHESIS LAB · Instituto de Física Teórica & Gemelo Digital</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <link id="prism-theme-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
   <style>
     :root[data-theme="light"] {{
       --bg-app: #F8FAFC;
@@ -722,6 +732,7 @@ index_html = """<!DOCTYPE html>
         <button class="seg-btn" data-div="bioacustica" onclick="switchDivision('bioacustica')">🔊 2. Bioacústica</button>
         <button class="seg-btn" data-div="informacional" onclick="switchDivision('informacional')">🌐 3. Campos Informacionales</button>
         <button class="seg-btn" data-div="fundamental" onclick="switchDivision('fundamental')">⚛️ 4. Física Fundamental</button>
+        <button class="seg-btn" data-div="latente" onclick="switchDivision('latente')">🧠 5. Dinámica Latente</button>
       </div>
     </div>
 
@@ -863,6 +874,21 @@ index_html = """<!DOCTYPE html>
             <div class="lab-portal-desc">Monografía interactiva sobre el universo de un solo electrón con 4 simuladores en tiempo real: corte espacial de Cauchy en Minkowski, microscopio cuántico-gravitacional, fase relativista de Dirac y polos causales de Feynman.</div>
           </div>
           <button class="btn-primary" onclick="switchDivision('fundamental')">⚛️ Explorar Física Fundamental →</button>
+        </div>
+
+        <div class="lab-portal-card">
+          <div>
+            <span class="lab-portal-icon">🧠</span>
+            <div class="lab-portal-title">División 5 · Dinámica Estocástica en Espacios Latentes</div>
+            <div class="lab-portal-tags">
+              <span class="lab-portal-tag">Langevin SDE</span>
+              <span class="lab-portal-tag">Madelung / NLSE</span>
+              <span class="lab-portal-tag">Lazo Abierto</span>
+              <span class="lab-portal-tag">PyTorch 17 Métricas</span>
+            </div>
+            <div class="lab-portal-desc">Modelo hidrodinámico de grano grueso en Transformers. Grafo de flujo informacional, puente ecuación-código en PyTorch, simulador 1D de doble pozo, laboratorio empírico de 17 métricas, visor IDE y ensamblador LaTeX.</div>
+          </div>
+          <button class="btn-primary" onclick="switchDivision('latente')">🧠 Explorar Dinámica Latente →</button>
         </div>
       </div>
     </section>
@@ -1307,6 +1333,8 @@ index_html = """<!DOCTYPE html>
         </div>
       </div>
     </section>
+
+    __LATENT_SECTION_HTML__
   </div>
 
   <script>
@@ -1393,10 +1421,17 @@ index_html = """<!DOCTYPE html>
       renderDetail(idx);
     }}
 
+    let isProgrammaticScroll = false;
+    let progScrollTimer = null;
+
     function scrollToSlide(idx) {{
       const targetIndex = (idx + MILESTONES.length) % MILESTONES.length;
       const card = cards[targetIndex];
       if (!card) return;
+      isProgrammaticScroll = true;
+      if (progScrollTimer) clearTimeout(progScrollTimer);
+      progScrollTimer = setTimeout(() => {{ isProgrammaticScroll = false; }}, 480);
+
       const trackCenter = track.clientWidth / 2;
       const cardCenter = card.offsetLeft + card.offsetWidth / 2;
       track.scrollTo({{ left: cardCenter - trackCenter, behavior: 'smooth' }});
@@ -1405,6 +1440,7 @@ index_html = """<!DOCTYPE html>
 
     let ticking = false;
     track.addEventListener('scroll', () => {{
+      if (isProgrammaticScroll) return;
       if (!ticking) {{
         window.requestAnimationFrame(() => {{
           const trackRect = track.getBoundingClientRect();
@@ -1453,6 +1489,13 @@ index_html = """<!DOCTYPE html>
       updateOptica();
       renderBioCharts();
       renderInfoCharts();
+      renderExperimentCharts();
+      const prismCss = document.getElementById('prism-theme-css');
+      if (prismCss) {{
+        prismCss.href = theme === 'light'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css';
+      }}
     }}
 
     function switchDivision(divName) {{
@@ -1467,6 +1510,7 @@ index_html = """<!DOCTYPE html>
         if (divName === 'optica') updateOptica();
         if (divName === 'bioacustica') renderBioCharts();
         if (divName === 'informacional') renderInfoCharts();
+        if (divName === 'latente') renderExperimentCharts();
       }}, 60);
     }}
 
@@ -1693,12 +1737,15 @@ index_html = """<!DOCTYPE html>
       }}], getPlotlyLayout('Coordenada Espacial X', 'Coordenada Espacial Y'), {{ responsive: true }});
     }}
 
+    __LATENT_SCRIPTS_JS__
+
     window.addEventListener('DOMContentLoaded', () => {{
       renderDetail(0);
       loadSimulators();
       updateOptica();
       renderBioCharts();
       renderInfoCharts();
+      initLatentDashboard();
       if (window.renderMathInElement) {{
         renderMathInElement(document.body, {{
           delimiters: [
@@ -1716,12 +1763,15 @@ index_html = """<!DOCTYPE html>
 
 milestones_js = json.dumps(HISTORICAL_MILESTONES, ensure_ascii=False).replace("</script>", "<\\/script>")
 sims_js = json.dumps(SIMS, ensure_ascii=False).replace("</script>", "<\\/script>")
+latent_html, latent_js = get_latent_dynamics_assets()
 
 index_html = (
     index_html.replace("{{", "{")
     .replace("}}", "}")
     .replace("__MILESTONES_JSON__", milestones_js)
     .replace("__SIMS_JSON__", sims_js)
+    .replace("__LATENT_SECTION_HTML__", latent_html)
+    .replace("__LATENT_SCRIPTS_JS__", latent_js)
 )
 Path("index.html").write_text(index_html, encoding="utf-8")
 Path(".nojekyll").write_text("", encoding="utf-8")

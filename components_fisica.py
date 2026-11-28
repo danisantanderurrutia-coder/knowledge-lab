@@ -1301,10 +1301,17 @@ def get_timeline_carousel_html(milestones: list, is_light: bool = True):
           renderDetail(idx);
         }}
 
+        let isProgrammaticScroll = false;
+        let progScrollTimer = null;
+
         function scrollToSlide(idx) {{
           const targetIndex = (idx + MILESTONES.length) % MILESTONES.length;
           const card = cards[targetIndex];
           if (!card) return;
+          isProgrammaticScroll = true;
+          if (progScrollTimer) clearTimeout(progScrollTimer);
+          progScrollTimer = setTimeout(() => {{ isProgrammaticScroll = false; }}, 480);
+
           const trackCenter = track.clientWidth / 2;
           const cardCenter = card.offsetLeft + card.offsetWidth / 2;
           track.scrollTo({{
@@ -1317,6 +1324,7 @@ def get_timeline_carousel_html(milestones: list, is_light: bool = True):
         // Detectar qué tarjeta está en el centro al deslizar con el trackpad
         let ticking = false;
         track.addEventListener('scroll', () => {{
+          if (isProgrammaticScroll) return;
           if (!ticking) {{
             window.requestAnimationFrame(() => {{
               const trackRect = track.getBoundingClientRect();

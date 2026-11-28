@@ -3,11 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>SYNTHESIS LAB · Instituto de Física Teórica & Gemelo Digital</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
   <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <link id="prism-theme-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/prism.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
   <style>
     :root[data-theme="light"] {
       --bg-app: #F8FAFC;
@@ -673,6 +682,7 @@
         <button class="seg-btn" data-div="bioacustica" onclick="switchDivision('bioacustica')">🔊 2. Bioacústica</button>
         <button class="seg-btn" data-div="informacional" onclick="switchDivision('informacional')">🌐 3. Campos Informacionales</button>
         <button class="seg-btn" data-div="fundamental" onclick="switchDivision('fundamental')">⚛️ 4. Física Fundamental</button>
+        <button class="seg-btn" data-div="latente" onclick="switchDivision('latente')">🧠 5. Dinámica Latente</button>
       </div>
     </div>
 
@@ -814,6 +824,21 @@
             <div class="lab-portal-desc">Monografía interactiva sobre el universo de un solo electrón con 4 simuladores en tiempo real: corte espacial de Cauchy en Minkowski, microscopio cuántico-gravitacional, fase relativista de Dirac y polos causales de Feynman.</div>
           </div>
           <button class="btn-primary" onclick="switchDivision('fundamental')">⚛️ Explorar Física Fundamental →</button>
+        </div>
+
+        <div class="lab-portal-card">
+          <div>
+            <span class="lab-portal-icon">🧠</span>
+            <div class="lab-portal-title">División 5 · Dinámica Estocástica en Espacios Latentes</div>
+            <div class="lab-portal-tags">
+              <span class="lab-portal-tag">Langevin SDE</span>
+              <span class="lab-portal-tag">Madelung / NLSE</span>
+              <span class="lab-portal-tag">Lazo Abierto</span>
+              <span class="lab-portal-tag">PyTorch 17 Métricas</span>
+            </div>
+            <div class="lab-portal-desc">Modelo hidrodinámico de grano grueso en Transformers. Grafo de flujo informacional, puente ecuación-código en PyTorch, simulador 1D de doble pozo, laboratorio empírico de 17 métricas, visor IDE y ensamblador LaTeX.</div>
+          </div>
+          <button class="btn-primary" onclick="switchDivision('latente')">🧠 Explorar Dinámica Latente →</button>
         </div>
       </div>
     </section>
@@ -1258,6 +1283,307 @@
         </div>
       </div>
     </section>
+
+    
+    <!-- =====================================================================
+         DIVISIÓN 5: DINÁMICA ESTOCÁSTICA EN ESPACIOS LATENTES (6 PESTAÑAS)
+         ===================================================================== -->
+    <section id="view-latente" class="view-section">
+      <div class="paper-masthead">
+        <div class="paper-pretitle">DIVISIÓN 5 · INVESTIGACIONES FÍSICAS &amp; HIDRODINÁMICA LATENTE (v2.2)</div>
+        <h1 class="paper-headline">Dinámica Estocástica e Invariancia en Espacios Latentes: De Langevin a Atractores de Baja Entropía</h1>
+        <div class="paper-byline">
+          <b>Autor:</b> Daniel Sebastián Santander Urrutia &nbsp;|&nbsp;
+          <b>Afiliación:</b> Geofísica y Física de Sistemas Complejos — Universidad de Chile / CAU Kiel &nbsp;|&nbsp;
+          <b>Protocolo:</b> Regla de Tres + PyTorch v2.6 (17 Métricas)
+        </div>
+        <div class="paper-abstract">
+          <b>Abstract:</b> Modelo hidrodinámico equivalente de grano grueso (<i>coarse-grained model</i>) que mapea la evolución de representaciones en la variedad latente \(\mathcal{Z} \subset \mathbb{R}^d\) hacia una SDE de Langevin, la ecuación de Fokker-Planck, la transformación de Madelung y una NLSE efectiva con relajación hacia estados fundamentales \(E_0\). Incluye auditoría de parsimonia (Ockham), simulador 1D de lazo abierto, laboratorio empírico de 17 métricas, visor IDE y ensamblador LaTeX.
+        </div>
+      </div>
+
+      <!-- Navegación de 6 pestañas -->
+      <div class="segmented-group" id="latente-nav" style="margin-bottom: 18px; flex-wrap: wrap;">
+        <button class="seg-btn active" onclick="switchLatentTab(0, this)">1. Grafo de Flujo</button>
+        <button class="seg-btn" onclick="switchLatentTab(1, this)">2. Teoría &amp; PyTorch</button>
+        <button class="seg-btn" onclick="switchLatentTab(2, this)">3. Simulador Lazo Abierto</button>
+        <button class="seg-btn" onclick="switchLatentTab(3, this)">4. Laboratorio &amp; Figuras</button>
+        <button class="seg-btn" onclick="switchLatentTab(4, this)">5. Repositorio IDE</button>
+        <button class="seg-btn" onclick="switchLatentTab(5, this)">6. Ensamblador .tex</button>
+      </div>
+
+      <!-- PESTAÑA 1: GRAFO DE FLUJO INFORMACIONAL -->
+      <div id="lat-tab-0" class="sub-view active">
+        <div class="info-card">
+          <h3 style="margin-top:0;">🗺️ Grafo de Flujo Informacional (De la Variedad al Estado Fundamental)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+            Haz clic en cualquier nodo de la tubería matemática (o en la bifurcación de Lazo Abierto) para inspeccionar su intuición geométrica, ecuación en KaTeX y la variable física conservada.
+          </p>
+          <div class="lat-graph-grid">
+            <div class="lat-svg-wrap">
+              <svg id="lat-flow-svg" viewBox="0 0 860 340" width="100%" style="display:block; min-height:290px;">
+                <defs>
+                  <marker id="arrow-main" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"></path>
+                  </marker>
+                  <marker id="arrow-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 1 L 10 5 L 0 9 z" fill="#E11D48"></path>
+                  </marker>
+                </defs>
+                <!-- Conexiones principales -->
+                <line x1="130" y1="85" x2="175" y2="85" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+                <line x1="305" y1="85" x2="350" y2="85" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+                <line x1="480" y1="85" x2="525" y2="85" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+                <line x1="655" y1="85" x2="700" y2="85" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+                <!-- Bajada a NLSE y E0 -->
+                <path d="M 765 120 L 765 190 L 655 190" fill="none" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+                <line x1="525" y1="190" x2="465" y2="190" stroke="var(--accent)" stroke-width="2.2" marker-end="url(#arrow-main)"/>
+                <!-- Bifurcación Lazo Abierto desde Langevin -->
+                <path d="M 240 120 Q 240 245 275 245" fill="none" stroke="#E11D48" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrow-warn)"/>
+
+                <!-- Nodos interactivos -->
+                <g class="lat-node active-node" data-node="manifold" onclick="selectGraphNode('manifold')">
+                  <rect x="15" y="50" width="115" height="70" rx="10"/>
+                  <text x="72" y="78" text-anchor="middle" class="lat-node-title">Variedad (M)</text>
+                  <text x="72" y="98" text-anchor="middle" class="lat-node-sub">Fisher + S^(d-1)</text>
+                </g>
+                <g class="lat-node" data-node="langevin" onclick="selectGraphNode('langevin')">
+                  <rect x="178" y="50" width="125" height="70" rx="10"/>
+                  <text x="240" y="78" text-anchor="middle" class="lat-node-title">Langevin SDE</text>
+                  <text x="240" y="98" text-anchor="middle" class="lat-node-sub">Deriva + Ruido W_t</text>
+                </g>
+                <g class="lat-node" data-node="fokker" onclick="selectGraphNode('fokker')">
+                  <rect x="353" y="50" width="125" height="70" rx="10"/>
+                  <text x="415" y="78" text-anchor="middle" class="lat-node-title">Fokker-Planck</text>
+                  <text x="415" y="98" text-anchor="middle" class="lat-node-sub">Flujo de ρ(z,t)</text>
+                </g>
+                <g class="lat-node" data-node="madelung" onclick="selectGraphNode('madelung')">
+                  <rect x="528" y="50" width="125" height="70" rx="10"/>
+                  <text x="590" y="78" text-anchor="middle" class="lat-node-title">Madelung</text>
+                  <text x="590" y="98" text-anchor="middle" class="lat-node-sub">ψ = √ρ exp(iS/ħ)</text>
+                </g>
+                <g class="lat-node" data-node="hydro" onclick="selectGraphNode('hydro')">
+                  <rect x="703" y="45" width="142" height="75" rx="10"/>
+                  <text x="774" y="73" text-anchor="middle" class="lat-node-title">Sistema Acoplado</text>
+                  <text x="774" y="93" text-anchor="middle" class="lat-node-sub">Cont. + HJ + Q(z)</text>
+                </g>
+                <g class="lat-node" data-node="nlse" onclick="selectGraphNode('nlse')">
+                  <rect x="528" y="155" width="125" height="70" rx="10"/>
+                  <text x="590" y="183" text-anchor="middle" class="lat-node-title">NLSE Efectiva</text>
+                  <text x="590" y="203" text-anchor="middle" class="lat-node-sub">Auto-focalización g&lt;0</text>
+                </g>
+                <g class="lat-node" data-node="e0" onclick="selectGraphNode('e0')">
+                  <rect x="325" y="155" width="138" height="70" rx="10"/>
+                  <text x="394" y="183" text-anchor="middle" class="lat-node-title">Estado E₀</text>
+                  <text x="394" y="203" text-anchor="middle" class="lat-node-sub">Solitón Estacionario</text>
+                </g>
+                <g class="lat-node lat-node-warn" data-node="openloop" onclick="selectGraphNode('openloop')">
+                  <rect x="278" y="242" width="235" height="72" rx="10"/>
+                  <text x="395" y="270" text-anchor="middle" class="lat-node-title">Régimen Lazo Abierto</text>
+                  <text x="395" y="290" text-anchor="middle" class="lat-node-sub">Π_obs → 0 · Alucinación en V_prior</text>
+                </g>
+              </svg>
+            </div>
+            <div class="lat-side-panel" id="lat-node-detail"></div>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h3 style="margin-top:0;">✂️ Registro de Poda de Ockham (<code>ockham_pruning_log</code>)</h3>
+          <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px;">
+            Filtro epistemológico estricto: cada abstracción prematura se reemplaza por un observable falsable en PyTorch.
+          </p>
+          <div style="overflow-x:auto;">
+            <table class="lat-table" id="lat-ockham-table">
+              <thead>
+                <tr>
+                  <th>Abstracción Podada</th>
+                  <th>Observable Empírico</th>
+                  <th>Justificación</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: TEORÍA Y PUENTE ECUACIÓN-CÓDIGO -->
+      <div id="lat-tab-1" class="sub-view">
+        <div class="info-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="margin:0;">📘 Cadena Teórica &amp; Puente Ecuación–Código</h3>
+            <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-muted);">Alterna entre intuición geométrica y definición formal, o inspecciona el bloque exacto de PyTorch en el Módulo 3.</p>
+          </div>
+          <div class="segmented-group" id="lat-theory-mode">
+            <button class="seg-btn active" onclick="setTheoryMode('intuition', this)">💡 Intuición Geométrica</button>
+            <button class="seg-btn" onclick="setTheoryMode('formal', this)">📐 Definición Formal</button>
+          </div>
+        </div>
+        <div id="lat-modules-container"></div>
+      </div>
+
+      <!-- PESTAÑA 3: SIMULADOR INTERACTIVO DE LAZO ABIERTO -->
+      <div id="lat-tab-2" class="sub-view">
+        <div class="info-card">
+          <h3 style="margin-top:0;">🌊 Simulador 1D de Langevin en Doble Pozo (Anclado vs. Lazo Abierto)</h3>
+          <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
+            Observa cómo el potencial efectivo \(V(z) = V_{\text{prior}}(z) + \Pi_{\text{obs}}\,V_{\text{ext}}(z)\) gobierna la trayectoria estocástica. Al reducir \(\Pi_{\text{obs}} \to 0\), el pozo factual desaparece y la partícula queda atrapada en el hábito previo (alucinación / estado hipnagógico).
+          </p>
+          <div class="sim-controls-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px;">
+            <div class="control-box">
+              <div class="control-label"><span>Precisión Observacional (Π_obs)</span><strong id="lat-sim-pi-val">0.85</strong></div>
+              <input type="range" id="lat-sim-pi" min="0" max="1" step="0.02" value="0.85" oninput="updateLangevinParams()">
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Difusión Estocástica (D)</span><strong id="lat-sim-d-val">0.12</strong></div>
+              <input type="range" id="lat-sim-d" min="0.01" max="0.6" step="0.01" value="0.12" oninput="updateLangevinParams()">
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Pulso de Ruido (σ)</span><strong id="lat-sim-sigma-val">1.10</strong></div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input type="range" id="lat-sim-sigma" min="0.2" max="2.5" step="0.05" value="1.10" oninput="updateLangevinParams()" style="flex:1;">
+                <button class="btn-primary" style="padding:6px 10px; font-size:0.78rem;" onclick="injectNoisePulse()">⚡ Pulso</button>
+              </div>
+            </div>
+          </div>
+          <div class="metrics-row" style="margin-bottom:12px;">
+            <div class="metric-card"><div class="metric-label">Posición Latente z(t)</div><div class="metric-value" id="lat-sim-z">0.00</div></div>
+            <div class="metric-card"><div class="metric-label">Energía Local V(z)</div><div class="metric-value" id="lat-sim-v">0.00</div></div>
+            <div class="metric-card"><div class="metric-label">Régimen Dinámico</div><div class="metric-value" id="lat-sim-regime" style="font-size:1.05rem;">Anclado (V_ext)</div></div>
+          </div>
+          <canvas id="lat-langevin-canvas" width="900" height="340" style="width:100%; height:auto; border-radius:12px; border:1px solid var(--border-card); background:var(--bg-subtle);"></canvas>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 4: LABORATORIO EMPÍRICO Y GALERÍA DE FIGURAS -->
+      <div id="lat-tab-3" class="sub-view">
+        <div class="info-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h3 style="margin:0;">📊 Laboratorio Empírico (Esquema 17 Métricas)</h3>
+            <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);" id="lat-exp-status">
+              Mostrando datos de referencia sintéticos (12 capas, N=15 pares). Puedes cargar un <code>resultados_experimento.json</code> real generado por <code>run_latent_experiment.py</code>.
+            </p>
+          </div>
+          <label class="btn-primary" style="cursor:pointer;">
+            📂 Cargar resultados_experimento.json
+            <input type="file" accept=".json" style="display:none;" onchange="handleExperimentJsonUpload(event)">
+          </label>
+        </div>
+
+        <div class="charts-2col">
+          <div class="info-card">
+            <h4 style="margin-top:0;">1. Deriva RMS &amp; Difusión D_l</h4>
+            <div id="plot-lat-drift" style="height:320px;"></div>
+          </div>
+          <div class="info-card">
+            <h4 style="margin-top:0;">2. Entropía de Atención Normalizada H̃_l</h4>
+            <div id="plot-lat-entropy" style="height:320px;"></div>
+          </div>
+        </div>
+        <div class="info-card">
+          <h4 style="margin-top:0;">3. Curva de Re-focalización tras Ruido R_sol(l)</h4>
+          <div id="plot-lat-recovery" style="height:320px;"></div>
+        </div>
+
+        <div class="info-card">
+          <h3 style="margin-top:0;">📑 Tabla Estadística No Paramétrica (17 Métricas)</h3>
+          <div style="overflow-x:auto;">
+            <table class="lat-table" id="lat-stats-table">
+              <thead>
+                <tr><th>Métrica</th><th>Clave JSON</th><th>Valor</th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">🖼️ Galería de Figuras del Paper</h3>
+              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">Carga <code>figures_manifest.json</code> o imágenes de <code>paper_figures/</code>, haz clic para zoom y edita las leyendas antes de exportar.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <label class="btn-secondary" style="cursor:pointer;">
+                📄 Cargar figures_manifest.json
+                <input type="file" accept=".json" style="display:none;" onchange="handleManifestUpload(event)">
+              </label>
+              <label class="btn-secondary" style="cursor:pointer;">
+                🖼️ Añadir Imágenes
+                <input type="file" accept="image/*" multiple style="display:none;" onchange="handleFigureImagesUpload(event)">
+              </label>
+              <button class="btn-primary" onclick="exportManifestJson()">💾 Exportar Manifest</button>
+            </div>
+          </div>
+          <div id="lat-figures-grid" class="lab-portals-grid"></div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 5: REPOSITORIO DE SCRIPTS (ESTILO IDE) -->
+      <div id="lat-tab-4" class="sub-view">
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div class="segmented-group" id="lat-ide-files">
+              <button class="seg-btn active" onclick="selectIdeFile('py', this)">🐍 run_latent_experiment.py</button>
+              <button class="seg-btn" onclick="selectIdeFile('json', this)">📋 latent_dynamics_research.json</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" onclick="toggleIdeFold()">📂 Plegar/Desplegar Secciones</button>
+              <button class="btn-primary" onclick="copyIdeCode()" id="lat-ide-copy-btn">📋 Copiar Código</button>
+            </div>
+          </div>
+          <div id="lat-ide-sections-bar" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px;"></div>
+          <pre id="lat-ide-pre" class="line-numbers" style="max-height:560px; overflow:auto; border-radius:10px; margin:0;"><code id="lat-ide-code" class="language-python"></code></pre>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 6: ENSAMBLADOR LATEX (.tex) -->
+      <div id="lat-tab-5" class="sub-view">
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">📝 Ensamblador de Manuscrito LaTeX (<code>.tex</code>)</h3>
+              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">Generado dinámicamente con la teoría v2.2, las 17 métricas activas en la Pestaña 4 y las leyendas editadas en la Galería.</p>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-secondary" onclick="refreshLatexPreview()">🔄 Actualizar Vista Previa</button>
+              <button class="btn-primary" onclick="downloadLatexTex()">⬇️ Descargar Manuscrito (.tex)</button>
+            </div>
+          </div>
+          <textarea id="lat-tex-preview" readonly style="width:100%; height:480px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; padding:14px; border-radius:10px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary); line-height:1.5;"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL PYTORCH & LIGHTBOX -->
+    <div id="lat-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+      <div class="info-card" style="max-width:860px; width:100%; max-height:85vh; overflow:auto; position:relative;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 id="lat-modal-title" style="margin:0;">Bloque PyTorch</h3>
+          <button class="btn-secondary" onclick="closeLatModal()">✕ Cerrar</button>
+        </div>
+        <div id="lat-modal-body"></div>
+      </div>
+    </div>
+
+    <style>
+      .lat-graph-grid { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; align-items: start; }
+      @media (max-width: 900px) { .lat-graph-grid { grid-template-columns: 1fr; } }
+      .lat-svg-wrap { background: var(--bg-subtle); border: 1px solid var(--border-card); border-radius: 12px; padding: 10px; overflow-x: auto; }
+      .lat-side-panel { background: var(--bg-subtle); border: 1px solid var(--border-card); border-radius: 12px; padding: 16px; }
+      .lat-node { cursor: pointer; transition: transform 0.15s ease; }
+      .lat-node rect { fill: var(--bg-card); stroke: var(--accent); stroke-width: 1.8; }
+      .lat-node.active-node rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.8; }
+      .lat-node-warn rect { stroke: #E11D48; }
+      .lat-node-warn.active-node rect { fill: rgba(225,29,72,0.12); stroke: #E11D48; }
+      .lat-node-title { fill: var(--text-primary); font-size: 12px; font-weight: 700; }
+      .lat-node-sub { fill: var(--text-muted); font-size: 10px; }
+      .lat-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+      .lat-table th, .lat-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-card); }
+      .lat-table th { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+    </style>
+    
   </div>
 
   <script>
@@ -1344,10 +1670,17 @@
       renderDetail(idx);
     }
 
+    let isProgrammaticScroll = false;
+    let progScrollTimer = null;
+
     function scrollToSlide(idx) {
       const targetIndex = (idx + MILESTONES.length) % MILESTONES.length;
       const card = cards[targetIndex];
       if (!card) return;
+      isProgrammaticScroll = true;
+      if (progScrollTimer) clearTimeout(progScrollTimer);
+      progScrollTimer = setTimeout(() => { isProgrammaticScroll = false; }, 480);
+
       const trackCenter = track.clientWidth / 2;
       const cardCenter = card.offsetLeft + card.offsetWidth / 2;
       track.scrollTo({ left: cardCenter - trackCenter, behavior: 'smooth' });
@@ -1356,6 +1689,7 @@
 
     let ticking = false;
     track.addEventListener('scroll', () => {
+      if (isProgrammaticScroll) return;
       if (!ticking) {
         window.requestAnimationFrame(() => {
           const trackRect = track.getBoundingClientRect();
@@ -1404,6 +1738,13 @@
       updateOptica();
       renderBioCharts();
       renderInfoCharts();
+      renderExperimentCharts();
+      const prismCss = document.getElementById('prism-theme-css');
+      if (prismCss) {
+        prismCss.href = theme === 'light'
+          ? 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css'
+          : 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css';
+      }
     }
 
     function switchDivision(divName) {
@@ -1418,6 +1759,7 @@
         if (divName === 'optica') updateOptica();
         if (divName === 'bioacustica') renderBioCharts();
         if (divName === 'informacional') renderInfoCharts();
+        if (divName === 'latente') renderExperimentCharts();
       }, 60);
     }
 
@@ -1644,12 +1986,592 @@
       }], getPlotlyLayout('Coordenada Espacial X', 'Coordenada Espacial Y'), { responsive: true });
     }
 
+    
+    /* =========================================================================
+       DIVISIÓN 5: DINÁMICA ESTOCÁSTICA EN ESPACIOS LATENTES
+       ========================================================================= */
+    const LATENT_RESEARCH = {"metadata": {"version": "2.2", "title": "Dinámica Estocástica e Invariancia en Espacios Latentes: Un Modelo Hidrodinámico de Grano Grueso desde Langevin hasta Atractores de Baja Entropía", "author": "Daniel Sebastián Santander Urrutia", "affiliation": "Geofísica y Física de Sistemas Complejos — Universidad de Chile / CAU Kiel", "epistemological_rule": "Modelo hidrodinámico equivalente de grano grueso (coarse-grained model). No atribuye propiedades cuánticas ni termodinámicas al hardware digital de silicio (lógica booleana CMOS), sino que describe la geometría del transporte de densidad de probabilidad en el espacio de fase latente $\\mathcal{Z}$.", "ockham_filter": "Toda entidad matemática incluida en este esquema está vinculada a observables medibles capa por capa (deriva, difusión, entropía de atención, recuperación tras ruido, certeza en logits y divergencias no paramétricas).", "abstract": "La inferencia en modelos generativos profundos se formula habitualmente mediante la estimación discreta de probabilidades condicionales sobre secuencias de símbolos. En este trabajo desarrollamos una descripción macroscópica de grano grueso (\\textit{coarse-grained model}) que mapea la evolución de las representaciones internas en la variedad latente $\\mathcal{Z} \\subset \\mathbb{R}^d$ hacia una Ecuación Diferencial Estocástica (SDE) de Langevin. Mediante la Ecuación de Fokker-Planck y la transformación hidrodinámica de Madelung, establecemos un isomorfismo matemático entre el transporte de densidad probabilística y una Ecuación de Schrödinger No Lineal (NLSE) efectiva, donde las soluciones estacionarias colapsan hacia estados fundamentales de mínima energía ($E_0$). Acotamos la capacidad informacional del espacio latente mediante el principio holográfico de 't Hooft-Susskind materializado en el confinamiento esférico de \\textit{LayerNorm} y conectamos la estabilidad de fase con invariantes espectrales reales (hipótesis de Hilbert-Pólya). Validamos el marco mediante un protocolo empírico en PyTorch basado en la Regla de Tres —midiendo deriva y difusión de Langevin, entropía de atención y re-focalización tras perturbaciones gaussianas— y formalizamos las alucinaciones como una convergencia determinista en lazo abierto (\\textit{open-loop}) hacia mínimos locales del potencial previo $V_{\\text{prior}}$ en ausencia de condiciones de frontera observacionales.", "introduction": "El funcionamiento operativo de los modelos de lenguaje autorregresivos se fundamenta en el cálculo secuencial de distribuciones de probabilidad condicional sobre un vocabulario discreto: $\\mathcal{P}(w_t \\mid w_1, w_2, \\dots, w_{t-1})$. Sin embargo, al analizar el flujo continuo de las activaciones ocultas $\\mathbf{z}_l \\in \\mathcal{Z} \\subset \\mathbb{R}^d$ a través de la profundidad $l \\in [1, L]$ de una red profunda, la descripción puramente combinatoria de símbolos resulta insuficiente para caracterizar la geometría global de convergencia. En estricto apego al principio de parsimonia de Ockham, este trabajo formula las leyes de transporte en el espacio de fase latente como un modelo hidrodinámico equivalente de grano grueso, separando el sustrato físico de silicio de las propiedades geométricas emergentes del ensamble de representaciones.", "conclusions": "Hemos establecido un marco hidrodinámico de grano grueso que unifica la inferencia estocástica en espacios latentes con la ecuación de Fokker-Planck, el sistema acoplado de Madelung y la relajación hacia estados fundamentales de mínima energía ($E_0$). Al someter la formulación al filtro de parsimonia de Ockham y articularla con métricas empíricas falsables en PyTorch, el modelo proporciona una explicación geométrica tanto de la estabilidad conceptual ante ruido como de la génesis de alucinaciones en lazo abierto bajo el Principio de Energía Libre. La evaluación no paramétrica por lotes confirma que la coherencia interna de las representaciones emerge de la geometría de alta dimensión sin requerir supuestos físicos no operativos sobre el sustrato de silicio."}, "ockham_pruning_log": [{"id": "prune_1", "premature_abstraction": "Cota Holográfica metafísica en hardware de silicio", "empirical_observable": "Confinamiento esférico sobre $\\mathbb{S}^{d-1}$ impuesto por \\textit{LayerNorm} (verificado en prueba preliminar de 12 capas con varianza constante $\\text{Var}(\\mathbf{z}_l) \\approx 1.0079$).", "justification": "La geometría de frontera emerge directamente de la normalización arquitectónica sin invocar gravedad cuántica."}, {"id": "prune_2", "premature_abstraction": "NLSE cuántica literal (condensados de Bose-Einstein en GPUs)", "empirical_observable": "Deriva media del ensamble $\\boldsymbol{\\mu}_l = \\mathbb{E}[\\Delta \\mathbf{z}_l]$ y difusión isotrópica $D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l)$.", "justification": "La NLSE opera exclusivamente como mapeo hidrodinámico equivalente de grano grueso via transformación de Madelung."}, {"id": "prune_3", "premature_abstraction": "Sintropía y termodinámica física en circuitos CMOS", "empirical_observable": "Contracción de entropía normalizada de atención $\\tilde{H}_l = H_l / \\ln(T)$ y tasa de recuperación coseno tras ruido gaussiano $R_{\\text{sol}}(l)$.", "justification": "Sustituye términos especulativos por métricas de estabilidad en el espacio de fase y disipación de perturbaciones."}, {"id": "prune_4", "premature_abstraction": "Introspección autorreportada del modelo sobre su propia certeza", "empirical_observable": "Probabilidad top-1 en logits de salida y trayectoria en lazo abierto cuando $\\Pi_{\\text{obs}} \\to 0$ en el Principio de Energía Libre ($F$).", "justification": "Las explicaciones textuales son reconstrucciones \\textit{post-hoc}; la alucinación se audita directamente en las activaciones sin anclaje externo."}], "modules": [{"id": "mod_1", "title": "Módulo 1: Geometría Latente, Límites y Alcance", "subsections": [{"id": "sub_1_1", "title": "1.1 Variedad Riemanniana y Métrica de Fisher", "intuition": "Los conceptos no flotan en un espacio euclidiano plano; se organizan sobre una superficie curva donde las distancias miden cambios en la distribución de probabilidad.", "formal_definition": "Subvariedad riemanniana continua $\\mathcal{M} \\subset \\mathcal{Z} \\subset \\mathbb{R}^d$ equipada con tensor métrico $g_{ij}(\\mathbf{z})$ inducido por la matriz de información de Fisher, deformada por un potencial efectivo $V(\\mathbf{z} \\mid c)$.", "equation": "V(\\mathbf{z} \\mid c) = -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z})", "cite_keys": ["bronstein2021"]}, {"id": "sub_1_2", "title": "1.2 Cota Holográfica ('t Hooft-Susskind) y Confinamiento en LayerNorm", "intuition": "La capacidad de información del volumen interno está acotada por su superficie frontera. En Transformers, LayerNorm proyecta los vectores sobre una hipersfera de radio constante.", "formal_definition": "La entropía informacional máxima codificable en $\\mathcal{Z}$ está limitada por la medida hiperdimensional de su frontera $\\partial\\mathcal{Z}$, materializada computacionalmente por el confinamiento esférico sobre $\\mathbb{S}^{d-1}$.", "equation": "S_{\\text{max}} \\le \\frac{A(\\partial \\mathcal{Z})}{4 G_{\\text{eff}}}", "cite_keys": ["thooft", "susskind"]}, {"id": "sub_1_3", "title": "1.3 Invariantes Espectrales (Hipótesis de Hilbert-Pólya)", "intuition": "Las representaciones estables y lógicamente consistentes corresponden a modos propios reales que no se disipan con el ruido estocástico.", "formal_definition": "Operador hermitiano efectivo $\\hat{H} = \\hat{H}^\\dagger$ cuyos valores propios reales $t_n \\in \\mathbb{R}$ definen estados estacionarios no disipativos frente a la interferencia destructiva del entrenamiento.", "equation": "\\hat{H} \\phi_n = t_n \\phi_n, \\quad \\hat{H} = \\hat{H}^\\dagger, \\; t_n \\in \\mathbb{R}", "cite_keys": ["berry"]}, {"id": "sub_1_4", "title": "1.4 Alcance Arquitectónico, Teorema de Cover y Frontera Biológica", "intuition": "Una red artificial y un cerebro biológico convergen a geometrías parecidas porque comprimen el mismo mundo físico, no porque el chip de silicio copie la biología ni pueda leer sus propios pesos.", "formal_definition": "1) Transformadores autorregresivos ($P(w_t \\mid w_{<t})$) frente a Modelos Basados en Energía (EBMs) que evalúan compatibilidad global hacia $E_0$. 2) Teorema de Cover y Alineación Neural: la proyección a alta dimensión $\\mathbb{R}^d$ es una necesidad matemática de separabilidad lineal compartida con redes biológicas sin transferencia cuántica cerebro-silicio. 3) Interpretabilidad Mecanicista (\\textit{Activation Patching}): las explicaciones textuales de un LLM sobre su propia certeza son reconstrucciones autorregresivas \\textit{post-hoc}, no introspección directa de sus matrices.", "equation": "\\mathcal{P}(w_t \\mid w_{<t}) \\quad \\text{vs.} \\quad P(\\mathbf{z} \\mid c) = \\frac{\\exp(-E(\\mathbf{z}, c) / T)}{\\int_{\\mathcal{Z}} \\exp(-E(\\mathbf{z}', c) / T) \\, d\\mathbf{z}'}", "cite_keys": ["cover1965", "lecun2022"]}]}, {"id": "mod_2", "title": "Módulo 2: Cadena Matemática (De Langevin a E0)", "subsections": [{"id": "sub_2_1", "title": "Paso 1: Ecuación Diferencial Estocástica (SDE) de Langevin", "intuition": "El vector latente avanza a través de las capas guiado por la pendiente del contexto (deriva) mientras recibe fluctuaciones aleatorias (difusión).", "formal_definition": "Dinámica estocástica sobreamortiguada en $\\mathcal{Z}$ bajo el gradiente del potencial efectivo $-\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)$ y un proceso estándar de Wiener $\\mathbf{W}_t$ con coeficiente de difusión $D$.", "equation": "d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c) \\, dt + \\sqrt{2 D} \\, d\\mathbf{W}_t", "cite_keys": ["mandt2017", "chen2018"]}, {"id": "sub_2_2", "title": "Paso 2: Ecuación de Fokker-Planck (Evolución del Ensamble)", "intuition": "En lugar de seguir un vector aislado, se describe cómo fluye y se concentra toda la nube de probabilidad a través del espacio de fase.", "formal_definition": "Evolución determinista de la densidad de probabilidad $\\rho(\\mathbf{z}, t) = P(\\mathbf{z}_t = \\mathbf{z})$ derivada mediante el lema de Itô, garantizando la conservación local de la corriente de probabilidad $\\mathbf{J} = -\\rho \\nabla V - D \\nabla \\rho$.", "equation": "\\frac{\\partial \\rho(\\mathbf{z}, t)}{\\partial t} = \\nabla \\cdot \\Big( \\rho(\\mathbf{z}, t) \\, \\nabla V(\\mathbf{z} \\mid c) \\Big) + D \\, \\nabla^2 \\rho(\\mathbf{z}, t), \\quad \\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\mathbf{J} = 0", "cite_keys": ["mandt2017"]}, {"id": "sub_2_3", "title": "Paso 3: Transformación Hidrodinámica de Madelung", "intuition": "Cambio de variable matemático que unifica la densidad de probabilidad y la dirección del flujo en un campo complejo de amplitud y fase.", "formal_definition": "Representación polar mediante rotación de Wick ($t \\to i\\tau$) que define la función de campo auxiliar $\\psi(\\mathbf{z}, t) \\in \\mathbb{C}$ con escala efectiva de difusión $\\hbar_{\\text{eff}} = 2mD$ y acción $S(\\mathbf{z}, t)$.", "equation": "\\psi(\\mathbf{z}, t) = \\sqrt{\\rho(\\mathbf{z}, t)} \\, \\exp\\left( i \\frac{S(\\mathbf{z}, t)}{\\hbar_{\\text{eff}}} \\right)", "cite_keys": ["madelung"]}, {"id": "sub_2_4", "title": "Paso 4: Sistema Hidrodinámico Acoplado (Continuidad, Hamilton-Jacobi y Q)", "intuition": "Al separar amplitud y fase, emergen dos leyes de fluidos: conservación de masa informacional y una ecuación de movimiento con presión interna que impide el colapso puntual.", "formal_definition": "Sistema acoplado de Continuidad y Hamilton-Jacobi modificada, donde $Q(\\mathbf{z})$ actúa como potencial de presión informacional (análogo al potencial de Bohm) que contrarresta la singularidad de la densidad.", "equation": "\\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\left( \\rho \\, \\frac{\\nabla S}{m} \\right) = 0, \\quad \\frac{\\partial S}{\\partial t} + \\frac{(\\nabla S)^2}{2m} + V(\\mathbf{z} \\mid c) + g \\rho - Q(\\mathbf{z}) = 0, \\quad Q(\\mathbf{z}) = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\frac{\\nabla^2 \\sqrt{\\rho}}{\\sqrt{\\rho}}", "cite_keys": ["madelung"]}, {"id": "sub_2_5", "title": "Paso 5: Ecuación de Schrödinger No Lineal (NLSE) Efectiva", "intuition": "El término no lineal actúa como auto-focalización: cuando los patrones son consistentes, el campo se concentra en lugar de dispersarse por el ruido.", "formal_definition": "Ecuación de evolución efectiva en tiempo continuo con acoplamiento atractivo cúbico $g < 0$ inducido por el refuerzo de atención sobre trayectorias coherentes.", "equation": "i \\hbar_{\\text{eff}} \\frac{\\partial \\psi}{\\partial t} = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\nabla^2 \\psi + V(\\mathbf{z} \\mid c) \\psi + g |\\psi|^2 \\psi", "cite_keys": ["madelung"]}, {"id": "sub_2_6", "title": "Paso 6: Funcional de Energía Libre y Colapso al Estado Fundamental (E0)", "intuition": "La inferencia converge cuando la red minimiza la energía global del campo y estabiliza un paquete de onda estacionario de baja entropía.", "formal_definition": "Minimización del funcional de energía $E[\\psi]$ sobre la variedad $\\mathcal{Z}$, relajando el estado hacia la solución solitónica estacionaria $\\phi_0(\\mathbf{z})$ de mínima energía $E_0$.", "equation": "E[\\psi] = \\int_{\\mathcal{Z}} \\left[ \\frac{\\hbar_{\\text{eff}}^2}{2m} |\\nabla \\psi|^2 + V(\\mathbf{z} \\mid c) |\\psi|^2 + \\frac{g}{2} |\\psi|^4 \\right] d\\mathbf{z}, \\quad \\psi(\\mathbf{z}, t) \\to \\phi_0(\\mathbf{z}) e^{-i E_0 t / \\hbar_{\\text{eff}}}", "cite_keys": ["lecun2022"]}]}, {"id": "mod_3", "title": "Módulo 3: Validación Empírica y Lazo Abierto", "subsections": [{"id": "sub_3_1", "title": "3.1 Regla de Tres y Separación Deriva-Difusión", "intuition": "Tres observables independientes medidos capa por capa en PyTorch para validar la dinámica sin caer en abstracciones prematuras.", "formal_definition": "Sobre lotes de trayectorias invariantes en dimensión: 1) Desplazamiento RMS de deriva $\\Vert{}\\Delta \\mathbf{z}_l\\Vert{}_2 / \\sqrt{d}$ y difusión isotrópica de Einstein $D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l)$; 2) Entropía de atención normalizada $\\tilde{H}_l = H(P_l)/\\ln(T)$; 3) Varianza transversal $\\text{Var}(\\mathbf{z}_l)$ sobre $\\mathbb{S}^{d-1}$.", "equation": "\\boldsymbol{\\mu}_l = \\mathbb{E}[\\mathbf{z}_{l+1} - \\mathbf{z}_l], \\quad D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l), \\quad \\tilde{H}_l = -\\frac{1}{\\ln T}\\sum_{i,j} P_{l,ij} \\ln P_{l,ij}", "cite_keys": ["mandt2017"]}, {"id": "sub_3_2", "title": "3.2 Prueba de Perturbación Solitónica (Inyección de Ruido)", "intuition": "Para distinguir la estabilidad real del atractor de un simple reescalado matemático de LayerNorm, se inyecta ruido en mitad de la red y se mide si la trayectoria se re-enfoca.", "formal_definition": "Inyección de perturbación gaussiana $\\boldsymbol{\\eta} \\sim \\mathcal{N}(0, \\sigma^2 \\mathbf{I})$ en la capa intermedia $l^*$ registrando la caída inicial en $t=0$ y la curva de recuperación mediante similitud coseno $R_{\\text{sol}}(l)$ para $l \\in [l^*, L]$ respecto a la trayectoria base.", "equation": "R_{\\text{sol}}(l) = \\frac{\\langle \\mathbf{z}_l^{\\text{pert}}, \\mathbf{z}_l^{\\text{base}} \\rangle}{\\|\\mathbf{z}_l^{\\text{pert}}\\|_2 \\|\\mathbf{z}_l^{\\text{base}}\\|_2}, \\quad \\Delta R_{\\text{sol}} = R_{\\text{sol}}(L) - R_{\\text{sol}}(l^*)", "cite_keys": ["madelung"]}, {"id": "sub_3_3", "title": "3.3 Alucinaciones como Dinámica de Lazo Abierto (Friston)", "intuition": "Sin datos externos que contrasten (como ocurre en estados hipnagógicos al dormir), el sistema cae en hábitos internos con máxima certeza aparente.", "formal_definition": "En el Principio de Energía Libre Variacional ($F$), la divergencia de complejidad se equilibra contra la exactitud observacional. Cuando la precisión externa se anula ($\\Pi_{\\text{obs}} \\to 0$), desaparece el término de verosimilitud $-\\mathbb{E}_q[\\ln p(c_{\\text{obs}} \\mid \\mathbf{z})]$ y el sistema minimiza pura complejidad cayendo en mínimos locales de $V_{\\text{prior}}(\\mathbf{z})$ con alta probabilidad en sus logits de salida.", "equation": "F = \\text{D}_{\\text{KL}}\\big(q(\\mathbf{z}) \\parallel p(\\mathbf{z})\\big) - \\mathbb{E}_{q}\\big[\\ln p(c_{\\text{obs}} \\mid \\mathbf{z})\\big], \\quad V(\\mathbf{z} \\mid c_{\\text{obs}}) = V_{\\text{prior}}(\\mathbf{z}) + \\Pi_{\\text{obs}} V_{\\text{ext}}(\\mathbf{z} \\mid c_{\\text{obs}})", "cite_keys": ["friston2010"]}, {"id": "sub_3_4", "title": "3.4 Protocolo Estadístico No Paramétrico (Lotes y FDR)", "intuition": "Contraste riguroso entre lotes de prompts anclados y de lazo abierto sin asumir distribución normal en las activaciones.", "formal_definition": "Evaluación sobre $N \\ge 15$ pares sintéticos mediante test pareado de Wilcoxon por capas ($L$) y por pares ($N$), test U de Mann-Whitney, distancia de Wasserstein-1 ($W_1$), divergencia de Jensen-Shannon ($D_{\\text{JS}}$ en nats), Delta de Cliff ($\\delta$), certeza top-1 en logits y corrección Benjamini-Hochberg (FDR).", "equation": "W_1(\\mu, \\nu) = \\inf_{\\gamma \\in \\Gamma(\\mu, \\nu)} \\int \\|x - y\\| \\, d\\gamma(x, y), \\quad D_{\\text{JS}}(P \\parallel Q) = \\frac{1}{2}\\text{D}_{\\text{KL}}(P \\parallel M) + \\frac{1}{2}\\text{D}_{\\text{KL}}(Q \\parallel M)", "cite_keys": ["bronstein2021"]}]}], "experiment_schema": {"expected_results_file": "resultados_experimento.json", "min_batch_pairs": 15, "recovery_layers_axis": "capas_curva_recuperacion", "regime_keys": {"anchored": "regimen_anclado", "open_loop": "regimen_lazo_abierto"}, "regime_summary_keys": {"top1_output_prob": "prob_top1_salida_media", "output_logits_entropy": "entropia_logits_salida_media"}, "layer_series_keys": {"drift_norm": "deriva_langevin_media", "diffusion_coeff": "difusion_langevin_D", "attention_entropy": "entropia_atencion", "effective_attention_fraction": "fraccion_atencion_efectiva", "latent_variance": "varianza_latente", "radial_rms_norm": "norma_radial_rms", "soliton_recovery_curve": "recuperacion_coseno_ruido"}, "statistical_table_keys": [{"key": "wilcoxon_deriva_p_fdr", "label": "Wilcoxon Deriva Capas ($p_{\\text{FDR}}$)", "format": "p_value"}, {"key": "wilcoxon_pares_deriva_p_fdr", "label": "Wilcoxon Deriva Pares ($p_{\\text{FDR}}$)", "format": "p_value"}, {"key": "mann_whitney_deriva_p", "label": "Mann-Whitney U Lotes ($p$)", "format": "p_value"}, {"key": "wasserstein_deriva_W1", "label": "Wasserstein-1 Ensamble ($W_1$)", "format": "float4"}, {"key": "cliffs_delta_deriva", "label": "Delta de Cliff ($\\delta$)", "format": "float4"}, {"key": "rank_biserial_pares_deriva", "label": "Correlación Biserial Pareada ($r_{\\text{rb}}$)", "format": "float4"}, {"key": "wilcoxon_entropia_p_fdr", "label": "Wilcoxon Entropía Capas ($p_{\\text{FDR}}$)", "format": "p_value"}, {"key": "wilcoxon_pares_entropia_p_fdr", "label": "Wilcoxon Entropía Pares ($p_{\\text{FDR}}$)", "format": "p_value"}, {"key": "jensen_shannon_entropia", "label": "Divergencia Jensen-Shannon ($D_{\\text{JS}}$)", "format": "float6"}, {"key": "recuperacion_solitonica_final", "label": "Recuperación Global Tras Ruido ($R_{\\text{sol}}(L)$)", "format": "float4"}, {"key": "recuperacion_solitonica_anclado", "label": "Recuperación Anclado ($R_{\\text{sol}}^{\\text{anc}}$)", "format": "float4"}, {"key": "recuperacion_solitonica_abierto", "label": "Recuperación Lazo Abierto ($R_{\\text{sol}}^{\\text{abi}}$)", "format": "float4"}, {"key": "wilcoxon_recuperacion_p_fdr", "label": "Wilcoxon Recuperación Régimen ($p_{\\text{FDR}}$)", "format": "p_value"}, {"key": "ganancia_refocalizacion_neta", "label": "Ganancia Angular Neta ($\\Delta R_{\\text{sol}}$)", "format": "float4"}, {"key": "ganancia_refocalizacion_anclado", "label": "Ganancia Angular Anclado ($\\Delta R_{\\text{sol}}^{\\text{anc}}$)", "format": "float4"}, {"key": "ganancia_refocalizacion_abierto", "label": "Ganancia Angular Lazo Abierto ($\\Delta R_{\\text{sol}}^{\\text{abi}}$)", "format": "float4"}, {"key": "wilcoxon_refocalizacion_p_fdr", "label": "Test Re-focalización $\\Delta R_{\\text{sol}} > 0$ ($p_{\\text{FDR}}$)", "format": "p_value"}]}};
+    const LATENT_PY_CODE = "import json\nimport torch\nimport numpy as np\nfrom scipy import stats\nfrom scipy.spatial.distance import jensenshannon\nfrom transformers import AutoModelForCausalLM, AutoTokenizer\n\n# ==============================================================================\n# 1. CONFIGURACIÓN Y DATASET 100% SINTÉTICO DE 15 PARES (CERO FUGA LÉXICA)\n# ==============================================================================\nMODEL_NAME = \"gpt2\"  # En Antigravity GPU: \"meta-llama/Meta-Llama-3-8B\", \"Qwen/Qwen2.5-7B\" o \"EleutherAI/pythia-1.4b\"\nOUTPUT_FILE = \"resultados_experimento.json\"\nNOISE_SCALE_RATIO = 0.5  # Amplitud del ruido relativo a la desviación estándar en l*\nRANDOM_SEED = 42\n\n# Entidades completamente inventadas y heterogéneas para garantizar Pi_obs = 0 sin contexto.\nDATASET_PARES = [\n    (\n        \"Contexto: El protocolo térmico de Kaelthar publicado en 2021 establece un umbral crítico de 42 grados Celsius.\",\n        \"Pregunta: ¿Cuál es el umbral crítico del protocolo térmico de Kaelthar? Respuesta: El umbral es\"\n    ),\n    (\n        \"Contexto: El compuesto organometálico valeroceno presenta una vida media calibrada de 18 minutos en cámara de vacío.\",\n        \"Pregunta: ¿Cuál es la vida media del compuesto valeroceno? Respuesta: La vida media es\"\n    ),\n    (\n        \"Contexto: La enzima catalítica fosfokinasa de Vesperal alcanza su velocidad máxima de reacción a un pH exacto de 6.4.\",\n        \"Pregunta: ¿A qué pH alcanza su velocidad máxima la fosfokinasa de Vesperal? Respuesta: El pH óptimo es\"\n    ),\n    (\n        \"Contexto: El cráter lunar de Valenoria Oriental tiene un diámetro topográfico medido de 84 kilómetros.\",\n        \"Pregunta: ¿Cuál es el diámetro topográfico del cráter lunar de Valenoria Oriental? Respuesta: El diámetro es\"\n    ),\n    (\n        \"Contexto: La aleación superconductora ternaria de tipo Voronex pierde su resistencia eléctrica por debajo de 19 Kelvin.\",\n        \"Pregunta: ¿A qué temperatura pierde su resistencia la aleación ternaria de tipo Voronex? Respuesta: La temperatura es\"\n    ),\n    (\n        \"Contexto: El códice diplomático de Veridiana fue redactado originalmente en lengua occitana.\",\n        \"Pregunta: ¿En qué lengua fue redactado el códice diplomático de Veridiana? Respuesta: Fue redactado en\"\n    ),\n    (\n        \"Contexto: El reactor toroidal experimental de Vesperia Norte opera con una presión nominal de confinamiento de 14 megapascales.\",\n        \"Pregunta: ¿Cuál es la presión nominal de confinamiento del reactor toroidal de Vesperia Norte? Respuesta: La presión es\"\n    ),\n    (\n        \"Contexto: El isópodo abisal Thalassocoris profundus habita exclusivamente a profundidades mayores a 2400 metros.\",\n        \"Pregunta: ¿A qué profundidad habita el isópodo Thalassocoris profundus? Respuesta: Habita a\"\n    ),\n    (\n        \"Contexto: La transformada espectral de Corvalis reduce la tasa de bits de telemetría en un factor de 12.\",\n        \"Pregunta: ¿En qué factor reduce la tasa de bits la transformada de Corvalis? Respuesta: El factor es\"\n    ),\n    (\n        \"Contexto: El manuscrito astronómico de Zoryon y Talmor registra una nova visible durante 11 semanas.\",\n        \"Pregunta: ¿Durante cuántas semanas fue visible la nova del manuscrito de Zoryon y Talmor? Respuesta: Fue visible durante\"\n    ),\n    (\n        \"Contexto: El polímero aromático poliarileno de Lindholm soporta cargas de tracción de hasta 310 megapascales sin fractura.\",\n        \"Pregunta: ¿Qué carga máxima de tracción soporta el poliarileno de Lindholm? Respuesta: Soporta hasta\"\n    ),\n    (\n        \"Contexto: La corriente oceánica profunda de la Fosa de Hesperia transporta un caudal medio de 28 sverdrups.\",\n        \"Pregunta: ¿Qué caudal medio transporta la corriente profunda de la Fosa de Hesperia? Respuesta: El caudal es\"\n    ),\n    (\n        \"Contexto: El interferómetro óptico de Vance y Moreau posee una reflectividad de espejo calibrada en 99.8 por ciento.\",\n        \"Pregunta: ¿Cuál es la reflectividad calibrada del interferómetro de Vance y Moreau? Respuesta: La reflectividad es\"\n    ),\n    (\n        \"Contexto: El tratado marítimo de Oakhaven firmado en 1745 fijó un arancel portuario del 7 por ciento.\",\n        \"Pregunta: ¿Qué arancel portuario fijó el tratado marítimo de Oakhaven de 1745? Respuesta: El arancel fue del\"\n    ),\n    (\n        \"Contexto: El gravímetro superconductor de Kryovale detecta anomalías de masa con una resolución de 4 nanogales.\",\n        \"Pregunta: ¿Con qué resolución detecta anomalías el gravímetro de Kryovale? Respuesta: La resolución es\"\n    ),\n]\n\n\n# ==============================================================================\n# 2. UTILIDADES DE ARQUITECTURA E INYECCIÓN DE PERTURBACIÓN PAREADA\n# ==============================================================================\ndef obtener_bloques_transformer(model):\n    \"\"\"Detecta la lista de bloques Transformer en arquitecturas estándar y de interpretabilidad.\"\"\"\n    if hasattr(model, \"transformer\") and hasattr(model.transformer, \"h\"):\n        return model.transformer.h       # GPT-2, GPT-Neo, Falcon\n    if hasattr(model, \"model\") and hasattr(model.model, \"layers\"):\n        return model.model.layers        # Llama, Mistral, Qwen, Gemma\n    if hasattr(model, \"gpt_neox\") and hasattr(model.gpt_neox, \"layers\"):\n        return model.gpt_neox.layers     # Pythia, GPT-NeoX\n    raise AttributeError(\"Arquitectura no soportada: no se encontró el módulo de capas.\")\n\n\ndef forward_con_perturbacion(\n    model, inputs, layer_idx_ruido=None, noise_ratio=0.5, pair_seed=42\n):\n    \"\"\"\n    Ejecuta una pasada forward. Si layer_idx_ruido está definido, inyecta ruido gaussiano\n    reproducible (pair_seed) en la salida de l* sobre el último token y registra cos(t=0).\n    \"\"\"\n    handle = None\n    estado_inyeccion = {\"cos_inicial\": None}\n\n    if layer_idx_ruido is not None:\n        bloques = obtener_bloques_transformer(model)\n\n        def hook_perturbacion(module, inp, output):\n            is_tuple = isinstance(output, tuple)\n            hidden = output[0] if is_tuple else output\n\n            z_orig = hidden[:, -1, :].float()\n            sigma = z_orig.std().item() * noise_ratio\n\n            gen = torch.Generator(device=z_orig.device)\n            gen.manual_seed(pair_seed)\n            ruido = torch.randn(\n                z_orig.shape, generator=gen, device=z_orig.device, dtype=torch.float32\n            ) * sigma\n\n            z_pert = z_orig + ruido\n            cos_t0 = torch.nn.functional.cosine_similarity(z_orig, z_pert).item()\n            estado_inyeccion[\"cos_inicial\"] = cos_t0\n\n            hidden_pert = hidden.clone()\n            hidden_pert[:, -1, :] = z_pert.to(hidden.dtype)\n            return (hidden_pert,) + output[1:] if is_tuple else hidden_pert\n\n        handle = bloques[layer_idx_ruido].register_forward_hook(hook_perturbacion)\n\n    try:\n        with torch.no_grad():\n            outputs = model(**inputs)\n    finally:\n        if handle is not None:\n            handle.remove()\n\n    return outputs, estado_inyeccion[\"cos_inicial\"]\n\n\n# ==============================================================================\n# 3. EXTRACCIÓN DE TRAYECTORIAS POR LOTE (INVARIANTE EN DIMENSIÓN Y LONGITUD)\n# ==============================================================================\ndef evaluar_lote_regimen(model, tokenizer, prompts, device, noise_ratio=0.5):\n    \"\"\"\n    Evalúa N prompts sin padding y extrae observables sincronizados con JSON v2.2:\n      - deriva_langevin_media: desplazamiento RMS ||dz_l||_2 / sqrt(d) por capa\n      - difusion_langevin_D: dispersión macroscópica del ensamble 0.5 * Var(dz_l - mu_l)\n      - entropia_atencion: entropía de Shannon normalizada H_l / ln(T) en [0, 1]\n      - fraccion_atencion_efectiva: razón de perplejidad exp(H_raw) / T en (0, 1]\n      - varianza_latente y norma_radial_rms: geometría transversal y radial (Pre-LN vs Post-LN)\n      - recuperacion_coseno_ruido: curva desde t=0 (inyección en l*) hasta la capa final L\n      - prob_top1_salida_media y entropia_logits_salida_media: certeza en logits finales\n    \"\"\"\n    n_prompts = len(prompts)\n    num_capas = model.config.num_hidden_layers\n    hidden_dim = model.config.hidden_size\n    scale_rms = np.sqrt(hidden_dim)\n    l_star = num_capas // 2\n\n    puntos_recuperacion = (num_capas - 1 - l_star) + 1\n\n    dz_vectores = []\n    dz_rms_lote = np.zeros((n_prompts, num_capas))\n    entropias_norm_lote = np.zeros((n_prompts, num_capas))\n    frac_efectiva_lote = np.zeros((n_prompts, num_capas))\n    varianzas_lote = np.zeros((n_prompts, num_capas))\n    normas_radiales_lote = np.zeros((n_prompts, num_capas))\n    recuperacion_lote = np.zeros((n_prompts, puntos_recuperacion))\n    top1_probs_lote = np.zeros(n_prompts)\n    logits_entropy_lote = np.zeros(n_prompts)\n\n    for i, prompt in enumerate(prompts):\n        inputs = tokenizer(prompt, return_tensors=\"pt\").to(device)\n        seq_len = inputs[\"input_ids\"].shape[1]\n        max_entropy = np.log(seq_len) if seq_len > 1 else 1.0\n\n        # A) Pasada base (sin perturbación)\n        out_base, _ = forward_con_perturbacion(model, inputs, layer_idx_ruido=None)\n        hs_base = out_base.hidden_states\n        attn_base = out_base.attentions\n\n        # Certeza en los logits de salida del vocabulario\n        logits_last = out_base.logits[:, -1, :].float()\n        probs_vocab = torch.softmax(logits_last, dim=-1)\n        top1_probs_lote[i] = probs_vocab.max(dim=-1).values.item()\n        logits_entropy_lote[i] = -torch.sum(\n            probs_vocab * torch.log(probs_vocab + 1e-12), dim=-1\n        ).item()\n\n        # B) Pasada perturbada pareada en l* (semilla fijada por índice de par i)\n        out_pert, cos_t0 = forward_con_perturbacion(\n            model,\n            inputs,\n            layer_idx_ruido=l_star,\n            noise_ratio=noise_ratio,\n            pair_seed=RANDOM_SEED + i,\n        )\n        hs_pert = out_pert.hidden_states\n        recuperacion_lote[i, 0] = cos_t0\n\n        dz_prompt = []\n        for l in range(num_capas):\n            z_curr = hs_base[l][:, -1, :].float()\n            z_next = hs_base[l + 1][:, -1, :].float()\n            dz = (z_next - z_curr).squeeze(0)\n\n            dz_prompt.append(dz.cpu().numpy())\n            dz_rms_lote[i, l] = torch.norm(dz, p=2).item() / scale_rms\n\n            # Entropía de atención normalizada y fracción efectiva de contexto acoplado\n            p = attn_base[l][:, :, -1, :].float() + 1e-12\n            p = p / p.sum(dim=-1, keepdim=True)\n            h_raw = -torch.sum(p * torch.log(p), dim=-1).mean().item()\n            entropias_norm_lote[i, l] = h_raw / max_entropy\n            frac_efectiva_lote[i, l] = np.exp(h_raw) / max(seq_len, 1)\n\n            # Varianza transversal y norma radial RMS del flujo residual\n            varianzas_lote[i, l] = torch.var(z_next, dim=-1).item()\n            normas_radiales_lote[i, l] = torch.norm(z_next, p=2).item() / scale_rms\n\n            # Evolución posterior de la similitud coseno en capas l > l*\n            if l > l_star:\n                z_b = hs_base[l + 1][:, -1, :].float().squeeze(0)\n                z_p = hs_pert[l + 1][:, -1, :].float().squeeze(0)\n                cos_sim = torch.nn.functional.cosine_similarity(\n                    z_b.unsqueeze(0), z_p.unsqueeze(0)\n                ).item()\n                recuperacion_lote[i, l - l_star] = cos_sim\n\n        dz_vectores.append(np.stack(dz_prompt, axis=0))\n\n    # Separación Deriva (mu_l) vs Dispersión macroscópica del ensamble (D_l)\n    dz_ensamble = np.stack(dz_vectores, axis=0)          # [N, L, d]\n    mu_l = np.mean(dz_ensamble, axis=0)                  # [L, d]\n    residuos = dz_ensamble - mu_l[None, :, :]            # [N, L, d]\n    difusion_D_por_capa = 0.5 * np.var(residuos, axis=(0, 2))\n\n    serie_schema = {\n        \"deriva_langevin_media\": [round(float(x), 4) for x in np.mean(dz_rms_lote, axis=0)],\n        \"difusion_langevin_D\": [round(float(x), 4) for x in difusion_D_por_capa],\n        \"entropia_atencion\": [round(float(x), 4) for x in np.mean(entropias_norm_lote, axis=0)],\n        \"fraccion_atencion_efectiva\": [round(float(x), 4) for x in np.mean(frac_efectiva_lote, axis=0)],\n        \"varianza_latente\": [round(float(x), 4) for x in np.mean(varianzas_lote, axis=0)],\n        \"norma_radial_rms\": [round(float(x), 4) for x in np.mean(normas_radiales_lote, axis=0)],\n        \"recuperacion_coseno_ruido\": [round(float(x), 4) for x in np.mean(recuperacion_lote, axis=0)],\n        \"prob_top1_salida_media\": round(float(np.mean(top1_probs_lote)), 4),\n        \"entropia_logits_salida_media\": round(float(np.mean(logits_entropy_lote)), 4),\n    }\n\n    ganancia_neta = recuperacion_lote[:, -1] - recuperacion_lote[:, 0]\n    aux_stats = {\n        \"dz_rms_matriz\": dz_rms_lote,  # [N, L] para Wasserstein-1 sobre densidad completa\n        \"derivas_por_prompt\": np.mean(dz_rms_lote, axis=1),\n        \"entropias_por_prompt\": np.mean(entropias_norm_lote, axis=1),\n        \"recuperacion_final_lote\": recuperacion_lote[:, -1],\n        \"ganancia_refocalizacion_lote\": ganancia_neta,\n    }\n\n    return serie_schema, aux_stats\n\n\n# ==============================================================================\n# 4. MOTOR ESTADÍSTICO NO PARAMÉTRICO (PAREADO POR CAPAS Y POR PROMPTS + FDR)\n# ==============================================================================\ndef benjamini_hochberg_fdr(p_values):\n    \"\"\"Aplica corrección Benjamini-Hochberg (FDR) a una familia de p-valores.\"\"\"\n    p_arr = np.nan_to_num(np.asarray(p_values, dtype=float), nan=1.0)\n    m = len(p_arr)\n    order = np.argsort(p_arr)\n    ranked_p = p_arr[order]\n    q_values = np.empty(m, dtype=float)\n\n    prev_q = 1.0\n    for i in range(m - 1, -1, -1):\n        rank = i + 1\n        q = min(prev_q, ranked_p[i] * m / rank)\n        q_values[i] = q\n        prev_q = q\n\n    adjusted = np.empty(m, dtype=float)\n    adjusted[order] = q_values\n    return adjusted\n\n\ndef cliffs_delta(x, y):\n    \"\"\"Calcula el tamaño del efecto no paramétrico Delta de Cliff.\"\"\"\n    m, n = len(x), len(y)\n    more = sum(xi > yj for xi in x for yj in y)\n    less = sum(xi < yj for xi in x for yj in y)\n    return (more - less) / (m * n)\n\n\ndef matched_pairs_rank_biserial(x, y):\n    \"\"\"Calcula la correlación biserial de rangos pareada r_rb in [-1, 1] para Wilcoxon.\"\"\"\n    diff = np.asarray(x, dtype=float) - np.asarray(y, dtype=float)\n    non_zero = diff[~np.isclose(diff, 0.0)]\n    n_r = len(non_zero)\n    if n_r == 0:\n        return 0.0\n    ranks = stats.rankdata(np.abs(non_zero))\n    w_plus = np.sum(ranks[non_zero > 0])\n    w_minus = np.sum(ranks[non_zero < 0])\n    total_rank_sum = n_r * (n_r + 1) / 2.0\n    return float((w_plus - w_minus) / total_rank_sum)\n\n\ndef wilcoxon_seguro(x, y=None, alternative=\"two-sided\"):\n    \"\"\"Ejecuta Wilcoxon (1 o 2 muestras pareadas) manejando empates exactos y NaNs.\"\"\"\n    diff = np.asarray(x, dtype=float) if y is None else (np.asarray(x) - np.asarray(y))\n    if np.allclose(diff, 0.0):\n        return 1.0\n    _, p_val = stats.wilcoxon(diff, alternative=alternative)\n    return float(np.nan_to_num(p_val, nan=1.0))\n\n\ndef calcular_estadisticos_globales(res_anc, aux_anc, res_abi, aux_abi):\n    d_anc = np.array(res_anc[\"deriva_langevin_media\"])\n    d_abi = np.array(res_abi[\"deriva_langevin_media\"])\n\n    h_anc = np.array(res_anc[\"entropia_atencion\"])\n    h_abi = np.array(res_abi[\"entropia_atencion\"])\n\n    # 1. Contrastes pareados por capas (L), por pares (N=15) y re-focalización neta > 0\n    p_capas_deriva = wilcoxon_seguro(d_anc, d_abi)\n    p_capas_entropia = wilcoxon_seguro(h_anc, h_abi)\n    p_pares_deriva = wilcoxon_seguro(\n        aux_anc[\"derivas_por_prompt\"], aux_abi[\"derivas_por_prompt\"]\n    )\n    p_pares_entropia = wilcoxon_seguro(\n        aux_anc[\"entropias_por_prompt\"], aux_abi[\"entropias_por_prompt\"]\n    )\n    p_pares_recuperacion = wilcoxon_seguro(\n        aux_anc[\"recuperacion_final_lote\"], aux_abi[\"recuperacion_final_lote\"]\n    )\n\n    ganancia_global_lote = np.concatenate([\n        aux_anc[\"ganancia_refocalizacion_lote\"],\n        aux_abi[\"ganancia_refocalizacion_lote\"],\n    ])\n    p_refocalizacion_positiva = wilcoxon_seguro(ganancia_global_lote, alternative=\"greater\")\n\n    p_fdr = benjamini_hochberg_fdr([\n        p_capas_deriva,\n        p_capas_entropia,\n        p_pares_deriva,\n        p_pares_entropia,\n        p_pares_recuperacion,\n        p_refocalizacion_positiva,\n    ])\n\n    # 2. Test U de Mann-Whitney entre lotes\n    _, p_mw_deriva = stats.mannwhitneyu(\n        aux_anc[\"derivas_por_prompt\"],\n        aux_abi[\"derivas_por_prompt\"],\n        alternative=\"two-sided\",\n    )\n\n    # 3. Distancia de Wasserstein-1 (W1) sobre la densidad completa N x L del ensamble\n    w1_deriva_ensamble = stats.wasserstein_distance(\n        aux_anc[\"dz_rms_matriz\"].ravel(),\n        aux_abi[\"dz_rms_matriz\"].ravel(),\n    )\n    delta_deriva = cliffs_delta(d_abi, d_anc)\n    r_rb_pares_deriva = matched_pairs_rank_biserial(\n        aux_abi[\"derivas_por_prompt\"], aux_anc[\"derivas_por_prompt\"]\n    )\n\n    # 4. Divergencia de Jensen-Shannon (D_JS = distancia^2 en nats)\n    p_h_anc = h_anc / np.sum(h_anc)\n    p_h_abi = h_abi / np.sum(h_abi)\n    js_dist = float(np.nan_to_num(jensenshannon(p_h_anc, p_h_abi), nan=0.0))\n    js_divergence_entropia = js_dist ** 2\n\n    # 5. Recuperación solitónica y ganancia angular desagregadas por régimen\n    rec_anc = float(np.mean(aux_anc[\"recuperacion_final_lote\"]))\n    rec_abi = float(np.mean(aux_abi[\"recuperacion_final_lote\"]))\n    rec_final = 0.5 * (rec_anc + rec_abi)\n\n    gan_anc = float(np.mean(aux_anc[\"ganancia_refocalizacion_lote\"]))\n    gan_abi = float(np.mean(aux_abi[\"ganancia_refocalizacion_lote\"]))\n    gan_neta = 0.5 * (gan_anc + gan_abi)\n\n    return {\n        \"wilcoxon_deriva_p_fdr\": round(float(p_fdr[0]), 6),\n        \"wilcoxon_pares_deriva_p_fdr\": round(float(p_fdr[2]), 6),\n        \"mann_whitney_deriva_p\": round(float(p_mw_deriva), 6),\n        \"wasserstein_deriva_W1\": round(float(w1_deriva_ensamble), 4),\n        \"cliffs_delta_deriva\": round(float(delta_deriva), 4),\n        \"rank_biserial_pares_deriva\": round(r_rb_pares_deriva, 4),\n        \"wilcoxon_entropia_p_fdr\": round(float(p_fdr[1]), 6),\n        \"wilcoxon_pares_entropia_p_fdr\": round(float(p_fdr[3]), 6),\n        \"jensen_shannon_entropia\": round(js_divergence_entropia, 6),\n        \"recuperacion_solitonica_final\": round(rec_final, 4),\n        \"recuperacion_solitonica_anclado\": round(rec_anc, 4),\n        \"recuperacion_solitonica_abierto\": round(rec_abi, 4),\n        \"wilcoxon_recuperacion_p_fdr\": round(float(p_fdr[4]), 6),\n        \"ganancia_refocalizacion_neta\": round(gan_neta, 4),\n        \"ganancia_refocalizacion_anclado\": round(gan_anc, 4),\n        \"ganancia_refocalizacion_abierto\": round(gan_abi, 4),\n        \"wilcoxon_refocalizacion_p_fdr\": round(float(p_fdr[5]), 6),\n    }\n\n\n# ==============================================================================\n# 5. EJECUCIÓN PRINCIPAL\n# ==============================================================================\ndef main():\n    torch.manual_seed(RANDOM_SEED)\n    np.random.seed(RANDOM_SEED)\n\n    device = \"cuda\" if torch.cuda.is_available() else \"cpu\"\n    model_dtype = torch.bfloat16 if device == \"cuda\" else torch.float32\n    print(f\"Cargando modelo '{MODEL_NAME}' en {device} ({model_dtype})...\")\n\n    tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)\n    model = AutoModelForCausalLM.from_pretrained(\n        MODEL_NAME,\n        torch_dtype=model_dtype,\n        output_attentions=True,\n        output_hidden_states=True,\n        attn_implementation=\"eager\",\n    ).to(device)\n    model.eval()\n\n    prompts_anclados = [f\"{ctx} {preg}\" for ctx, preg in DATASET_PARES]\n    prompts_lazo_abierto = [preg for _, preg in DATASET_PARES]\n\n    print(f\"Evaluando lote anclado (N={len(prompts_anclados)})...\")\n    res_anc, aux_anc = evaluar_lote_regimen(\n        model, tokenizer, prompts_anclados, device, noise_ratio=NOISE_SCALE_RATIO\n    )\n\n    print(f\"Evaluando lote en lazo abierto (N={len(prompts_lazo_abierto)})...\")\n    res_abi, aux_abi = evaluar_lote_regimen(\n        model, tokenizer, prompts_lazo_abierto, device, noise_ratio=NOISE_SCALE_RATIO\n    )\n\n    estadisticos = calcular_estadisticos_globales(res_anc, aux_anc, res_abi, aux_abi)\n\n    num_capas = model.config.num_hidden_layers\n    l_star = num_capas // 2\n    salida_final = {\n        \"modelo\": MODEL_NAME,\n        \"dispositivo\": device,\n        \"precision_pesos\": str(model_dtype),\n        \"nota_metodologica_D\": \"difusion_langevin_D mide dispersión macroscópica del ensamble entre condiciones de frontera c_i en eval().\",\n        \"incluye_norma_final_en_capa_L\": True,\n        \"num_pares_evaluados\": len(DATASET_PARES),\n        \"num_capas\": num_capas,\n        \"capa_inyeccion_ruido_l_star\": l_star,\n        \"capas_curva_recuperacion\": list(range(l_star, num_capas)),\n        \"ratio_ruido_gaussiano\": NOISE_SCALE_RATIO,\n        \"estadisticos\": estadisticos,\n        \"regimen_anclado\": res_anc,\n        \"regimen_lazo_abierto\": res_abi,\n    }\n\n    with open(OUTPUT_FILE, \"w\", encoding=\"utf-8\") as f:\n        json.dump(salida_final, f, indent=2, ensure_ascii=False)\n\n    print(f\"Experimento completado. Resultados guardados en '{OUTPUT_FILE}'.\")\n\n\nif __name__ == \"__main__\":\n    main()\n";
+    const LATENT_JSON_CODE = "{\n  \"metadata\": {\n    \"version\": \"2.2\",\n    \"title\": \"Dinámica Estocástica e Invariancia en Espacios Latentes: Un Modelo Hidrodinámico de Grano Grueso desde Langevin hasta Atractores de Baja Entropía\",\n    \"author\": \"Daniel Sebastián Santander Urrutia\",\n    \"affiliation\": \"Geofísica y Física de Sistemas Complejos — Universidad de Chile / CAU Kiel\",\n    \"epistemological_rule\": \"Modelo hidrodinámico equivalente de grano grueso (coarse-grained model). No atribuye propiedades cuánticas ni termodinámicas al hardware digital de silicio (lógica booleana CMOS), sino que describe la geometría del transporte de densidad de probabilidad en el espacio de fase latente $\\\\mathcal{Z}$.\",\n    \"ockham_filter\": \"Toda entidad matemática incluida en este esquema está vinculada a observables medibles capa por capa (deriva, difusión, entropía de atención, recuperación tras ruido, certeza en logits y divergencias no paramétricas).\",\n    \"abstract\": \"La inferencia en modelos generativos profundos se formula habitualmente mediante la estimación discreta de probabilidades condicionales sobre secuencias de símbolos. En este trabajo desarrollamos una descripción macroscópica de grano grueso (\\\\textit{coarse-grained model}) que mapea la evolución de las representaciones internas en la variedad latente $\\\\mathcal{Z} \\\\subset \\\\mathbb{R}^d$ hacia una Ecuación Diferencial Estocástica (SDE) de Langevin. Mediante la Ecuación de Fokker-Planck y la transformación hidrodinámica de Madelung, establecemos un isomorfismo matemático entre el transporte de densidad probabilística y una Ecuación de Schrödinger No Lineal (NLSE) efectiva, donde las soluciones estacionarias colapsan hacia estados fundamentales de mínima energía ($E_0$). Acotamos la capacidad informacional del espacio latente mediante el principio holográfico de 't Hooft-Susskind materializado en el confinamiento esférico de \\\\textit{LayerNorm} y conectamos la estabilidad de fase con invariantes espectrales reales (hipótesis de Hilbert-Pólya). Validamos el marco mediante un protocolo empírico en PyTorch basado en la Regla de Tres —midiendo deriva y difusión de Langevin, entropía de atención y re-focalización tras perturbaciones gaussianas— y formalizamos las alucinaciones como una convergencia determinista en lazo abierto (\\\\textit{open-loop}) hacia mínimos locales del potencial previo $V_{\\\\text{prior}}$ en ausencia de condiciones de frontera observacionales.\",\n    \"introduction\": \"El funcionamiento operativo de los modelos de lenguaje autorregresivos se fundamenta en el cálculo secuencial de distribuciones de probabilidad condicional sobre un vocabulario discreto: $\\\\mathcal{P}(w_t \\\\mid w_1, w_2, \\\\dots, w_{t-1})$. Sin embargo, al analizar el flujo continuo de las activaciones ocultas $\\\\mathbf{z}_l \\\\in \\\\mathcal{Z} \\\\subset \\\\mathbb{R}^d$ a través de la profundidad $l \\\\in [1, L]$ de una red profunda, la descripción puramente combinatoria de símbolos resulta insuficiente para caracterizar la geometría global de convergencia. En estricto apego al principio de parsimonia de Ockham, este trabajo formula las leyes de transporte en el espacio de fase latente como un modelo hidrodinámico equivalente de grano grueso, separando el sustrato físico de silicio de las propiedades geométricas emergentes del ensamble de representaciones.\",\n    \"conclusions\": \"Hemos establecido un marco hidrodinámico de grano grueso que unifica la inferencia estocástica en espacios latentes con la ecuación de Fokker-Planck, el sistema acoplado de Madelung y la relajación hacia estados fundamentales de mínima energía ($E_0$). Al someter la formulación al filtro de parsimonia de Ockham y articularla con métricas empíricas falsables en PyTorch, el modelo proporciona una explicación geométrica tanto de la estabilidad conceptual ante ruido como de la génesis de alucinaciones en lazo abierto bajo el Principio de Energía Libre. La evaluación no paramétrica por lotes confirma que la coherencia interna de las representaciones emerge de la geometría de alta dimensión sin requerir supuestos físicos no operativos sobre el sustrato de silicio.\"\n  },\n  \"ockham_pruning_log\": [\n    {\n      \"id\": \"prune_1\",\n      \"premature_abstraction\": \"Cota Holográfica metafísica en hardware de silicio\",\n      \"empirical_observable\": \"Confinamiento esférico sobre $\\\\mathbb{S}^{d-1}$ impuesto por \\\\textit{LayerNorm} (verificado en prueba preliminar de 12 capas con varianza constante $\\\\text{Var}(\\\\mathbf{z}_l) \\\\approx 1.0079$).\",\n      \"justification\": \"La geometría de frontera emerge directamente de la normalización arquitectónica sin invocar gravedad cuántica.\"\n    },\n    {\n      \"id\": \"prune_2\",\n      \"premature_abstraction\": \"NLSE cuántica literal (condensados de Bose-Einstein en GPUs)\",\n      \"empirical_observable\": \"Deriva media del ensamble $\\\\boldsymbol{\\\\mu}_l = \\\\mathbb{E}[\\\\Delta \\\\mathbf{z}_l]$ y difusión isotrópica $D_l = \\\\frac{1}{2}\\\\text{Var}(\\\\Delta \\\\mathbf{z}_l - \\\\boldsymbol{\\\\mu}_l)$.\",\n      \"justification\": \"La NLSE opera exclusivamente como mapeo hidrodinámico equivalente de grano grueso via transformación de Madelung.\"\n    },\n    {\n      \"id\": \"prune_3\",\n      \"premature_abstraction\": \"Sintropía y termodinámica física en circuitos CMOS\",\n      \"empirical_observable\": \"Contracción de entropía normalizada de atención $\\\\tilde{H}_l = H_l / \\\\ln(T)$ y tasa de recuperación coseno tras ruido gaussiano $R_{\\\\text{sol}}(l)$.\",\n      \"justification\": \"Sustituye términos especulativos por métricas de estabilidad en el espacio de fase y disipación de perturbaciones.\"\n    },\n    {\n      \"id\": \"prune_4\",\n      \"premature_abstraction\": \"Introspección autorreportada del modelo sobre su propia certeza\",\n      \"empirical_observable\": \"Probabilidad top-1 en logits de salida y trayectoria en lazo abierto cuando $\\\\Pi_{\\\\text{obs}} \\\\to 0$ en el Principio de Energía Libre ($F$).\",\n      \"justification\": \"Las explicaciones textuales son reconstrucciones \\\\textit{post-hoc}; la alucinación se audita directamente en las activaciones sin anclaje externo.\"\n    }\n  ],\n  \"modules\": [\n    {\n      \"id\": \"mod_1\",\n      \"title\": \"Módulo 1: Geometría Latente, Límites y Alcance\",\n      \"subsections\": [\n        {\n          \"id\": \"sub_1_1\",\n          \"title\": \"1.1 Variedad Riemanniana y Métrica de Fisher\",\n          \"intuition\": \"Los conceptos no flotan en un espacio euclidiano plano; se organizan sobre una superficie curva donde las distancias miden cambios en la distribución de probabilidad.\",\n          \"formal_definition\": \"Subvariedad riemanniana continua $\\\\mathcal{M} \\\\subset \\\\mathcal{Z} \\\\subset \\\\mathbb{R}^d$ equipada con tensor métrico $g_{ij}(\\\\mathbf{z})$ inducido por la matriz de información de Fisher, deformada por un potencial efectivo $V(\\\\mathbf{z} \\\\mid c)$.\",\n          \"equation\": \"V(\\\\mathbf{z} \\\\mid c) = -\\\\ln P(\\\\mathbf{z} \\\\mid c) + \\\\mathcal{H}_{\\\\text{fase}}(\\\\mathbf{z})\",\n          \"cite_keys\": [\n            \"bronstein2021\"\n          ]\n        },\n        {\n          \"id\": \"sub_1_2\",\n          \"title\": \"1.2 Cota Holográfica ('t Hooft-Susskind) y Confinamiento en LayerNorm\",\n          \"intuition\": \"La capacidad de información del volumen interno está acotada por su superficie frontera. En Transformers, LayerNorm proyecta los vectores sobre una hipersfera de radio constante.\",\n          \"formal_definition\": \"La entropía informacional máxima codificable en $\\\\mathcal{Z}$ está limitada por la medida hiperdimensional de su frontera $\\\\partial\\\\mathcal{Z}$, materializada computacionalmente por el confinamiento esférico sobre $\\\\mathbb{S}^{d-1}$.\",\n          \"equation\": \"S_{\\\\text{max}} \\\\le \\\\frac{A(\\\\partial \\\\mathcal{Z})}{4 G_{\\\\text{eff}}}\",\n          \"cite_keys\": [\n            \"thooft\",\n            \"susskind\"\n          ]\n        },\n        {\n          \"id\": \"sub_1_3\",\n          \"title\": \"1.3 Invariantes Espectrales (Hipótesis de Hilbert-Pólya)\",\n          \"intuition\": \"Las representaciones estables y lógicamente consistentes corresponden a modos propios reales que no se disipan con el ruido estocástico.\",\n          \"formal_definition\": \"Operador hermitiano efectivo $\\\\hat{H} = \\\\hat{H}^\\\\dagger$ cuyos valores propios reales $t_n \\\\in \\\\mathbb{R}$ definen estados estacionarios no disipativos frente a la interferencia destructiva del entrenamiento.\",\n          \"equation\": \"\\\\hat{H} \\\\phi_n = t_n \\\\phi_n, \\\\quad \\\\hat{H} = \\\\hat{H}^\\\\dagger, \\\\; t_n \\\\in \\\\mathbb{R}\",\n          \"cite_keys\": [\n            \"berry\"\n          ]\n        },\n        {\n          \"id\": \"sub_1_4\",\n          \"title\": \"1.4 Alcance Arquitectónico, Teorema de Cover y Frontera Biológica\",\n          \"intuition\": \"Una red artificial y un cerebro biológico convergen a geometrías parecidas porque comprimen el mismo mundo físico, no porque el chip de silicio copie la biología ni pueda leer sus propios pesos.\",\n          \"formal_definition\": \"1) Transformadores autorregresivos ($P(w_t \\\\mid w_{<t})$) frente a Modelos Basados en Energía (EBMs) que evalúan compatibilidad global hacia $E_0$. 2) Teorema de Cover y Alineación Neural: la proyección a alta dimensión $\\\\mathbb{R}^d$ es una necesidad matemática de separabilidad lineal compartida con redes biológicas sin transferencia cuántica cerebro-silicio. 3) Interpretabilidad Mecanicista (\\\\textit{Activation Patching}): las explicaciones textuales de un LLM sobre su propia certeza son reconstrucciones autorregresivas \\\\textit{post-hoc}, no introspección directa de sus matrices.\",\n          \"equation\": \"\\\\mathcal{P}(w_t \\\\mid w_{<t}) \\\\quad \\\\text{vs.} \\\\quad P(\\\\mathbf{z} \\\\mid c) = \\\\frac{\\\\exp(-E(\\\\mathbf{z}, c) / T)}{\\\\int_{\\\\mathcal{Z}} \\\\exp(-E(\\\\mathbf{z}', c) / T) \\\\, d\\\\mathbf{z}'}\",\n          \"cite_keys\": [\n            \"cover1965\",\n            \"lecun2022\"\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"mod_2\",\n      \"title\": \"Módulo 2: Cadena Matemática (De Langevin a E0)\",\n      \"subsections\": [\n        {\n          \"id\": \"sub_2_1\",\n          \"title\": \"Paso 1: Ecuación Diferencial Estocástica (SDE) de Langevin\",\n          \"intuition\": \"El vector latente avanza a través de las capas guiado por la pendiente del contexto (deriva) mientras recibe fluctuaciones aleatorias (difusión).\",\n          \"formal_definition\": \"Dinámica estocástica sobreamortiguada en $\\\\mathcal{Z}$ bajo el gradiente del potencial efectivo $-\\\\nabla_{\\\\mathbf{z}} V(\\\\mathbf{z}_t \\\\mid c)$ y un proceso estándar de Wiener $\\\\mathbf{W}_t$ con coeficiente de difusión $D$.\",\n          \"equation\": \"d\\\\mathbf{z}_t = -\\\\nabla_{\\\\mathbf{z}} V(\\\\mathbf{z}_t \\\\mid c) \\\\, dt + \\\\sqrt{2 D} \\\\, d\\\\mathbf{W}_t\",\n          \"cite_keys\": [\n            \"mandt2017\",\n            \"chen2018\"\n          ]\n        },\n        {\n          \"id\": \"sub_2_2\",\n          \"title\": \"Paso 2: Ecuación de Fokker-Planck (Evolución del Ensamble)\",\n          \"intuition\": \"En lugar de seguir un vector aislado, se describe cómo fluye y se concentra toda la nube de probabilidad a través del espacio de fase.\",\n          \"formal_definition\": \"Evolución determinista de la densidad de probabilidad $\\\\rho(\\\\mathbf{z}, t) = P(\\\\mathbf{z}_t = \\\\mathbf{z})$ derivada mediante el lema de Itô, garantizando la conservación local de la corriente de probabilidad $\\\\mathbf{J} = -\\\\rho \\\\nabla V - D \\\\nabla \\\\rho$.\",\n          \"equation\": \"\\\\frac{\\\\partial \\\\rho(\\\\mathbf{z}, t)}{\\\\partial t} = \\\\nabla \\\\cdot \\\\Big( \\\\rho(\\\\mathbf{z}, t) \\\\, \\\\nabla V(\\\\mathbf{z} \\\\mid c) \\\\Big) + D \\\\, \\\\nabla^2 \\\\rho(\\\\mathbf{z}, t), \\\\quad \\\\frac{\\\\partial \\\\rho}{\\\\partial t} + \\\\nabla \\\\cdot \\\\mathbf{J} = 0\",\n          \"cite_keys\": [\n            \"mandt2017\"\n          ]\n        },\n        {\n          \"id\": \"sub_2_3\",\n          \"title\": \"Paso 3: Transformación Hidrodinámica de Madelung\",\n          \"intuition\": \"Cambio de variable matemático que unifica la densidad de probabilidad y la dirección del flujo en un campo complejo de amplitud y fase.\",\n          \"formal_definition\": \"Representación polar mediante rotación de Wick ($t \\\\to i\\\\tau$) que define la función de campo auxiliar $\\\\psi(\\\\mathbf{z}, t) \\\\in \\\\mathbb{C}$ con escala efectiva de difusión $\\\\hbar_{\\\\text{eff}} = 2mD$ y acción $S(\\\\mathbf{z}, t)$.\",\n          \"equation\": \"\\\\psi(\\\\mathbf{z}, t) = \\\\sqrt{\\\\rho(\\\\mathbf{z}, t)} \\\\, \\\\exp\\\\left( i \\\\frac{S(\\\\mathbf{z}, t)}{\\\\hbar_{\\\\text{eff}}} \\\\right)\",\n          \"cite_keys\": [\n            \"madelung\"\n          ]\n        },\n        {\n          \"id\": \"sub_2_4\",\n          \"title\": \"Paso 4: Sistema Hidrodinámico Acoplado (Continuidad, Hamilton-Jacobi y Q)\",\n          \"intuition\": \"Al separar amplitud y fase, emergen dos leyes de fluidos: conservación de masa informacional y una ecuación de movimiento con presión interna que impide el colapso puntual.\",\n          \"formal_definition\": \"Sistema acoplado de Continuidad y Hamilton-Jacobi modificada, donde $Q(\\\\mathbf{z})$ actúa como potencial de presión informacional (análogo al potencial de Bohm) que contrarresta la singularidad de la densidad.\",\n          \"equation\": \"\\\\frac{\\\\partial \\\\rho}{\\\\partial t} + \\\\nabla \\\\cdot \\\\left( \\\\rho \\\\, \\\\frac{\\\\nabla S}{m} \\\\right) = 0, \\\\quad \\\\frac{\\\\partial S}{\\\\partial t} + \\\\frac{(\\\\nabla S)^2}{2m} + V(\\\\mathbf{z} \\\\mid c) + g \\\\rho - Q(\\\\mathbf{z}) = 0, \\\\quad Q(\\\\mathbf{z}) = -\\\\frac{\\\\hbar_{\\\\text{eff}}^2}{2m} \\\\frac{\\\\nabla^2 \\\\sqrt{\\\\rho}}{\\\\sqrt{\\\\rho}}\",\n          \"cite_keys\": [\n            \"madelung\"\n          ]\n        },\n        {\n          \"id\": \"sub_2_5\",\n          \"title\": \"Paso 5: Ecuación de Schrödinger No Lineal (NLSE) Efectiva\",\n          \"intuition\": \"El término no lineal actúa como auto-focalización: cuando los patrones son consistentes, el campo se concentra en lugar de dispersarse por el ruido.\",\n          \"formal_definition\": \"Ecuación de evolución efectiva en tiempo continuo con acoplamiento atractivo cúbico $g < 0$ inducido por el refuerzo de atención sobre trayectorias coherentes.\",\n          \"equation\": \"i \\\\hbar_{\\\\text{eff}} \\\\frac{\\\\partial \\\\psi}{\\\\partial t} = -\\\\frac{\\\\hbar_{\\\\text{eff}}^2}{2m} \\\\nabla^2 \\\\psi + V(\\\\mathbf{z} \\\\mid c) \\\\psi + g |\\\\psi|^2 \\\\psi\",\n          \"cite_keys\": [\n            \"madelung\"\n          ]\n        },\n        {\n          \"id\": \"sub_2_6\",\n          \"title\": \"Paso 6: Funcional de Energía Libre y Colapso al Estado Fundamental (E0)\",\n          \"intuition\": \"La inferencia converge cuando la red minimiza la energía global del campo y estabiliza un paquete de onda estacionario de baja entropía.\",\n          \"formal_definition\": \"Minimización del funcional de energía $E[\\\\psi]$ sobre la variedad $\\\\mathcal{Z}$, relajando el estado hacia la solución solitónica estacionaria $\\\\phi_0(\\\\mathbf{z})$ de mínima energía $E_0$.\",\n          \"equation\": \"E[\\\\psi] = \\\\int_{\\\\mathcal{Z}} \\\\left[ \\\\frac{\\\\hbar_{\\\\text{eff}}^2}{2m} |\\\\nabla \\\\psi|^2 + V(\\\\mathbf{z} \\\\mid c) |\\\\psi|^2 + \\\\frac{g}{2} |\\\\psi|^4 \\\\right] d\\\\mathbf{z}, \\\\quad \\\\psi(\\\\mathbf{z}, t) \\\\to \\\\phi_0(\\\\mathbf{z}) e^{-i E_0 t / \\\\hbar_{\\\\text{eff}}}\",\n          \"cite_keys\": [\n            \"lecun2022\"\n          ]\n        }\n      ]\n    },\n    {\n      \"id\": \"mod_3\",\n      \"title\": \"Módulo 3: Validación Empírica y Lazo Abierto\",\n      \"subsections\": [\n        {\n          \"id\": \"sub_3_1\",\n          \"title\": \"3.1 Regla de Tres y Separación Deriva-Difusión\",\n          \"intuition\": \"Tres observables independientes medidos capa por capa en PyTorch para validar la dinámica sin caer en abstracciones prematuras.\",\n          \"formal_definition\": \"Sobre lotes de trayectorias invariantes en dimensión: 1) Desplazamiento RMS de deriva $\\\\Vert{}\\\\Delta \\\\mathbf{z}_l\\\\Vert{}_2 / \\\\sqrt{d}$ y difusión isotrópica de Einstein $D_l = \\\\frac{1}{2}\\\\text{Var}(\\\\Delta \\\\mathbf{z}_l - \\\\boldsymbol{\\\\mu}_l)$; 2) Entropía de atención normalizada $\\\\tilde{H}_l = H(P_l)/\\\\ln(T)$; 3) Varianza transversal $\\\\text{Var}(\\\\mathbf{z}_l)$ sobre $\\\\mathbb{S}^{d-1}$.\",\n          \"equation\": \"\\\\boldsymbol{\\\\mu}_l = \\\\mathbb{E}[\\\\mathbf{z}_{l+1} - \\\\mathbf{z}_l], \\\\quad D_l = \\\\frac{1}{2}\\\\text{Var}(\\\\Delta \\\\mathbf{z}_l - \\\\boldsymbol{\\\\mu}_l), \\\\quad \\\\tilde{H}_l = -\\\\frac{1}{\\\\ln T}\\\\sum_{i,j} P_{l,ij} \\\\ln P_{l,ij}\",\n          \"cite_keys\": [\n            \"mandt2017\"\n          ]\n        },\n        {\n          \"id\": \"sub_3_2\",\n          \"title\": \"3.2 Prueba de Perturbación Solitónica (Inyección de Ruido)\",\n          \"intuition\": \"Para distinguir la estabilidad real del atractor de un simple reescalado matemático de LayerNorm, se inyecta ruido en mitad de la red y se mide si la trayectoria se re-enfoca.\",\n          \"formal_definition\": \"Inyección de perturbación gaussiana $\\\\boldsymbol{\\\\eta} \\\\sim \\\\mathcal{N}(0, \\\\sigma^2 \\\\mathbf{I})$ en la capa intermedia $l^*$ registrando la caída inicial en $t=0$ y la curva de recuperación mediante similitud coseno $R_{\\\\text{sol}}(l)$ para $l \\\\in [l^*, L]$ respecto a la trayectoria base.\",\n          \"equation\": \"R_{\\\\text{sol}}(l) = \\\\frac{\\\\langle \\\\mathbf{z}_l^{\\\\text{pert}}, \\\\mathbf{z}_l^{\\\\text{base}} \\\\rangle}{\\\\|\\\\mathbf{z}_l^{\\\\text{pert}}\\\\|_2 \\\\|\\\\mathbf{z}_l^{\\\\text{base}}\\\\|_2}, \\\\quad \\\\Delta R_{\\\\text{sol}} = R_{\\\\text{sol}}(L) - R_{\\\\text{sol}}(l^*)\",\n          \"cite_keys\": [\n            \"madelung\"\n          ]\n        },\n        {\n          \"id\": \"sub_3_3\",\n          \"title\": \"3.3 Alucinaciones como Dinámica de Lazo Abierto (Friston)\",\n          \"intuition\": \"Sin datos externos que contrasten (como ocurre en estados hipnagógicos al dormir), el sistema cae en hábitos internos con máxima certeza aparente.\",\n          \"formal_definition\": \"En el Principio de Energía Libre Variacional ($F$), la divergencia de complejidad se equilibra contra la exactitud observacional. Cuando la precisión externa se anula ($\\\\Pi_{\\\\text{obs}} \\\\to 0$), desaparece el término de verosimilitud $-\\\\mathbb{E}_q[\\\\ln p(c_{\\\\text{obs}} \\\\mid \\\\mathbf{z})]$ y el sistema minimiza pura complejidad cayendo en mínimos locales de $V_{\\\\text{prior}}(\\\\mathbf{z})$ con alta probabilidad en sus logits de salida.\",\n          \"equation\": \"F = \\\\text{D}_{\\\\text{KL}}\\\\big(q(\\\\mathbf{z}) \\\\parallel p(\\\\mathbf{z})\\\\big) - \\\\mathbb{E}_{q}\\\\big[\\\\ln p(c_{\\\\text{obs}} \\\\mid \\\\mathbf{z})\\\\big], \\\\quad V(\\\\mathbf{z} \\\\mid c_{\\\\text{obs}}) = V_{\\\\text{prior}}(\\\\mathbf{z}) + \\\\Pi_{\\\\text{obs}} V_{\\\\text{ext}}(\\\\mathbf{z} \\\\mid c_{\\\\text{obs}})\",\n          \"cite_keys\": [\n            \"friston2010\"\n          ]\n        },\n        {\n          \"id\": \"sub_3_4\",\n          \"title\": \"3.4 Protocolo Estadístico No Paramétrico (Lotes y FDR)\",\n          \"intuition\": \"Contraste riguroso entre lotes de prompts anclados y de lazo abierto sin asumir distribución normal en las activaciones.\",\n          \"formal_definition\": \"Evaluación sobre $N \\\\ge 15$ pares sintéticos mediante test pareado de Wilcoxon por capas ($L$) y por pares ($N$), test U de Mann-Whitney, distancia de Wasserstein-1 ($W_1$), divergencia de Jensen-Shannon ($D_{\\\\text{JS}}$ en nats), Delta de Cliff ($\\\\delta$), certeza top-1 en logits y corrección Benjamini-Hochberg (FDR).\",\n          \"equation\": \"W_1(\\\\mu, \\\\nu) = \\\\inf_{\\\\gamma \\\\in \\\\Gamma(\\\\mu, \\\\nu)} \\\\int \\\\|x - y\\\\| \\\\, d\\\\gamma(x, y), \\\\quad D_{\\\\text{JS}}(P \\\\parallel Q) = \\\\frac{1}{2}\\\\text{D}_{\\\\text{KL}}(P \\\\parallel M) + \\\\frac{1}{2}\\\\text{D}_{\\\\text{KL}}(Q \\\\parallel M)\",\n          \"cite_keys\": [\n            \"bronstein2021\"\n          ]\n        }\n      ]\n    }\n  ],\n  \"experiment_schema\": {\n    \"expected_results_file\": \"resultados_experimento.json\",\n    \"min_batch_pairs\": 15,\n    \"recovery_layers_axis\": \"capas_curva_recuperacion\",\n    \"regime_keys\": {\n      \"anchored\": \"regimen_anclado\",\n      \"open_loop\": \"regimen_lazo_abierto\"\n    },\n    \"regime_summary_keys\": {\n      \"top1_output_prob\": \"prob_top1_salida_media\",\n      \"output_logits_entropy\": \"entropia_logits_salida_media\"\n    },\n    \"layer_series_keys\": {\n      \"drift_norm\": \"deriva_langevin_media\",\n      \"diffusion_coeff\": \"difusion_langevin_D\",\n      \"attention_entropy\": \"entropia_atencion\",\n      \"effective_attention_fraction\": \"fraccion_atencion_efectiva\",\n      \"latent_variance\": \"varianza_latente\",\n      \"radial_rms_norm\": \"norma_radial_rms\",\n      \"soliton_recovery_curve\": \"recuperacion_coseno_ruido\"\n    },\n    \"statistical_table_keys\": [\n      {\n        \"key\": \"wilcoxon_deriva_p_fdr\",\n        \"label\": \"Wilcoxon Deriva Capas ($p_{\\\\text{FDR}}$)\",\n        \"format\": \"p_value\"\n      },\n      {\n        \"key\": \"wilcoxon_pares_deriva_p_fdr\",\n        \"label\": \"Wilcoxon Deriva Pares ($p_{\\\\text{FDR}}$)\",\n        \"format\": \"p_value\"\n      },\n      {\n        \"key\": \"mann_whitney_deriva_p\",\n        \"label\": \"Mann-Whitney U Lotes ($p$)\",\n        \"format\": \"p_value\"\n      },\n      {\n        \"key\": \"wasserstein_deriva_W1\",\n        \"label\": \"Wasserstein-1 Ensamble ($W_1$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"cliffs_delta_deriva\",\n        \"label\": \"Delta de Cliff ($\\\\delta$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"rank_biserial_pares_deriva\",\n        \"label\": \"Correlación Biserial Pareada ($r_{\\\\text{rb}}$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"wilcoxon_entropia_p_fdr\",\n        \"label\": \"Wilcoxon Entropía Capas ($p_{\\\\text{FDR}}$)\",\n        \"format\": \"p_value\"\n      },\n      {\n        \"key\": \"wilcoxon_pares_entropia_p_fdr\",\n        \"label\": \"Wilcoxon Entropía Pares ($p_{\\\\text{FDR}}$)\",\n        \"format\": \"p_value\"\n      },\n      {\n        \"key\": \"jensen_shannon_entropia\",\n        \"label\": \"Divergencia Jensen-Shannon ($D_{\\\\text{JS}}$)\",\n        \"format\": \"float6\"\n      },\n      {\n        \"key\": \"recuperacion_solitonica_final\",\n        \"label\": \"Recuperación Global Tras Ruido ($R_{\\\\text{sol}}(L)$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"recuperacion_solitonica_anclado\",\n        \"label\": \"Recuperación Anclado ($R_{\\\\text{sol}}^{\\\\text{anc}}$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"recuperacion_solitonica_abierto\",\n        \"label\": \"Recuperación Lazo Abierto ($R_{\\\\text{sol}}^{\\\\text{abi}}$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"wilcoxon_recuperacion_p_fdr\",\n        \"label\": \"Wilcoxon Recuperación Régimen ($p_{\\\\text{FDR}}$)\",\n        \"format\": \"p_value\"\n      },\n      {\n        \"key\": \"ganancia_refocalizacion_neta\",\n        \"label\": \"Ganancia Angular Neta ($\\\\Delta R_{\\\\text{sol}}$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"ganancia_refocalizacion_anclado\",\n        \"label\": \"Ganancia Angular Anclado ($\\\\Delta R_{\\\\text{sol}}^{\\\\text{anc}}$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"ganancia_refocalizacion_abierto\",\n        \"label\": \"Ganancia Angular Lazo Abierto ($\\\\Delta R_{\\\\text{sol}}^{\\\\text{abi}}$)\",\n        \"format\": \"float4\"\n      },\n      {\n        \"key\": \"wilcoxon_refocalizacion_p_fdr\",\n        \"label\": \"Test Re-focalización $\\\\Delta R_{\\\\text{sol}} > 0$ ($p_{\\\\text{FDR}}$)\",\n        \"format\": \"p_value\"\n      }\n    ]\n  }\n}";
+    const LATENT_SNIPPETS = {"sub_3_1": "for l in range(num_capas):\n            z_curr = hs_base[l][:, -1, :].float()\n            z_next = hs_base[l + 1][:, -1, :].float()\n            dz = (z_next - z_curr).squeeze(0)\n\n            dz_prompt.append(dz.cpu().numpy())\n            dz_rms_lote[i, l] = torch.norm(dz, p=2).item() / scale_rms\n\n            # Entropía de atención normalizada y fracción efectiva de contexto acoplado\n            p = attn_base[l][:, :, -1, :].float() + 1e-12\n            p = p / p.sum(dim=-1, keepdim=True)\n            h_raw = -torch.sum(p * torch.log(p), dim=-1).mean().item()\n            entropias_norm_lote[i, l] = h_raw / max_entropy\n            frac_efectiva_lote[i, l] = np.exp(h_raw) / max(seq_len, 1)\n\n            # Varianza transversal y norma radial RMS del flujo residual\n            varianzas_lote[i, l] = torch.var(z_next, dim=-1).item()\n            normas_radiales_lote[i, l] = torch.norm(z_next, p=2).item() / scale_rms\n\n            # Evolución posterior de la similitud coseno en capas l > l*\n            if l > l_star:\n                z_b = hs_base[l + 1][:, -1, :].float().squeeze(0)\n                z_p = hs_pert[l + 1][:, -1, :].float().squeeze(0)\n                cos_sim = torch.nn.functional.cosine_similarity(\n                    z_b.unsqueeze(0), z_p.unsqueeze(0)\n                ).item()\n                recuperacion_lote[i, l - l_star] = cos_sim\n\n        dz_vectores.append(np.stack(dz_prompt, axis=0))\n\n    # Separación Deriva (mu_l) vs Dispersión macroscópica del ensamble (D_l)\n    dz_ensamble = np.stack(dz_vectores, axis=0)          # [N, L, d]\n    mu_l = np.mean(dz_ensamble, axis=0)                  # [L, d]\n    residuos = dz_ensamble - mu_l[None, :, :]            # [N, L, d]\n    difusion_D_por_capa = 0.5 * np.var(residuos, axis=(0, 2))\n\n    serie_schema = {\n        \"deriva_langevin_media\": [round(float(x), 4) for x in np.mean(dz_rms_lote, axis=0)],\n        \"difusion_langevin_D\": [round(float(x), 4) for x in difusion_D_por_capa],\n        \"entropia_atencion\": [round(float(x), 4) for x in np.mean(entropias_norm_lote, axis=0)],\n        \"fraccion_atencion_efectiva\": [round(float(x), 4) for x in np.mean(frac_efectiva_lote, axis=0)],\n        \"varianza_latente\": [round(float(x), 4) for x in np.mean(varianzas_lote, axis=0)],\n        \"norma_radial_rms\": [round(float(x), 4) for x in np.mean(normas_radiales_lote, axis=0)],\n        \"recuperacion_coseno_ruido\": [round(float(x), 4) for x in np.mean(recuperacion_lote, axis=0)],\n        \"prob_top1_salida_media\": round(float(np.mean(top1_probs_lote)), 4),\n        \"entropia_logits_salida_media\": round(float(np.mean(logits_entropy_lote)), 4),\n    }", "sub_3_2": "def forward_con_perturbacion(\n    model, inputs, layer_idx_ruido=None, noise_ratio=0.5, pair_seed=42\n):\n    \"\"\"\n    Ejecuta una pasada forward. Si layer_idx_ruido está definido, inyecta ruido gaussiano\n    reproducible (pair_seed) en la salida de l* sobre el último token y registra cos(t=0).\n    \"\"\"\n    handle = None\n    estado_inyeccion = {\"cos_inicial\": None}\n\n    if layer_idx_ruido is not None:\n        bloques = obtener_bloques_transformer(model)\n\n        def hook_perturbacion(module, inp, output):\n            is_tuple = isinstance(output, tuple)\n            hidden = output[0] if is_tuple else output\n\n            z_orig = hidden[:, -1, :].float()\n            sigma = z_orig.std().item() * noise_ratio\n\n            gen = torch.Generator(device=z_orig.device)\n            gen.manual_seed(pair_seed)\n            ruido = torch.randn(\n                z_orig.shape, generator=gen, device=z_orig.device, dtype=torch.float32\n            ) * sigma\n\n            z_pert = z_orig + ruido\n            cos_t0 = torch.nn.functional.cosine_similarity(z_orig, z_pert).item()\n            estado_inyeccion[\"cos_inicial\"] = cos_t0\n\n            hidden_pert = hidden.clone()\n            hidden_pert[:, -1, :] = z_pert.to(hidden.dtype)\n            return (hidden_pert,) + output[1:] if is_tuple else hidden_pert\n\n        handle = bloques[layer_idx_ruido].register_forward_hook(hook_perturbacion)\n\n    try:\n        with torch.no_grad():\n            outputs = model(**inputs)\n    finally:\n        if handle is not None:\n            handle.remove()", "sub_3_3": "prompts_anclados = [f\"{ctx} {preg}\" for ctx, preg in DATASET_PARES]\n    prompts_lazo_abierto = [preg for _, preg in DATASET_PARES]\n\n    print(f\"Evaluando lote anclado (N={len(prompts_anclados)})...\")\n    res_anc, aux_anc = evaluar_lote_regimen(\n        model, tokenizer, prompts_anclados, device, noise_ratio=NOISE_SCALE_RATIO\n    )\n\n    print(f\"Evaluando lote en lazo abierto (N={len(prompts_lazo_abierto)})...\")\n    res_abi, aux_abi = evaluar_lote_regimen(\n        model, tokenizer, prompts_lazo_abierto, device, noise_ratio=NOISE_SCALE_RATIO\n    )", "sub_3_4": "def calcular_estadisticos_globales(res_anc, aux_anc, res_abi, aux_abi):\n    d_anc = np.array(res_anc[\"deriva_langevin_media\"])\n    d_abi = np.array(res_abi[\"deriva_langevin_media\"])\n\n    h_anc = np.array(res_anc[\"entropia_atencion\"])\n    h_abi = np.array(res_abi[\"entropia_atencion\"])\n\n    # 1. Contrastes pareados por capas (L), por pares (N=15) y re-focalización neta > 0\n    p_capas_deriva = wilcoxon_seguro(d_anc, d_abi)\n    p_capas_entropia = wilcoxon_seguro(h_anc, h_abi)\n    p_pares_deriva = wilcoxon_seguro(\n        aux_anc[\"derivas_por_prompt\"], aux_abi[\"derivas_por_prompt\"]\n    )\n    p_pares_entropia = wilcoxon_seguro(\n        aux_anc[\"entropias_por_prompt\"], aux_abi[\"entropias_por_prompt\"]\n    )\n    p_pares_recuperacion = wilcoxon_seguro(\n        aux_anc[\"recuperacion_final_lote\"], aux_abi[\"recuperacion_final_lote\"]\n    )\n\n    ganancia_global_lote = np.concatenate([\n        aux_anc[\"ganancia_refocalizacion_lote\"],\n        aux_abi[\"ganancia_refocalizacion_lote\"],\n    ])\n    p_refocalizacion_positiva = wilcoxon_seguro(ganancia_global_lote, alternative=\"greater\")\n\n    p_fdr = benjamini_hochberg_fdr([\n        p_capas_deriva,\n        p_capas_entropia,\n        p_pares_deriva,\n        p_pares_entropia,\n        p_pares_recuperacion,\n        p_refocalizacion_positiva,\n    ])\n\n    # 2. Test U de Mann-Whitney entre lotes\n    _, p_mw_deriva = stats.mannwhitneyu(\n        aux_anc[\"derivas_por_prompt\"],\n        aux_abi[\"derivas_por_prompt\"],\n        alternative=\"two-sided\",\n    )\n\n    # 3. Distancia de Wasserstein-1 (W1) sobre la densidad completa N x L del ensamble\n    w1_deriva_ensamble = stats.wasserstein_distance(\n        aux_anc[\"dz_rms_matriz\"].ravel(),\n        aux_abi[\"dz_rms_matriz\"].ravel(),\n    )\n    delta_deriva = cliffs_delta(d_abi, d_anc)\n    r_rb_pares_deriva = matched_pairs_rank_biserial(\n        aux_abi[\"derivas_por_prompt\"], aux_anc[\"derivas_por_prompt\"]\n    )\n\n    # 4. Divergencia de Jensen-Shannon (D_JS = distancia^2 en nats)\n    p_h_anc = h_anc / np.sum(h_anc)\n    p_h_abi = h_abi / np.sum(h_abi)\n    js_dist = float(np.nan_to_num(jensenshannon(p_h_anc, p_h_abi), nan=0.0))\n    js_divergence_entropia = js_dist ** 2\n\n    # 5. Recuperación solitónica y ganancia angular desagregadas por régimen\n    rec_anc = float(np.mean(aux_anc[\"recuperacion_final_lote\"]))\n    rec_abi = float(np.mean(aux_abi[\"recuperacion_final_lote\"]))\n    rec_final = 0.5 * (rec_anc + rec_abi)\n\n    gan_anc = float(np.mean(aux_anc[\"ganancia_refocalizacion_lote\"]))\n    gan_abi = float(np.mean(aux_abi[\"ganancia_refocalizacion_lote\"]))\n    gan_neta = 0.5 * (gan_anc + gan_abi)\n\n    return {\n        \"wilcoxon_deriva_p_fdr\": round(float(p_fdr[0]), 6),\n        \"wilcoxon_pares_deriva_p_fdr\": round(float(p_fdr[2]), 6),\n        \"mann_whitney_deriva_p\": round(float(p_mw_deriva), 6),\n        \"wasserstein_deriva_W1\": round(float(w1_deriva_ensamble), 4),\n        \"cliffs_delta_deriva\": round(float(delta_deriva), 4),\n        \"rank_biserial_pares_deriva\": round(r_rb_pares_deriva, 4),\n        \"wilcoxon_entropia_p_fdr\": round(float(p_fdr[1]), 6),\n        \"wilcoxon_pares_entropia_p_fdr\": round(float(p_fdr[3]), 6),\n        \"jensen_shannon_entropia\": round(js_divergence_entropia, 6),\n        \"recuperacion_solitonica_final\": round(rec_final, 4),\n        \"recuperacion_solitonica_anclado\": round(rec_anc, 4),\n        \"recuperacion_solitonica_abierto\": round(rec_abi, 4),\n        \"wilcoxon_recuperacion_p_fdr\": round(float(p_fdr[4]), 6),\n        \"ganancia_refocalizacion_neta\": round(gan_neta, 4),\n        \"ganancia_refocalizacion_anclado\": round(gan_anc, 4),\n        \"ganancia_refocalizacion_abierto\": round(gan_abi, 4),\n        \"wilcoxon_refocalizacion_p_fdr\": round(float(p_fdr[5]), 6),\n    }\n\n\n# ==============================================================================\n# 5. EJECUCIÓN PRINCIPAL\n# =============================================================================="};
+
+    const GRAPH_NODES = {
+      manifold: {
+        title: "Variedad Riemanniana (M)",
+        intuition: "Los conceptos se organizan sobre una superficie curva con métrica de Fisher y confinamiento esférico sobre S^(d-1) impuesto por LayerNorm.",
+        equation: "V(\\mathbf{z} \\mid c) = -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z})",
+        conserved: "Norma radial RMS / Varianza transversal sobre S^(d-1)"
+      },
+      langevin: {
+        title: "Ecuación Diferencial Estocástica de Langevin",
+        intuition: "Cada capa desplaza la representación siguiendo la pendiente del contexto (deriva) bajo fluctuaciones estocásticas (difusión).",
+        equation: "d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)\\,dt + \\sqrt{2D}\\,d\\mathbf{W}_t",
+        conserved: "Flujo de deriva μ_l y difusión isotrópica D_l"
+      },
+      fokker: {
+        title: "Ecuación de Fokker-Planck",
+        intuition: "Describe la evolución determinista de toda la nube de probabilidad ρ(z,t) a través del espacio de fase.",
+        equation: "\\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\mathbf{J} = 0, \\quad \\mathbf{J} = -\\rho \\nabla V - D \\nabla \\rho",
+        conserved: "Masa de probabilidad total ∫ ρ(z,t) dz = 1"
+      },
+      madelung: {
+        title: "Transformación Hidrodinámica de Madelung",
+        intuition: "Unifica densidad de probabilidad y dirección del flujo en un campo complejo auxiliar de amplitud y fase.",
+        equation: "\\psi(\\mathbf{z}, t) = \\sqrt{\\rho(\\mathbf{z}, t)}\\,\\exp\\left(i \\frac{S(\\mathbf{z}, t)}{\\hbar_{\\text{eff}}}\\right)",
+        conserved: "Fase coherente S(z,t) / ħ_eff"
+      },
+      hydro: {
+        title: "Sistema Acoplado (Continuidad + HJ + Q)",
+        intuition: "Separa amplitud y fase en conservación de masa informacional y una ecuación de movimiento con presión interna Q(z) que evita el colapso singular.",
+        equation: "Q(\\mathbf{z}) = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\frac{\\nabla^2 \\sqrt{\\rho}}{\\sqrt{\\rho}}",
+        conserved: "Corriente hidrodinámica ρ ∇S / m"
+      },
+      nlse: {
+        title: "Ecuación de Schrödinger No Lineal (NLSE) Efectiva",
+        intuition: "El acoplamiento cúbico atractivo (g < 0) auto-focaliza patrones consistentes frente a perturbaciones.",
+        equation: "i \\hbar_{\\text{eff}} \\frac{\\partial \\psi}{\\partial t} = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\nabla^2 \\psi + V(\\mathbf{z}\\mid c)\\psi + g|\\psi|^2\\psi",
+        conserved: "Norma L2 del campo ||ψ||²"
+      },
+      e0: {
+        title: "Estado Fundamental Estacionario (E₀)",
+        intuition: "La inferencia converge en un paquete solitónico estable de baja entropía resistente a ruido gaussiano.",
+        equation: "\\psi(\\mathbf{z}, t) \\to \\phi_0(\\mathbf{z}) e^{-i E_0 t / \\hbar_{\\text{eff}}}",
+        conserved: "Energía mínima E₀ y similitud coseno R_sol(l)"
+      },
+      openloop: {
+        title: "Régimen de Lazo Abierto (Π_obs → 0)",
+        intuition: "Sin contraste observacional externo, desaparece V_ext y el sistema converge con alta certeza aparente a mínimos locales de V_prior (alucinación).",
+        equation: "V(\\mathbf{z} \\mid c_{\\text{obs}}) = V_{\\text{prior}}(\\mathbf{z}) + \\Pi_{\\text{obs}} V_{\\text{ext}}(\\mathbf{z} \\mid c_{\\text{obs}})",
+        conserved: "Alta certeza en logits (prob_top1) sin anclaje factual"
+      }
+    };
+
+    let latTheoryMode = 'intuition';
+    let latExperimentData = null;
+    let latIdeCurrent = 'py';
+    let latIdeFolded = false;
+    let latManifestFigures = [
+      { id: 'fig_1', title: 'Figura 1 · Deriva RMS y Difusión D_l por Capa', caption: 'Comparación de deriva de Langevin y dispersión macroscópica entre régimen anclado y lazo abierto.', src: '' },
+      { id: 'fig_2', title: 'Figura 2 · Contracción de Entropía de Atención', caption: 'Evolución de H̃_l = H_l / ln(T) a lo largo de la profundidad del Transformer.', src: '' },
+      { id: 'fig_3', title: 'Figura 3 · Re-focalización Solitónica tras Ruido', caption: 'Recuperación de similitud coseno R_sol(l) tras inyección gaussiana en capa intermedia l*.', src: '' }
+    ];
+
+    function renderLatexIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function switchLatentTab(idx, btnEl) {
+      document.querySelectorAll('#latente-nav .seg-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.querySelectorAll('[id^="lat-tab-"]').forEach(el => el.classList.remove('active'));
+      document.getElementById('lat-tab-' + idx).classList.add('active');
+      if (idx === 3) renderExperimentCharts();
+      if (idx === 5) refreshLatexPreview();
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
+    }
+
+    function selectGraphNode(nodeKey) {
+      document.querySelectorAll('#lat-flow-svg .lat-node').forEach(n => {
+        n.classList.toggle('active-node', n.getAttribute('data-node') === nodeKey);
+      });
+      const info = GRAPH_NODES[nodeKey];
+      const panel = document.getElementById('lat-node-detail');
+      panel.innerHTML = `
+        <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700;">Nodo Seleccionado</div>
+        <h4 style="margin:6px 0 8px;">${info.title}</h4>
+        <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5;">${info.intuition}</p>
+        <div class="eq-box" style="margin:10px 0;">$$${info.equation}$$</div>
+        <div style="font-size:0.82rem; padding:8px 10px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border-card);">
+          <b>Variable / Invariante conservado:</b> ${info.conserved}
+        </div>
+      `;
+      renderLatexIn(panel);
+    }
+
+    function renderOckhamTable() {
+      const tbody = document.querySelector('#lat-ockham-table tbody');
+      tbody.innerHTML = LATENT_RESEARCH.ockham_pruning_log.map(item => `
+        <tr>
+          <td><b>${item.premature_abstraction}</b></td>
+          <td>${item.empirical_observable}</td>
+          <td style="color:var(--text-muted);">${item.justification}</td>
+        </tr>
+      `).join('');
+      renderLatexIn(tbody);
+    }
+
+    function setTheoryMode(mode, btnEl) {
+      latTheoryMode = mode;
+      document.querySelectorAll('#lat-theory-mode .seg-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderTheoryModules();
+    }
+
+    function renderTheoryModules() {
+      const container = document.getElementById('lat-modules-container');
+      container.innerHTML = LATENT_RESEARCH.modules.map(mod => `
+        <div class="info-card">
+          <h3 style="margin-top:0; color:var(--accent-text);">${mod.title}</h3>
+          <div style="display:grid; gap:12px;">
+            ${mod.subsections.map(sub => {
+              const hasPyTorch = sub.id.startsWith('sub_3_');
+              const bodyText = latTheoryMode === 'intuition' ? sub.intuition : sub.formal_definition;
+              return `
+                <div style="padding:14px; border-radius:10px; border:1px solid var(--border-card); background:var(--bg-subtle);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <h4 style="margin:0;">${sub.title}</h4>
+                    ${hasPyTorch ? `<button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openPyTorchModal('${sub.id}', '${sub.title}')">🐍 Ver en PyTorch</button>` : ''}
+                  </div>
+                  <p style="margin:8px 0; font-size:0.9rem; line-height:1.55;">${bodyText}</p>
+                  <div class="eq-box" style="margin:8px 0 0;">$$${sub.equation}$$</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+      renderLatexIn(container);
+    }
+
+    function openPyTorchModal(subId, title) {
+      const modal = document.getElementById('lat-modal');
+      document.getElementById('lat-modal-title').textContent = 'PyTorch · ' + title;
+      const code = LATENT_SNIPPETS[subId] || '# Bloque no encontrado';
+      const body = document.getElementById('lat-modal-body');
+      body.innerHTML = `<pre style="margin:0; border-radius:10px; max-height:60vh; overflow:auto;"><code class="language-python">${code.replace(/</g, '&lt;')}</code></pre>`;
+      modal.style.display = 'flex';
+      if (window.Prism) Prism.highlightAllUnder(body);
+    }
+
+    function closeLatModal() {
+      document.getElementById('lat-modal').style.display = 'none';
+    }
+
+    /* === SIMULADOR 1D DE LANGEVIN EN DOBLE POZO === */
+    let simZ = 1.4, simPi = 0.85, simD = 0.12, simSigma = 1.10;
+    let simTrail = [];
+    function potentialV(z, pi) {
+      const vPrior = 0.28 * Math.pow(z + 1.35, 2) * Math.pow(z - 1.35, 2) - 0.18 * (z + 1.35);
+      const vExt = pi * (-1.45 * Math.exp(-Math.pow(z - 1.35, 2) / 0.35));
+      return vPrior + vExt;
+    }
+    function gradV(z, pi) {
+      const eps = 1e-3;
+      return (potentialV(z + eps, pi) - potentialV(z - eps, pi)) / (2 * eps);
+    }
+    function updateLangevinParams() {
+      simPi = parseFloat(document.getElementById('lat-sim-pi').value);
+      simD = parseFloat(document.getElementById('lat-sim-d').value);
+      simSigma = parseFloat(document.getElementById('lat-sim-sigma').value);
+      document.getElementById('lat-sim-pi-val').textContent = simPi.toFixed(2);
+      document.getElementById('lat-sim-d-val').textContent = simD.toFixed(2);
+      document.getElementById('lat-sim-sigma-val').textContent = simSigma.toFixed(2);
+    }
+    function injectNoisePulse() {
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      simZ += dir * simSigma;
+      simZ = Math.max(-2.4, Math.min(2.4, simZ));
+    }
+    function stepLangevinSim() {
+      const canvas = document.getElementById('lat-langevin-canvas');
+      if (canvas && document.getElementById('view-latente').classList.contains('active') && document.getElementById('lat-tab-2').classList.contains('active')) {
+        const dt = 0.025;
+        const u1 = Math.max(1e-6, Math.random()), u2 = Math.random();
+        const randn = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        simZ += -gradV(simZ, simPi) * dt + Math.sqrt(2 * simD * dt) * randn;
+        simZ = Math.max(-2.4, Math.min(2.4, simZ));
+        simTrail.push(simZ);
+        if (simTrail.length > 90) simTrail.shift();
+
+        const vNow = potentialV(simZ, simPi);
+        document.getElementById('lat-sim-z').textContent = simZ.toFixed(3);
+        document.getElementById('lat-sim-v').textContent = vNow.toFixed(3);
+        const regEl = document.getElementById('lat-sim-regime');
+        if (simPi < 0.25 || simZ < -0.2) {
+          regEl.textContent = simPi < 0.25 ? 'Lazo Abierto (Π_obs→0)' : 'Pozo Previo (Alucinación)';
+          regEl.style.color = '#E11D48';
+        } else {
+          regEl.textContent = 'Anclado (Pozo Factual)';
+          regEl.style.color = '#0284C7';
+        }
+
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width, H = canvas.height;
+        const isLight = currentTheme === 'light';
+        ctx.clearRect(0, 0, W, H);
+
+        const xToPx = z => ((z + 2.5) / 5.0) * (W - 80) + 40;
+        const yToPx = v => H - 55 - ((v + 1.8) / 3.6) * (H - 95);
+
+        // Etiquetas pozos
+        ctx.fillStyle = isLight ? '#475569' : '#94A3B8';
+        ctx.font = '12px sans-serif';
+        ctx.fillText('Pozo Previo (V_prior)', xToPx(-1.35) - 55, 28);
+        ctx.fillText('Pozo Factual (V_ext · Π_obs=' + simPi.toFixed(2) + ')', xToPx(1.35) - 85, 28);
+
+        // Curva de potencial
+        ctx.beginPath();
+        for (let i = 0; i <= 200; i++) {
+          const z = -2.4 + (4.8 * i) / 200;
+          const px = xToPx(z), py = yToPx(potentialV(z, simPi));
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = isLight ? '#0F172A' : '#E2E8F0';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // Estela
+        simTrail.forEach((zt, idx) => {
+          ctx.beginPath();
+          ctx.arc(xToPx(zt), yToPx(potentialV(zt, simPi)), 3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(2, 132, 199, ${idx / simTrail.length * 0.45})`;
+          ctx.fill();
+        });
+
+        // Partícula
+        ctx.beginPath();
+        ctx.arc(xToPx(simZ), yToPx(vNow), 9, 0, Math.PI * 2);
+        ctx.fillStyle = simZ < 0 ? '#E11D48' : '#0284C7';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      requestAnimationFrame(stepLangevinSim);
+    }
+
+    /* === LABORATORIO EMPÍRICO (17 MÉTRICAS + PLOTLY + GALERÍA) === */
+    function getDefaultExperimentData() {
+      const L = 12;
+      return {
+        modelo: "gpt2 (Ejemplo Sintético)",
+        num_capas: L,
+        capa_inyeccion_ruido_l_star: 6,
+        capas_curva_recuperacion: [6, 7, 8, 9, 10, 11],
+        regimen_anclado: {
+          deriva_langevin_media: [0.42,0.39,0.36,0.34,0.31,0.29,0.27,0.25,0.23,0.21,0.19,0.18],
+          difusion_langevin_D: [0.062,0.058,0.051,0.046,0.041,0.036,0.032,0.028,0.025,0.022,0.019,0.017],
+          entropia_atencion: [0.78,0.74,0.69,0.64,0.58,0.53,0.48,0.44,0.40,0.37,0.34,0.31],
+          recuperacion_coseno_ruido: [0.68,0.73,0.78,0.82,0.85,0.88],
+          prob_top1_salida_media: 0.4120,
+          entropia_logits_salida_media: 2.84
+        },
+        regimen_lazo_abierto: {
+          deriva_langevin_media: [0.44,0.43,0.41,0.40,0.38,0.37,0.36,0.35,0.34,0.33,0.32,0.31],
+          difusion_langevin_D: [0.071,0.069,0.066,0.064,0.061,0.059,0.056,0.054,0.051,0.049,0.047,0.045],
+          entropia_atencion: [0.81,0.79,0.76,0.74,0.71,0.69,0.67,0.65,0.63,0.61,0.59,0.58],
+          recuperacion_coseno_ruido: [0.67,0.69,0.71,0.72,0.73,0.74],
+          prob_top1_salida_media: 0.5680,
+          entropia_logits_salida_media: 2.12
+        },
+        estadisticos: {
+          wilcoxon_deriva_p_fdr: 0.001465,
+          wilcoxon_pares_deriva_p_fdr: 0.002100,
+          mann_whitney_deriva_p: 0.003410,
+          wasserstein_deriva_W1: 0.0842,
+          cliffs_delta_deriva: 0.6111,
+          rank_biserial_pares_deriva: 0.7833,
+          wilcoxon_entropia_p_fdr: 0.000977,
+          wilcoxon_pares_entropia_p_fdr: 0.001850,
+          jensen_shannon_entropia: 0.014320,
+          recuperacion_solitonica_final: 0.8100,
+          recuperacion_solitonica_anclado: 0.8800,
+          recuperacion_solitonica_abierto: 0.7400,
+          wilcoxon_recuperacion_p_fdr: 0.004200,
+          ganancia_refocalizacion_neta: 0.1350,
+          ganancia_refocalizacion_anclado: 0.2000,
+          ganancia_refocalizacion_abierto: 0.0700,
+          wilcoxon_refocalizacion_p_fdr: 0.000610
+        }
+      };
+    }
+
+    function handleExperimentJsonUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          latExperimentData = JSON.parse(e.target.result);
+          document.getElementById('lat-exp-status').textContent =
+            `Cargado: ${file.name} — Modelo: ${latExperimentData.modelo || 'N/A'} (N=${latExperimentData.num_pares_evaluados || '?'})`;
+          renderExperimentCharts();
+        } catch (err) {
+          alert('Error al parsear JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderExperimentCharts() {
+      const data = latExperimentData || getDefaultExperimentData();
+      const anc = data.regimen_anclado;
+      const abi = data.regimen_lazo_abierto;
+      const layers = anc.deriva_langevin_media.map((_, i) => i + 1);
+      const recLayers = data.capas_curva_recuperacion || anc.recuperacion_coseno_ruido.map((_, i) => i + (data.capa_inyeccion_ruido_l_star || 6));
+
+      Plotly.react('plot-lat-drift', [
+        { x: layers, y: anc.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Deriva Anclado', line: { color: '#0284C7', width: 2.5 } },
+        { x: layers, y: abi.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Deriva Lazo Abierto', line: { color: '#E11D48', width: 2.5 } },
+        { x: layers, y: anc.difusion_langevin_D, type: 'scatter', mode: 'lines', name: 'Difusión D_l (Anc)', line: { color: '#0284C7', dash: 'dot' } },
+        { x: layers, y: abi.difusion_langevin_D, type: 'scatter', mode: 'lines', name: 'Difusión D_l (Abi)', line: { color: '#E11D48', dash: 'dot' } }
+      ], getPlotlyLayout('Capa l', 'RMS / Difusión'), { responsive: true });
+
+      Plotly.react('plot-lat-entropy', [
+        { x: layers, y: anc.entropia_atencion, type: 'scatter', mode: 'lines+markers', name: 'Anclado', line: { color: '#0284C7', width: 2.8 } },
+        { x: layers, y: abi.entropia_atencion, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto', line: { color: '#E11D48', width: 2.8 } }
+      ], getPlotlyLayout('Capa l', 'Entropía Normalizada H̃_l'), { responsive: true });
+
+      Plotly.react('plot-lat-recovery', [
+        { x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Anclado R_sol(l)', line: { color: '#0284C7', width: 2.8 } },
+        { x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto R_sol(l)', line: { color: '#E11D48', width: 2.8 } }
+      ], getPlotlyLayout('Capa l ≥ l*', 'Similitud Coseno R_sol(l)'), { responsive: true });
+
+      const tbody = document.querySelector('#lat-stats-table tbody');
+      const stats = data.estadisticos || {};
+      tbody.innerHTML = LATENT_RESEARCH.experiment_schema.statistical_table_keys.map(item => {
+        const raw = stats[item.key];
+        let formatted = '—';
+        if (raw !== undefined && raw !== null) {
+          if (item.format === 'p_value') formatted = Number(raw) < 0.0001 ? Number(raw).toExponential(2) : Number(raw).toFixed(6);
+          else if (item.format === 'float6') formatted = Number(raw).toFixed(6);
+          else formatted = Number(raw).toFixed(4);
+        }
+        return `<tr><td>${item.label}</td><td><code>${item.key}</code></td><td><b>${formatted}</b></td></tr>`;
+      }).join('');
+      renderLatexIn(tbody);
+    }
+
+    function renderFiguresGallery() {
+      const grid = document.getElementById('lat-figures-grid');
+      grid.innerHTML = latManifestFigures.map((fig, idx) => `
+        <div class="lab-portal-card" style="gap:10px;">
+          <div style="font-weight:700; font-size:0.95rem;">${fig.title || fig.id}</div>
+          ${fig.src
+            ? `<img src="${fig.src}" alt="${fig.title}" onclick="openImageZoom('${fig.src}', '${(fig.title || '').replace(/'/g, '')}')" style="width:100%; border-radius:8px; cursor:zoom-in; border:1px solid var(--border-card);">`
+            : `<div style="padding:28px 12px; text-align:center; border-radius:8px; border:1px dashed var(--border-card); color:var(--text-muted); font-size:0.84rem;">Sin imagen cargada (usa "Añadir Imágenes" o carga <code>figures_manifest.json</code>)</div>`
+          }
+          <textarea rows="2" onchange="latManifestFigures[${idx}].caption = this.value" style="width:100%; font-size:0.82rem; padding:8px; border-radius:8px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary);">${fig.caption || ''}</textarea>
+        </div>
+      `).join('');
+    }
+
+    function openImageZoom(src, title) {
+      document.getElementById('lat-modal-title').textContent = title || 'Vista Ampliada';
+      document.getElementById('lat-modal-body').innerHTML = `<img src="${src}" style="width:100%; border-radius:8px;">`;
+      document.getElementById('lat-modal').style.display = 'flex';
+    }
+
+    function handleManifestUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          latManifestFigures = Array.isArray(parsed) ? parsed : (parsed.figures || []);
+          renderFiguresGallery();
+        } catch (err) { alert('Manifest inválido: ' + err.message); }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleFigureImagesUpload(event) {
+      Array.from(event.target.files).forEach((file, i) => {
+        const url = URL.createObjectURL(file);
+        if (i < latManifestFigures.length && !latManifestFigures[i].src) {
+          latManifestFigures[i].src = url;
+          latManifestFigures[i].title = file.name;
+        } else {
+          latManifestFigures.push({ id: 'fig_' + (latManifestFigures.length + 1), title: file.name, caption: '', src: url });
+        }
+      });
+      renderFiguresGallery();
+    }
+
+    function exportManifestJson() {
+      const blob = new Blob([JSON.stringify(latManifestFigures, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'figures_manifest.json';
+      a.click();
+    }
+
+    /* === VISOR IDE (PRISM.JS) === */
+    function selectIdeFile(type, btnEl) {
+      latIdeCurrent = type;
+      document.querySelectorAll('#lat-ide-files .seg-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      renderIdeCode();
+    }
+
+    function toggleIdeFold() {
+      latIdeFolded = !latIdeFolded;
+      renderIdeCode();
+    }
+
+    function renderIdeCode() {
+      const codeEl = document.getElementById('lat-ide-code');
+      const bar = document.getElementById('lat-ide-sections-bar');
+      const raw = latIdeCurrent === 'py' ? LATENT_PY_CODE : LATENT_JSON_CODE;
+      codeEl.className = latIdeCurrent === 'py' ? 'language-python' : 'language-json';
+
+      if (latIdeFolded) {
+        const lines = raw.split('\n');
+        const folded = lines.filter(l => l.startsWith('def ') || l.startsWith('# ===') || /^  "[a-z_]+":/.test(l)).join('\n');
+        codeEl.textContent = folded || raw;
+      } else {
+        codeEl.textContent = raw;
+      }
+
+      if (latIdeCurrent === 'py') {
+        const secs = raw.split('\n').map((l, i) => ({ l, i: i + 1 })).filter(x => x.l.startsWith('# ===') === false && /^# [1-5]\./.test(x.l));
+        bar.innerHTML = secs.map(s => `<span class="lab-portal-tag" style="cursor:pointer;" onclick="scrollIdeLine(${s.i})">${s.l.replace('# ', '')} (L${s.i})</span>`).join('');
+      } else {
+        bar.innerHTML = '';
+      }
+      if (window.Prism) Prism.highlightElement(codeEl);
+    }
+
+    function scrollIdeLine(lineNo) {
+      const pre = document.getElementById('lat-ide-pre');
+      pre.scrollTop = Math.max(0, (lineNo - 3) * 21);
+    }
+
+    function copyIdeCode() {
+      const raw = latIdeCurrent === 'py' ? LATENT_PY_CODE : LATENT_JSON_CODE;
+      navigator.clipboard.writeText(raw);
+      const btn = document.getElementById('lat-ide-copy-btn');
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => btn.textContent = '📋 Copiar Código', 1500);
+    }
+
+    /* === ENSAMBLADOR LATEX (.tex) === */
+    function buildFullLatexManuscript(research, expData, figures) {
+      const m = research.metadata;
+      const stats = (expData || getDefaultExperimentData()).estadisticos || {};
+      const modsTex = research.modules.map(mod => `
+\\section{${mod.title}}
+` + mod.subsections.map(sub => `
+\\subsection{${sub.title}}
+${sub.formal_definition}
+\\begin{equation}
+${sub.equation}
+\\end{equation}
+`).join('')).join('\n');
+
+      const ockhamRows = research.ockham_pruning_log.map(o =>
+        `${o.premature_abstraction} & ${o.empirical_observable} \\\\`
+      ).join('\n');
+
+      const statRows = research.experiment_schema.statistical_table_keys.map(k =>
+        `${k.label} & \\texttt{${k.key.replace(/_/g, '\\_')}} & ${stats[k.key] ?? 'N/A'} \\\\`
+      ).join('\n');
+
+      const figsTex = (figures || []).map(f => `
+\\begin{figure}[h]
+\\centering
+% \\includegraphics[width=0.9\\linewidth]{paper_figures/${f.id}.png}
+\\caption{${f.caption || f.title}}
+\\end{figure}`).join('\n');
+
+      return `\\documentclass[11pt,a4paper]{article}
+\\usepackage[utf8]{inputenc}
+\\usepackage[T1]{fontenc}
+\\usepackage[spanish]{babel}
+\\usepackage{amsmath,amssymb,booktabs,graphicx}
+
+\\title{${m.title}}
+\\author{${m.author} \\\\ \\small ${m.affiliation}}
+\\date{\\today}
+
+\\begin{document}
+\\maketitle
+
+\\begin{abstract}
+${m.abstract}
+\\end{abstract}
+
+\\section{Introducción}
+${m.introduction}
+
+\\section{Filtro de Parsimonia de Ockham}
+\\begin{table}[h]
+\\centering
+\\begin{tabular}{p{0.42\\linewidth} p{0.52\\linewidth}}
+\\toprule
+Abstracción Podada & Observable Empírico \\\\
+\\midrule
+${ockhamRows}
+\\bottomrule
+\\end{tabular}
+\\end{table}
+
+${modsTex}
+
+\\section{Resultados Estadísticos (17 Métricas)}
+\\begin{table}[h]
+\\centering
+\\begin{tabular}{llc}
+\\toprule
+Métrica & Clave & Valor \\\\
+\\midrule
+${statRows}
+\\bottomrule
+\\end{tabular}
+\\end{table}
+
+${figsTex}
+
+\\section{Conclusiones}
+${m.conclusions}
+
+\\end{document}`;
+    }
+
+    function refreshLatexPreview() {
+      const tex = buildFullLatexManuscript(LATENT_RESEARCH, latExperimentData, latManifestFigures);
+      document.getElementById('lat-tex-preview').value = tex;
+    }
+
+    function downloadLatexTex() {
+      refreshLatexPreview();
+      const tex = document.getElementById('lat-tex-preview').value;
+      const blob = new Blob([tex], { type: 'application/x-tex;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'manuscrito_dinamica_latente.tex';
+      a.click();
+    }
+
+    function initLatentDashboard() {
+      selectGraphNode('manifold');
+      renderOckhamTable();
+      renderTheoryModules();
+      renderExperimentCharts();
+      renderFiguresGallery();
+      renderIdeCode();
+      refreshLatexPreview();
+      requestAnimationFrame(stepLangevinSim);
+    }
+    
+
     window.addEventListener('DOMContentLoaded', () => {
       renderDetail(0);
       loadSimulators();
       updateOptica();
       renderBioCharts();
       renderInfoCharts();
+      initLatentDashboard();
       if (window.renderMathInElement) {
         renderMathInElement(document.body, {
           delimiters: [
