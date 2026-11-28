@@ -25,6 +25,16 @@ milestones_namespace = {}
 exec(app_code[start_idx:end_idx], milestones_namespace)
 HISTORICAL_MILESTONES = milestones_namespace["HISTORICAL_MILESTONES"]
 
+for m in HISTORICAL_MILESTONES:
+    m["image_url"] = f"assets/milestones/{m['id']}.jpg"
+    # Corregir posibles secuencias de escape en strings no-raw (\v en \varepsilon, \t en \times)
+    m["summary"] = (
+        m["summary"]
+        .replace("\x0barepsilon", "\\varepsilon")
+        .replace("\times", "\\times")
+    )
+
+
 # Pre-generamos los HTML de los 4 simuladores en versión clara y oscura para inyectarlos en iframes srcdoc
 SIMS = {
     "wheeler_light": get_wheeler_sim_html(is_light=True),
@@ -756,7 +766,7 @@ index_html = """<!DOCTYPE html>
       </div>
 
       <!-- 3. EXPEDIENTE EN DOS COLUMNAS -->
-      <div class="two-col-grid">
+      <div class="two-col-grid" id="two-column-study">
         <div>
           <div class="paper-prose-card" style="padding:0; overflow:hidden;">
             <img id="detail-img" src="" alt="" style="width:100%; height:360px; object-fit:cover; object-position:top center; display:block; border-bottom:1px solid var(--border-card);">
@@ -1363,6 +1373,16 @@ index_html = """<!DOCTYPE html>
       if (window.katex) {{
         katex.render(m.equation, mathEl, {{ displayMode: true, throwOnError: false }});
       }}
+      if (window.renderMathInElement) {{
+        renderMathInElement(document.getElementById('two-column-study'), {{
+          delimiters: [
+            {{ left: '$$', right: '$$', display: true }},
+            {{ left: '$', right: '$', display: false }},
+            {{ left: '\\\\(', right: '\\\\)', display: false }}
+          ],
+          throwOnError: false
+        }});
+      }}
     }}
 
     function setActiveSlide(idx) {{
@@ -1694,11 +1714,14 @@ index_html = """<!DOCTYPE html>
 </html>
 """
 
+milestones_js = json.dumps(HISTORICAL_MILESTONES, ensure_ascii=False).replace("</script>", "<\\/script>")
+sims_js = json.dumps(SIMS, ensure_ascii=False).replace("</script>", "<\\/script>")
+
 index_html = (
     index_html.replace("{{", "{")
     .replace("}}", "}")
-    .replace("__MILESTONES_JSON__", json.dumps(HISTORICAL_MILESTONES, ensure_ascii=False))
-    .replace("__SIMS_JSON__", json.dumps(SIMS, ensure_ascii=False))
+    .replace("__MILESTONES_JSON__", milestones_js)
+    .replace("__SIMS_JSON__", sims_js)
 )
 Path("index.html").write_text(index_html, encoding="utf-8")
 Path(".nojekyll").write_text("", encoding="utf-8")
