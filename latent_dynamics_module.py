@@ -355,14 +355,13 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       .lat-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
       .lat-table th, .lat-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-card); }
       .lat-table th { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
-      .lat-paper-sheet { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 40px 48px; max-width: 1020px; margin: 0 auto; font-family: Georgia, 'Times New Roman', serif; line-height: 1.65; color: var(--text-primary); box-shadow: var(--shadow-card); }
+      .lat-paper-sheet { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 44px 54px; max-width: 880px; margin: 0 auto; font-family: Georgia, 'Times New Roman', serif; line-height: 1.68; color: var(--text-primary); box-shadow: var(--shadow-card); }
       @media (max-width: 720px) { .lat-paper-sheet { padding: 20px 16px; } }
-      .lat-paper-cols { column-count: 2; column-gap: 32px; column-rule: 1px solid var(--border-card); text-align: justify; font-size: 0.93rem; }
-      @media (max-width: 860px) { .lat-paper-cols { column-count: 1; column-rule: none; } }
-      .lat-paper-sheet h2 { font-size: 1.08rem; margin: 20px 0 8px; border-bottom: 1px solid var(--border-card); padding-bottom: 4px; break-after: avoid; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text-primary); }
-      .lat-paper-sheet h3 { font-size: 0.95rem; margin: 14px 0 5px; color: var(--accent-text); break-after: avoid; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-      .lat-paper-eq { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 10px 0; padding: 8px 10px; background: var(--bg-subtle); border: 1px solid var(--border-card); border-radius: 8px; overflow-x: auto; break-inside: avoid; font-size: 0.88rem; }
-      .lat-paper-eq-num { font-size: 0.8rem; color: var(--text-muted); font-family: ui-monospace, monospace; flex-shrink: 0; }
+      .lat-paper-cols { text-align: justify; font-size: 0.96rem; }
+      .lat-paper-sheet h2 { font-size: 1.14rem; margin: 24px 0 10px; border-bottom: 1px solid var(--border-card); padding-bottom: 5px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text-primary); }
+      .lat-paper-sheet h3 { font-size: 0.98rem; margin: 16px 0 6px; color: var(--accent-text); font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+      .lat-paper-eq { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0; padding: 10px 14px; background: var(--bg-subtle); border: 1px solid var(--border-card); border-radius: 8px; overflow-x: auto; font-size: 0.94rem; }
+      .lat-paper-eq-num { font-size: 0.82rem; color: var(--text-muted); font-family: ui-monospace, monospace; flex-shrink: 0; }
     </style>
     """
 
@@ -513,7 +512,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
                     ${{hasPyTorch ? `<button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openPyTorchModal('${{sub.id}}', '${{sub.title}}')">🐍 Ver en PyTorch</button>` : ''}}
                   </div>
                   <p style="margin:8px 0; font-size:0.9rem; line-height:1.55;">${{cleanLatexInline(bodyText)}}</p>
-                  <div class="eq-box" style="margin:8px 0 0;">$$${{sub.equation}}$$</div>
+                  <div class="eq-box" style="margin:8px 0 0;">$$${{escapeHtml(sub.equation)}}$$</div>
                 </div>
               `;
             }}).join('')}}
@@ -999,9 +998,14 @@ ${{glossaryTex}}
       if (mode === 'rendered') renderAssembledPaper();
     }}
 
+    function escapeHtml(txt) {{
+      if (!txt) return '';
+      return String(txt).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }}
+
     function cleanLatexInline(txt) {{
       if (!txt) return '';
-      return txt
+      return escapeHtml(txt)
         .replace(/\\\\textit\\{{([^}}]+)\\}}/g, '<i>$1</i>')
         .replace(/\\\\textbf\\{{([^}}]+)\\}}/g, '<b>$1</b>');
     }}
@@ -1024,7 +1028,7 @@ ${{glossaryTex}}
             <h3>${{sub.title}}</h3>
             <p style="margin:4px 0 8px;">${{cleanLatexInline(sub.formal_definition)}}${{citeTag}}</p>
             <div class="lat-paper-eq">
-              <div style="flex:1; text-align:center;">$$${{sub.equation}}$$</div>
+              <div style="flex:1; text-align:center;">$$${{escapeHtml(sub.equation)}}$$</div>
               <span class="lat-paper-eq-num">(${{eqCounter}})</span>
             </div>
           `;
@@ -1054,17 +1058,17 @@ ${{glossaryTex}}
             `;
           }}).join('')
         : `
-          <figure style="margin:16px 0; padding:12px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle); break-inside:avoid;">
-            <div id="lat-paper-fig-1" style="height:230px;"></div>
-            <figcaption style="font-size:0.82rem; color:var(--text-secondary); margin-top:6px;"><b>Figura 1.</b> Evolución capa por capa de la Regla de Tres: deriva RMS $\\|\\Delta\\mathbf{{z}}_l\\|_2/\\sqrt{{d}}$ y difusión $D_l$ en régimen anclado frente a lazo abierto.</figcaption>
+          <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
+            <div id="lat-paper-fig-1" style="width:100%; height:290px;"></div>
+            <figcaption style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 1.</b> Evolución capa por capa de la Regla de Tres: deriva RMS $\\\\|\\\\Delta\\\\mathbf{{z}}_l\\\\|_2/\\\\sqrt{{d}}$ y difusión $D_l$ en régimen anclado frente a lazo abierto.</figcaption>
           </figure>
-          <figure style="margin:16px 0; padding:12px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle); break-inside:avoid;">
-            <div id="lat-paper-fig-2" style="height:230px;"></div>
-            <figcaption style="font-size:0.82rem; color:var(--text-secondary); margin-top:6px;"><b>Figura 2.</b> Curva de re-focalización solitónica $R_{{\\text{{sol}}}}(l)$ tras perturbación gaussiana en capa intermedia $l^*$.</figcaption>
+          <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
+            <div id="lat-paper-fig-2" style="width:100%; height:290px;"></div>
+            <figcaption style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 2.</b> Curva de re-focalización solitónica $R_{{\\\\text{{sol}}}}(l)$ tras perturbación gaussiana en capa intermedia $l^*$.</figcaption>
           </figure>
-          <figure style="margin:16px 0; padding:12px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle); break-inside:avoid;">
-            <div id="lat-paper-fig-3" style="height:230px;"></div>
-            <figcaption style="font-size:0.82rem; color:var(--text-secondary); margin-top:6px;"><b>Figura 3.</b> Paradoja de certeza en régimen de lazo abierto ($\\Pi_{{\\text{{obs}}}} \\to 0$): probabilidad top-1 emitida y entropía de logits de salida.</figcaption>
+          <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
+            <div id="lat-paper-fig-3" style="width:100%; height:290px;"></div>
+            <figcaption style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 3.</b> Paradoja de certeza en régimen de lazo abierto ($\\\\Pi_{{\\\\text{{obs}}}} \\\\to 0$): probabilidad top-1 emitida y entropía de logits de salida.</figcaption>
           </figure>
         `;
 
