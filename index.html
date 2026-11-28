@@ -80,10 +80,47 @@
       --btn-sec-border: rgba(255, 255, 255, 0.12);
     }
 
+    :root[data-theme="starry"] {
+      --bg-app: #060d19;
+      --bg-gradient:
+        radial-gradient(circle at 85% 15%, rgba(254, 240, 138, 0.25) 0%, transparent 38%),
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+        linear-gradient(180deg, rgba(6, 13, 25, 0.64) 0%, rgba(13, 27, 42, 0.74) 50%, rgba(5, 10, 20, 0.84) 100%),
+        url("starry_night.jpg");
+      --bg-card: rgba(8, 16, 30, 0.68);
+      --bg-subtle: rgba(13, 25, 44, 0.62);
+      --bg-track: rgba(5, 11, 22, 0.66);
+      --bg-pill-group: rgba(8, 16, 30, 0.78);
+      --border-pill-group: rgba(253, 224, 71, 0.38);
+      --pill-active-bg: #FDE047;
+      --pill-active-text: #090D16;
+      --pill-inactive-text: #E2E8F0;
+      --border-card: rgba(253, 224, 71, 0.28);
+      --shadow-card: 0 14px 38px rgba(0, 0, 0, 0.68), 0 0 24px rgba(56, 189, 248, 0.14);
+      --text-primary: #F8FAFC;
+      --text-secondary: #E2E8F0;
+      --text-muted: #93C5FD;
+      --accent: #FDE047;
+      --accent-soft: rgba(253, 224, 71, 0.16);
+      --accent-text: #FDE047;
+      --quote-bg: rgba(253, 224, 71, 0.07);
+      --quote-border: #FDE047;
+      --note-bg: rgba(56, 189, 248, 0.14);
+      --note-border: #38BDF8;
+      --note-text: #F8FAFC;
+      --btn-primary-bg: #FDE047;
+      --btn-primary-text: #090D16;
+      --btn-sec-bg: rgba(13, 27, 42, 0.76);
+      --btn-sec-text: #FDE047;
+      --btn-sec-border: rgba(253, 224, 71, 0.42);
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background-color: var(--bg-app);
       background-image: var(--bg-gradient);
+      background-size: cover;
+      background-position: center;
       background-attachment: fixed;
       color: var(--text-primary);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -91,9 +128,55 @@
       padding: 18px 28px 60px 28px;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
+    :root[data-theme="starry"] .paper-masthead,
+    :root[data-theme="starry"] .carousel-shell,
+    :root[data-theme="starry"] .paper-prose-card,
+    :root[data-theme="starry"] .lab-portal-card,
+    :root[data-theme="starry"] .forcing-bar,
+    :root[data-theme="starry"] .metric-card,
+    :root[data-theme="starry"] .segmented-group {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    #starry-fluid-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      display: none;
+    }
+    :root[data-theme="starry"] #starry-fluid-canvas {
+      display: block;
+    }
     .container {
       max-width: 1280px;
       margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+    .starry-square-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: url("starry_night.jpg") center/cover no-repeat;
+      border: 1.5px solid var(--border-pill-group);
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      flex-shrink: 0;
+    }
+    .starry-square-btn:hover {
+      transform: scale(1.07);
+      border-color: #FDE047;
+      box-shadow: 0 0 12px rgba(253, 224, 71, 0.5);
+    }
+    .starry-square-btn.active {
+      border: 2px solid #FDE047;
+      box-shadow: 0 0 16px rgba(253, 224, 71, 0.85);
+      transform: scale(1.07);
     }
 
     /* TOP HEADER */
@@ -661,6 +744,7 @@
   </style>
 </head>
 <body>
+  <canvas id="starry-fluid-canvas"></canvas>
   <div class="container">
     <!-- CABECERA SUPERIOR + SELECTOR DE TEMA -->
     <header class="top-header">
@@ -668,9 +752,12 @@
         <span class="brand-logo">SYNTHESIS LAB</span>
         <span class="brand-sub">· INSTITUTO DE FÍSICA TEÓRICA</span>
       </div>
-      <div class="segmented-group" id="theme-switcher">
-        <button class="seg-btn active" data-theme-val="light" onclick="setTheme('light')">☀️ Versión Clara (Paper)</button>
-        <button class="seg-btn" data-theme-val="dark" onclick="setTheme('dark')">🌙 Modo Oscuro (Monolith)</button>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <div class="segmented-group" id="theme-switcher">
+          <button class="seg-btn active" data-theme-val="light" onclick="setTheme('light')">☀️ Versión Clara (Paper)</button>
+          <button class="seg-btn" data-theme-val="dark" onclick="setTheme('dark')">🌙 Modo Oscuro (Monolith)</button>
+        </div>
+        <button id="starry-square-btn" class="starry-square-btn" onclick="toggleStarryTheme()" title="Activar / Desactivar Fondo Surrealista (La Noche Estrellada)" aria-label="Fondo Surrealista"></button>
       </div>
     </header>
 
@@ -1728,12 +1815,27 @@
       document.getElementById('iframe-prop').srcdoc = SIMS['prop' + suffix];
     }
 
+    let prevBaseTheme = 'light';
+
+    function toggleStarryTheme() {
+      if (currentTheme === 'starry') {
+        setTheme(prevBaseTheme || 'light');
+      } else {
+        prevBaseTheme = currentTheme;
+        setTheme('starry');
+      }
+    }
+
     function setTheme(theme) {
+      if (theme !== 'starry') prevBaseTheme = theme;
       currentTheme = theme;
       document.documentElement.setAttribute('data-theme', theme);
       document.querySelectorAll('#theme-switcher .seg-btn').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-theme-val') === theme);
       });
+      const starryBtn = document.getElementById('starry-square-btn');
+      if (starryBtn) starryBtn.classList.toggle('active', theme === 'starry');
+      if (typeof syncStarryCanvas === 'function') syncStarryCanvas();
       loadSimulators();
       updateOptica();
       renderBioCharts();
@@ -1744,6 +1846,71 @@
         prismCss.href = theme === 'light'
           ? 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css'
           : 'https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css';
+      }
+    }
+
+    // Motor de partículas fluidas de La Noche Estrellada (activo solo en data-theme="starry")
+    let starryAnimId = null;
+    const sCanvas = document.getElementById('starry-fluid-canvas');
+    const sCtx = sCanvas ? sCanvas.getContext('2d') : null;
+    const sParticles = [];
+    const sVortices = [
+      { x: 0.25, y: 0.30, r: 220, s: 1.4 },
+      { x: 0.55, y: 0.42, r: 280, s: -1.6 },
+      { x: 0.82, y: 0.20, r: 190, s: 1.8 },
+      { x: 0.40, y: 0.72, r: 240, s: 1.2 }
+    ];
+    if (sCanvas) {
+      const resizeSCanvas = () => { sCanvas.width = window.innerWidth; sCanvas.height = window.innerHeight; };
+      window.addEventListener('resize', resizeSCanvas);
+      resizeSCanvas();
+      for (let i = 0; i < 160; i++) {
+        sParticles.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          len: 8 + Math.random() * 16,
+          speed: 0.5 + Math.random() * 1.1,
+          col: Math.random() > 0.28 ? 'rgba(125, 211, 252, 0.38)' : 'rgba(253, 224, 71, 0.48)',
+          w: 1.0 + Math.random() * 1.4
+        });
+      }
+    }
+    function drawStarryStep() {
+      if (currentTheme !== 'starry' || !sCtx) { starryAnimId = null; return; }
+      const W = sCanvas.width, H = sCanvas.height;
+      sCtx.clearRect(0, 0, W, H);
+      for (const p of sParticles) {
+        let vx = 0.7, vy = 0.08 * Math.sin(p.x * 0.008);
+        for (const v of sVortices) {
+          const dx = p.x - v.x * W, dy = p.y - v.y * H;
+          const d2 = dx*dx + dy*dy;
+          if (d2 < v.r * v.r) {
+            const f = (1 - Math.sqrt(d2) / v.r) * v.s;
+            vx += (-dy / (Math.sqrt(d2) + 12)) * f;
+            vy += (dx / (Math.sqrt(d2) + 12)) * f;
+          }
+        }
+        const norm = Math.hypot(vx, vy) || 1;
+        const nx = p.x + (vx / norm) * p.speed;
+        const ny = p.y + (vy / norm) * p.speed;
+        sCtx.beginPath();
+        sCtx.strokeStyle = p.col;
+        sCtx.lineWidth = p.w;
+        sCtx.lineCap = 'round';
+        sCtx.moveTo(p.x, p.y);
+        sCtx.lineTo(p.x - (vx / norm) * p.len, p.y - (vy / norm) * p.len);
+        sCtx.stroke();
+        p.x = (nx + W) % W;
+        p.y = (ny + H) % H;
+      }
+      starryAnimId = requestAnimationFrame(drawStarryStep);
+    }
+    function syncStarryCanvas() {
+      if (currentTheme === 'starry' && !starryAnimId) {
+        starryAnimId = requestAnimationFrame(drawStarryStep);
+      } else if (currentTheme !== 'starry' && starryAnimId) {
+        cancelAnimationFrame(starryAnimId);
+        starryAnimId = null;
       }
     }
 

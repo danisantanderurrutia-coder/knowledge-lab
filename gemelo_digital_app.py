@@ -2205,7 +2205,7 @@ if "submodulo_fisica" not in st.session_state:
 # =============================================================================
 # CABECERA EDITORIAL DE ALTA GAMA (NATURE 2.0 / STRIPE PRESS) + CONMUTADOR DE TEMA
 # =============================================================================
-col_brand, col_theme_toggle = st.columns([1.6, 1.1])
+col_brand, col_theme_toggle, col_starry_sq = st.columns([1.5, 1.05, 0.12])
 with col_brand:
     st.markdown("""
     <div class="editorial-brand" style="margin-top: 6px;">
@@ -2216,16 +2216,27 @@ with col_brand:
 
 with col_theme_toggle:
     theme_options = ["☀️ Versión Clara (Paper)", "🌙 Modo Oscuro (Monolith)"]
+    is_starry = "Surrealista" in active_theme
     curr_theme_idx = 0 if is_light else 1
     sel_theme_btn = st.segmented_control(
         "Modo de Visualización",
         options=theme_options,
-        default=theme_options[curr_theme_idx],
+        default=None if is_starry else theme_options[curr_theme_idx],
         key="theme_mode_switcher_top",
         label_visibility="collapsed"
     )
-    if sel_theme_btn and ("Clara" in sel_theme_btn) != is_light:
-        st.session_state.selector_linea_estetica = "Versión Clara (Paper)" if "Clara" in sel_theme_btn else "Deep Monolith"
+    if sel_theme_btn:
+        target_theme = "Versión Clara (Paper)" if "Clara" in sel_theme_btn else "Deep Monolith"
+        if target_theme != active_theme:
+            st.session_state.selector_linea_estetica = target_theme
+            st.rerun()
+
+with col_starry_sq:
+    if st.button("🌌", key="btn_starry_square_top", help="Activar / Desactivar Fondo Surrealista (La Noche Estrellada)"):
+        if "Surrealista" in active_theme:
+            st.session_state.selector_linea_estetica = "Versión Clara (Paper)"
+        else:
+            st.session_state.selector_linea_estetica = "Surrealista Original"
         st.rerun()
 
 st.markdown("<div style='border-bottom: 1px solid rgba(148, 163, 184, 0.2); margin-top: 4px; margin-bottom: 14px;'></div>", unsafe_allow_html=True)
