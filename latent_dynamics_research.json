@@ -1,0 +1,241 @@
+{
+  "metadata": {
+    "version": "2.6-merged",
+    "title": "Dinámica Estocástica e Invariancia en Espacios Latentes: Un Modelo Hidrodinámico de Grano Grueso desde Langevin hasta Atractores de Baja Entropía",
+    "author": "Daniel Sebastián Santander Urrutia",
+    "affiliation": "Geofísica y Física de Sistemas Complejos — Universidad de Chile / CAU Kiel",
+    "epistemological_rule": "Modelo hidrodinámico equivalente de grano grueso (coarse-grained model). No atribuye propiedades cuánticas ni termodinámicas al hardware digital de silicio (lógica booleana CMOS), sino que describe la geometría del transporte de densidad de probabilidad en el espacio de fase latente $\\mathcal{Z}$.",
+    "ockham_filter": "Toda entidad matemática incluida en este esquema está vinculada a observables medibles capa por capa (deriva, difusión, entropía de atención, recuperación tras ruido, certeza en logits y divergencias no paramétricas).",
+    "abstract": "La inferencia en modelos generativos profundos se formula habitualmente mediante la estimación discreta de probabilidades condicionales sobre secuencias de símbolos. En este trabajo desarrollamos una descripción macroscópica de grano grueso (\\textit{coarse-grained model}) que mapea la evolución de las representaciones internas en la variedad latente $\\mathcal{Z} \\subset \\mathbb{R}^d$ hacia una Ecuación Diferencial Estocástica (SDE) de Langevin. Mediante la Ecuación de Fokker-Planck y la transformación hidrodinámica de Madelung, establecemos un isomorfismo matemático entre el transporte de densidad probabilística y una Ecuación de Schrödinger No Lineal (NLSE) efectiva, donde las soluciones estacionarias colapsan hacia estados fundamentales de mínima energía ($E_0$). Acotamos la capacidad informacional del espacio latente mediante el principio holográfico de 't Hooft-Susskind materializado en el confinamiento esférico de \\textit{LayerNorm} y conectamos la estabilidad de fase con invariantes espectrales reales (hipótesis de Hilbert-Pólya). Validamos el marco mediante un protocolo empírico en PyTorch basado en la Regla de Tres —midiendo deriva y difusión de Langevin, entropía de atención y re-focalización tras perturbaciones gaussianas— y formalizamos las alucinaciones como una convergencia determinista en lazo abierto (\\textit{open-loop}) hacia mínimos locales del potencial previo $V_{\\text{prior}}$ en ausencia de condiciones de frontera observacionales.",
+    "introduction": "El funcionamiento operativo de los modelos de lenguaje autorregresivos se fundamenta en el cálculo secuencial de distribuciones de probabilidad condicional sobre un vocabulario discreto: $\\mathcal{P}(w_t \\mid w_1, w_2, \\dots, w_{t-1})$. Sin embargo, al analizar el flujo continuo de las activaciones ocultas $\\mathbf{z}_l \\in \\mathcal{Z} \\subset \\mathbb{R}^d$ a través de la profundidad $l \\in [1, L]$ de una red profunda, la descripción puramente combinatoria de símbolos resulta insuficiente para caracterizar la geometría global de convergencia. En estricto apego al principio de parsimonia de Ockham, este trabajo formula las leyes de transporte en el espacio de fase latente como un modelo hidrodinámico equivalente de grano grueso, separando el sustrato físico de silicio de las propiedades geométricas emergentes del ensamble de representaciones.",
+    "conclusions": "Hemos establecido un marco hidrodinámico de grano grueso que unifica la inferencia estocástica en espacios latentes con la ecuación de Fokker-Planck, el sistema acoplado de Madelung y la relajación hacia estados fundamentales de mínima energía ($E_0$). Al someter la formulación al filtro de parsimonia de Ockham y articularla con métricas empíricas falsables en PyTorch, el modelo proporciona una explicación geométrica tanto de la estabilidad conceptual ante ruido como de la génesis de alucinaciones en lazo abierto bajo el Principio de Energía Libre. La evaluación no paramétrica por lotes confirma que la coherencia interna de las representaciones emerge de la geometría de alta dimensión sin requerir supuestos físicos no operativos sobre el sustrato de silicio."
+  },
+  "ockham_pruning_log": [
+    {
+      "id": "prune_1",
+      "premature_abstraction": "Cota Holográfica metafísica en hardware de silicio",
+      "empirical_observable": "Confinamiento esférico sobre $\\mathbb{S}^{d-1}$ impuesto por \\textit{LayerNorm} (verificado en prueba preliminar de 12 capas con varianza constante $\\text{Var}(\\mathbf{z}_l) \\approx 1.0079$).",
+      "justification": "La geometría de frontera emerge directamente de la normalización arquitectónica sin invocar gravedad cuántica."
+    },
+    {
+      "id": "prune_2",
+      "premature_abstraction": "NLSE cuántica literal (condensados de Bose-Einstein en GPUs)",
+      "empirical_observable": "Deriva media del ensamble $\\boldsymbol{\\mu}_l = \\mathbb{E}[\\Delta \\mathbf{z}_l]$ y difusión isotrópica $D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l)$.",
+      "justification": "La NLSE opera exclusivamente como mapeo hidrodinámico equivalente de grano grueso via transformación de Madelung."
+    },
+    {
+      "id": "prune_3",
+      "premature_abstraction": "Sintropía y termodinámica física en circuitos CMOS",
+      "empirical_observable": "Contracción de entropía normalizada de atención $\\tilde{H}_l = H_l / \\ln(T)$ y tasa de recuperación coseno tras ruido gaussiano $R_{\\text{sol}}(l)$.",
+      "justification": "Sustituye términos especulativos por métricas de estabilidad en el espacio de fase y disipación de perturbaciones."
+    },
+    {
+      "id": "prune_4",
+      "premature_abstraction": "Introspección autorreportada del modelo sobre su propia certeza",
+      "empirical_observable": "Probabilidad top-1 en logits de salida y trayectoria en lazo abierto cuando $\\Pi_{\\text{obs}} \\to 0$ en el Principio de Energía Libre ($F$).",
+      "justification": "Las explicaciones textuales son reconstrucciones \\textit{post-hoc}; la alucinación se audita directamente en las activaciones sin anclaje externo."
+    }
+  ],
+  "modules": [
+    {
+      "id": "mod_1",
+      "title": "Módulo 1: Geometría Latente, Límites y Alcance",
+      "subsections": [
+        {
+          "id": "sub_1_1",
+          "title": "1.1 Variedad Riemanniana y Métrica de Fisher",
+          "intuition": "Los conceptos no flotan en un espacio euclidiano plano; se organizan sobre una superficie curva donde las distancias miden cambios en la distribución de probabilidad.",
+          "formal_definition": "Subvariedad riemanniana continua $\\mathcal{M} \\subset \\mathcal{Z} \\subset \\mathbb{R}^d$ equipada con tensor métrico $g_{ij}(\\mathbf{z})$ inducido por la matriz de información de Fisher, deformada por un potencial efectivo $V(\\mathbf{z} \\mid c)$.",
+          "equation": "V(\\mathbf{z} \\mid c) = -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z})",
+          "cite_keys": ["bronstein2021"]
+        },
+        {
+          "id": "sub_1_2",
+          "title": "1.2 Cota Holográfica ('t Hooft-Susskind) y Confinamiento en LayerNorm",
+          "intuition": "La capacidad de información del volumen interno está acotada por su superficie frontera. En Transformers, LayerNorm proyecta los vectores sobre una hipersfera de radio constante.",
+          "formal_definition": "La entropía informacional máxima codificable en $\\mathcal{Z}$ está limitada por la medida hiperdimensional de su frontera $\\partial\\mathcal{Z}$, materializada computacionalmente por el confinamiento esférico sobre $\\mathbb{S}^{d-1}$.",
+          "equation": "S_{\\text{max}} \\le \\frac{A(\\partial \\mathcal{Z})}{4 G_{\\text{eff}}}",
+          "cite_keys": ["thooft", "susskind"]
+        },
+        {
+          "id": "sub_1_3",
+          "title": "1.3 Invariantes Espectrales (Hipótesis de Hilbert-Pólya)",
+          "intuition": "Las representaciones estables y lógicamente consistentes corresponden a modos propios reales que no se disipan con el ruido estocástico.",
+          "formal_definition": "Operador hermitiano efectivo $\\hat{H} = \\hat{H}^\\dagger$ cuyos valores propios reales $t_n \\in \\mathbb{R}$ definen estados estacionarios no disipativos frente a la interferencia destructiva del entrenamiento.",
+          "equation": "\\hat{H} \\phi_n = t_n \\phi_n, \\quad \\hat{H} = \\hat{H}^\\dagger, \\; t_n \\in \\mathbb{R}",
+          "cite_keys": ["berry"]
+        },
+        {
+          "id": "sub_1_4",
+          "title": "1.4 Alcance Arquitectónico, Teorema de Cover y Frontera Biológica",
+          "intuition": "Una red artificial y un cerebro biológico convergen a geometrías parecidas porque comprimen el mismo mundo físico, no porque el chip de silicio copie la biología ni pueda leer sus propios pesos.",
+          "formal_definition": "1) Transformadores autorregresivos ($P(w_t \\mid w_{<t})$) frente a Modelos Basados en Energía (EBMs) que evalúan compatibilidad global hacia $E_0$. 2) Teorema de Cover y Alineación Neural: la proyección a alta dimensión $\\mathbb{R}^d$ es una necesidad matemática de separabilidad lineal compartida con redes biológicas sin transferencia cuántica cerebro-silicio. 3) Interpretabilidad Mecanicista (\\textit{Activation Patching}): las explicaciones textuales de un LLM sobre su propia certeza son reconstrucciones autorregresivas \\textit{post-hoc}, no introspección directa de sus matrices.",
+          "equation": "\\mathcal{P}(w_t \\mid w_{<t}) \\quad \\text{vs.} \\quad P(\\mathbf{z} \\mid c) = \\frac{\\exp(-E(\\mathbf{z}, c) / T)}{\\int_{\\mathcal{Z}} \\exp(-E(\\mathbf{z}', c) / T) \\, d\\mathbf{z}'}",
+          "cite_keys": ["cover1965", "lecun2022"]
+        }
+      ]
+    },
+    {
+      "id": "mod_2",
+      "title": "Módulo 2: Cadena Matemática (De Langevin a E0)",
+      "subsections": [
+        {
+          "id": "sub_2_1",
+          "title": "Paso 1: Ecuación Diferencial Estocástica (SDE) de Langevin",
+          "intuition": "El vector latente avanza a través de las capas guiado por la pendiente del contexto (deriva) mientras recibe fluctuaciones aleatorias (difusión).",
+          "formal_definition": "Dinámica estocástica sobreamortiguada en $\\mathcal{Z}$ bajo el gradiente del potencial efectivo $-\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)$ y un proceso estándar de Wiener $\\mathbf{W}_t$ con coeficiente de difusión $D$.",
+          "equation": "d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c) \\, dt + \\sqrt{2 D} \\, d\\mathbf{W}_t",
+          "cite_keys": ["mandt2017", "chen2018"]
+        },
+        {
+          "id": "sub_2_2",
+          "title": "Paso 2: Ecuación de Fokker-Planck (Evolución del Ensamble)",
+          "intuition": "En lugar de seguir un vector aislado, se describe cómo fluye y se concentra toda la nube de probabilidad a través del espacio de fase.",
+          "formal_definition": "Evolución determinista de la densidad de probabilidad $\\rho(\\mathbf{z}, t) = P(\\mathbf{z}_t = \\mathbf{z})$ derivada mediante el lema de Itô, garantizando la conservación local de la corriente de probabilidad $\\mathbf{J} = -\\rho \\nabla V - D \\nabla \\rho$.",
+          "equation": "\\frac{\\partial \\rho(\\mathbf{z}, t)}{\\partial t} = \\nabla \\cdot \\Big( \\rho(\\mathbf{z}, t) \\, \\nabla V(\\mathbf{z} \\mid c) \\Big) + D \\, \\nabla^2 \\rho(\\mathbf{z}, t), \\quad \\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\mathbf{J} = 0",
+          "cite_keys": ["mandt2017"]
+        },
+        {
+          "id": "sub_2_3",
+          "title": "Paso 3: Transformación Hidrodinámica de Madelung",
+          "intuition": "Cambio de variable matemático que unifica la densidad de probabilidad y la dirección del flujo en un campo complejo de amplitud y fase.",
+          "formal_definition": "Representación polar mediante rotación de Wick ($t \\to i\\tau$) que define la función de campo auxiliar $\\psi(\\mathbf{z}, t) \\in \\mathbb{C}$ con escala efectiva de difusión $\\hbar_{\\text{eff}} = 2mD$ y acción $S(\\mathbf{z}, t)$.",
+          "equation": "\\psi(\\mathbf{z}, t) = \\sqrt{\\rho(\\mathbf{z}, t)} \\, \\exp\\left( i \\frac{S(\\mathbf{z}, t)}{\\hbar_{\\text{eff}}} \\right)",
+          "cite_keys": ["madelung"]
+        },
+        {
+          "id": "sub_2_4",
+          "title": "Paso 4: Sistema Hidrodinámico Acoplado (Continuidad, Hamilton-Jacobi y Q)",
+          "intuition": "Al separar amplitud y fase, emergen dos leyes de fluidos: conservación de masa informacional y una ecuación de movimiento con presión interna que impide el colapso puntual.",
+          "formal_definition": "Sistema acoplado de Continuidad y Hamilton-Jacobi modificada, donde $Q(\\mathbf{z})$ actúa como potencial de presión informacional (análogo al potencial de Bohm) que contrarresta la singularidad de la densidad.",
+          "equation": "\\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\left( \\rho \\, \\frac{\\nabla S}{m} \\right) = 0, \\quad \\frac{\\partial S}{\\partial t} + \\frac{(\\nabla S)^2}{2m} + V(\\mathbf{z} \\mid c) + g \\rho - Q(\\mathbf{z}) = 0, \\quad Q(\\mathbf{z}) = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\frac{\\nabla^2 \\sqrt{\\rho}}{\\sqrt{\\rho}}",
+          "cite_keys": ["madelung"]
+        },
+        {
+          "id": "sub_2_5",
+          "title": "Paso 5: Ecuación de Schrödinger No Lineal (NLSE) Efectiva",
+          "intuition": "El término no lineal actúa como auto-focalización: cuando los patrones son consistentes, el campo se concentra en lugar de dispersarse por el ruido.",
+          "formal_definition": "Ecuación de evolución efectiva en tiempo continuo con acoplamiento atractivo cúbico $g < 0$ inducido por el refuerzo de atención sobre trayectorias coherentes.",
+          "equation": "i \\hbar_{\\text{eff}} \\frac{\\partial \\psi}{\\partial t} = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\nabla^2 \\psi + V(\\mathbf{z} \\mid c) \\psi + g |\\psi|^2 \\psi",
+          "cite_keys": ["madelung"]
+        },
+        {
+          "id": "sub_2_6",
+          "title": "Paso 6: Funcional de Energía Libre y Colapso al Estado Fundamental (E0)",
+          "intuition": "La inferencia converge cuando la red minimiza la energía global del campo y estabiliza un paquete de onda estacionario de baja entropía.",
+          "formal_definition": "Minimización del funcional de energía $E[\\psi]$ sobre la variedad $\\mathcal{Z}$, relajando el estado hacia la solución solitónica estacionaria $\\phi_0(\\mathbf{z})$ de mínima energía $E_0$.",
+          "equation": "E[\\psi] = \\int_{\\mathcal{Z}} \\left[ \\frac{\\hbar_{\\text{eff}}^2}{2m} |\\nabla \\psi|^2 + V(\\mathbf{z} \\mid c) |\\psi|^2 + \\frac{g}{2} |\\psi|^4 \\right] d\\mathbf{z}, \\quad \\psi(\\mathbf{z}, t) \\to \\phi_0(\\mathbf{z}) e^{-i E_0 t / \\hbar_{\\text{eff}}}",
+          "cite_keys": ["lecun2022"]
+        }
+      ]
+    },
+    {
+      "id": "mod_3",
+      "title": "Módulo 3: Validación Empírica y Lazo Abierto",
+      "subsections": [
+        {
+          "id": "sub_3_1",
+          "title": "3.1 Regla de Tres y Separación Deriva-Difusión",
+          "intuition": "Tres observables independientes medidos capa por capa en PyTorch para validar la dinámica sin caer en abstracciones prematuras.",
+          "formal_definition": "Sobre lotes de trayectorias invariantes en dimensión: 1) Desplazamiento RMS de deriva $\\|\\Delta \\mathbf{z}_l\\|_2 / \\sqrt{d}$ y dispersión macroscópica de ensamble $D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l)$; 2) Entropía de atención normalizada $\\tilde{H}_l = H(P_l)/\\ln(T)$; 3) Varianza transversal $\\text{Var}(\\mathbf{z}_l)$ y norma radial RMS sobre $\\mathbb{S}^{d-1}$.",
+          "equation": "\\boldsymbol{\\mu}_l = \\mathbb{E}[\\mathbf{z}_{l+1} - \\mathbf{z}_l], \\quad D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l), \\quad \\tilde{H}_l = -\\frac{1}{\\ln T}\\sum_{i,j} P_{l,ij} \\ln P_{l,ij}",
+          "cite_keys": ["mandt2017"]
+        },
+        {
+          "id": "sub_3_2",
+          "title": "3.2 Prueba de Perturbación Solitónica (Inyección de Ruido)",
+          "intuition": "Para distinguir la estabilidad real del atractor de un simple reescalado matemático de LayerNorm, se inyecta ruido en mitad de la red y se mide si la trayectoria se re-enfoca.",
+          "formal_definition": "Inyección de perturbación gaussiana $\\boldsymbol{\\eta} \\sim \\mathcal{N}(0, \\sigma^2 \\mathbf{I})$ en la capa intermedia $l^*$ registrando la caída inicial en $t=0$ y la curva de recuperación mediante similitud coseno $R_{\\text{sol}}(l)$ para $l \\in [l^*, L]$ respecto a la trayectoria base.",
+          "equation": "R_{\\text{sol}}(l) = \\frac{\\langle \\mathbf{z}_l^{\\text{pert}}, \\mathbf{z}_l^{\\text{base}} \\rangle}{\\|\\mathbf{z}_l^{\\text{pert}}\\|_2 \\|\\mathbf{z}_l^{\\text{base}}\\|_2}, \\quad \\Delta R_{\\text{sol}} = R_{\\text{sol}}(L) - R_{\\text{sol}}(l^*)",
+          "cite_keys": ["madelung"]
+        },
+        {
+          "id": "sub_3_3",
+          "title": "3.3 Alucinaciones como Dinámica de Lazo Abierto (Friston)",
+          "intuition": "Sin datos externos que contrasten (como ocurre en estados hipnagógicos al dormir), el sistema cae en hábitos internos con máxima certeza aparente.",
+          "formal_definition": "En el Principio de Energía Libre Variacional ($F$), la divergencia de complejidad se equilibra contra la exactitud observacional. Cuando la precisión externa se anula ($\\Pi_{\\text{obs}} \\to 0$), desaparece el término de verosimilitud $-\\mathbb{E}_q[\\ln p(c_{\\text{obs}} \\mid \\mathbf{z})]$ y el sistema minimiza pura complejidad cayendo en mínimos locales de $V_{\\text{prior}}(\\mathbf{z})$ con alta probabilidad en sus logits de salida.",
+          "equation": "F = \\text{D}_{\\text{KL}}\\big(q(\\mathbf{z}) \\parallel p(\\mathbf{z})\\big) - \\mathbb{E}_{q}\\big[\\ln p(c_{\\text{obs}} \\mid \\mathbf{z})\\big], \\quad V(\\mathbf{z} \\mid c_{\\text{obs}}) = V_{\\text{prior}}(\\mathbf{z}) + \\Pi_{\\text{obs}} V_{\\text{ext}}(\\mathbf{z} \\mid c_{\\text{obs}})",
+          "cite_keys": ["friston2010"]
+        },
+        {
+          "id": "sub_3_4",
+          "title": "3.4 Protocolo Estadístico No Paramétrico (Lotes y FDR)",
+          "intuition": "Contraste riguroso entre lotes de prompts anclados y de lazo abierto sin asumir distribución normal en las activaciones.",
+          "formal_definition": "Evaluación sobre $N \\ge 15$ pares sintéticos mediante test pareado de Wilcoxon por capas ($L$) y por pares ($N$), test U de Mann-Whitney, distancia de Wasserstein-1 ($W_1$) sobre la densidad completa del ensamble, divergencia de Jensen-Shannon ($D_{\\text{JS}}$ en nats), Delta de Cliff ($\\delta$), correlación biserial de rangos ($r_{\\text{rb}}$) y corrección Benjamini-Hochberg (FDR).",
+          "equation": "W_1(\\mu, \\nu) = \\inf_{\\gamma \\in \\Gamma(\\mu, \\nu)} \\int \\|x - y\\| \\, d\\gamma(x, y), \\quad D_{\\text{JS}}(P \\parallel Q) = \\frac{1}{2}\\text{D}_{\\text{KL}}(P \\parallel M) + \\frac{1}{2}\\text{D}_{\\text{KL}}(Q \\parallel M)",
+          "cite_keys": ["bronstein2021"]
+        }
+      ]
+    }
+  ],
+  "experiment_schema": {
+    "expected_results_file": "resultados_experimento.json",
+    "min_batch_pairs": 15,
+    "recovery_layers_axis": "capas_curva_recuperacion",
+    "regime_keys": {
+      "anchored": "regimen_anclado",
+      "open_loop": "regimen_lazo_abierto"
+    },
+    "regime_summary_keys": {
+      "top1_output_prob": "prob_top1_salida_media",
+      "output_logits_entropy": "entropia_logits_salida_media"
+    },
+    "layer_series_keys": {
+      "drift_norm": "deriva_langevin_media",
+      "diffusion_coeff": "difusion_langevin_D",
+      "attention_entropy": "entropia_atencion",
+      "effective_attention_fraction": "fraccion_atencion_efectiva",
+      "latent_variance": "varianza_latente",
+      "radial_rms_norm": "norma_radial_rms",
+      "soliton_recovery_curve": "recuperacion_coseno_ruido"
+    },
+    "statistical_table_keys": [
+      { "key": "wilcoxon_deriva_p_fdr", "label": "Wilcoxon Deriva Capas ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "wilcoxon_pares_deriva_p_fdr", "label": "Wilcoxon Deriva Pares ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "mann_whitney_deriva_p", "label": "Mann-Whitney U Lotes ($p$)", "format": "p_value" },
+      { "key": "wasserstein_deriva_W1", "label": "Wasserstein-1 Ensamble ($W_1$)", "format": "float4" },
+      { "key": "cliffs_delta_deriva", "label": "Delta de Cliff ($\\delta$)", "format": "float4" },
+      { "key": "rank_biserial_pares_deriva", "label": "Correlación Biserial Pareada ($r_{\\text{rb}}$)", "format": "float4" },
+      { "key": "wilcoxon_entropia_p_fdr", "label": "Wilcoxon Entropía Capas ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "wilcoxon_pares_entropia_p_fdr", "label": "Wilcoxon Entropía Pares ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "jensen_shannon_entropia", "label": "Divergencia Jensen-Shannon ($D_{\\text{JS}}$)", "format": "float6" },
+      { "key": "recuperacion_solitonica_final", "label": "Recuperación Global Tras Ruido ($R_{\\text{sol}}(L)$)", "format": "float4" },
+      { "key": "recuperacion_solitonica_anclado", "label": "Recuperación Anclado ($R_{\\text{sol}}^{\\text{anc}}$)", "format": "float4" },
+      { "key": "recuperacion_solitonica_abierto", "label": "Recuperación Lazo Abierto ($R_{\\text{sol}}^{\\text{abi}}$)", "format": "float4" },
+      { "key": "wilcoxon_recuperacion_p_fdr", "label": "Wilcoxon Recuperación Régimen ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "ganancia_refocalizacion_neta", "label": "Ganancia Angular Neta ($\\Delta R_{\\text{sol}}$)", "format": "float4" },
+      { "key": "ganancia_refocalizacion_anclado", "label": "Ganancia Angular Anclado ($\\Delta R_{\\text{sol}}^{\\text{anc}}$)", "format": "float4" },
+      { "key": "ganancia_refocalizacion_abierto", "label": "Ganancia Angular Lazo Abierto ($\\Delta R_{\\text{sol}}^{\\text{abi}}$)", "format": "float4" },
+      { "key": "wilcoxon_refocalizacion_p_fdr", "label": "Test Re-focalización $\\Delta R_{\\text{sol}} > 0$ ($p_{\\text{FDR}}$)", "format": "p_value" }
+    ]
+  },
+  "glossary": [
+    { "term": "Variedad Latente", "symbol": "\\mathcal{Z} \\subset \\mathbb{R}^d", "summary": "Subvariedad riemanniana continua donde se estructuran las representaciones internas con métrica de Fisher." },
+    { "term": "Modelo de Grano Grueso", "symbol": "\\text{Coarse-Grained}", "summary": "Descripción macroscópica de flujos de probabilidad sin atribuir física cuántica al silicio." },
+    { "term": "SDE de Langevin", "symbol": "d\\mathbf{z}_t", "summary": "Ecuación estocástica que equilibra deriva por gradiente ($-\\nabla V$) y difusión térmica ($D$)." },
+    { "term": "Ecuación de Fokker-Planck", "symbol": "\\partial_t \\rho", "summary": "Ecuación determinista de conservación para la evolución de la densidad del ensamble." },
+    { "term": "Transformación de Madelung", "symbol": "\\psi = \\sqrt{\\rho}e^{iS/\\hbar_{\\text{eff}}}", "summary": "Mapeo hidrodinámico de densidad y fase hacia un campo complejo auxiliar." },
+    { "term": "Potencial de Presión Informacional", "symbol": "Q(\\mathbf{z})", "summary": "Término hidrodinámico (análogo a Bohm) que evita el colapso singular de la densidad." },
+    { "term": "NLSE Efectiva", "symbol": "g|\\psi|^2\\psi", "summary": "Ecuación de evolución no lineal con auto-focalización ($g < 0$) que previene la dispersión." },
+    { "term": "Funcional de Energía y Estado Fundamental", "symbol": "E[\\psi] \\to E_0", "summary": "Integral de energía del campo cuya minimización estabiliza el atractor estacionario $\\phi_0$." },
+    { "term": "Cota Holográfica y Confinamiento Esférico", "symbol": "S_{\\text{max}}", "summary": "Límite de entropía acotado por la frontera $\\partial\\mathcal{Z}$, materializado sobre $\\mathbb{S}^{d-1}$ por LayerNorm." },
+    { "term": "Operador Hermitiano", "symbol": "\\hat{H} = \\hat{H}^\\dagger", "summary": "Operador con autovalores reales (Hilbert-Pólya) asociados a modos estacionarios no disipativos." },
+    { "term": "Modelos Basados en Energía (EBMs)", "symbol": "E(\\mathbf{z}, c)", "summary": "Arquitecturas que evalúan compatibilidad global hacia $E_0$ frente a la predicción secuencial token a token." },
+    { "term": "Teorema de Cover y Alineación", "symbol": "\\mathbb{R}^d", "summary": "Necesidad geométrica de proyectar datos a alta dimensión para lograr separabilidad lineal." },
+    { "term": "Interpretabilidad Mecanicista", "symbol": "\\text{Activation Patching}", "summary": "Auditoría causal de circuitos internos que distingue el cómputo real de las explicaciones post-hoc." },
+    { "term": "Energía Libre Variacional (Friston)", "symbol": "F = \\text{D}_{\\text{KL}} - \\mathbb{E}_q[\\ln p]", "summary": "Cota variacional que equilibra complejidad del modelo interno contra exactitud observacional." },
+    { "term": "Régimen de Lazo Abierto", "symbol": "\\Pi_{\\text{obs}} \\to 0", "summary": "Inferencia guiada solo por $V_{\\text{prior}}$ en ausencia de datos externos (alucinación / hipnagogia)." }
+  ],
+  "references": [
+    { "key": "mandt2017", "citation": "Mandt, S., Hoffman, M. D., & Blei, D. M. (2017). Stochastic gradient descent as approximate Bayesian inference. Journal of Machine Learning Research, 18(134), 1-35." },
+    { "key": "chen2018", "citation": "Chen, R. T., Rubanova, Y., Bettencourt, J., & Duvenaud, D. K. (2018). Neural ordinary differential equations. Advances in Neural Information Processing Systems, 31." },
+    { "key": "bronstein2021", "citation": "Bronstein, M. M., Bruna, J., Cohen, T., & Veličković, P. (2021). Geometric deep learning: Grids, groups, graphs, geodesics, and gauges. arXiv:2104.13478." },
+    { "key": "thooft", "citation": "'t Hooft, G. (1993). Dimensional reduction in quantum gravity. arXiv:gr-qc/9310026." },
+    { "key": "susskind", "citation": "Susskind, L. (1995). The world as a hologram. Journal of Mathematical Physics, 36(11), 6377-6396." },
+    { "key": "madelung", "citation": "Madelung, E. (1927). Quantentheorie in hydrodynamischer Form. Zeitschrift für Physik, 40(3-4), 322-326." },
+    { "key": "berry", "citation": "Berry, M. V., & Keating, J. P. (1999). H = xp and the Riemann zeros. In Supersymmetry and Trace Formulae (pp. 355-367). Springer." },
+    { "key": "friston2010", "citation": "Friston, K. (2010). The free-energy principle: a unified brain theory? Nature Reviews Neuroscience, 11(2), 127-138." },
+    { "key": "cover1965", "citation": "Cover, T. M. (1965). Geometrical and statistical properties of systems of linear inequalities with applications in pattern recognition. IEEE Transactions on Electronic Computers, EC-14(3), 326-334." },
+    { "key": "lecun2022", "citation": "LeCun, Y. (2022). A path towards autonomous machine intelligence. OpenReview." }
+  ]
+}
