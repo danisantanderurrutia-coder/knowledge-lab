@@ -309,17 +309,22 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       <!-- PESTAÑA 6: ENSAMBLADOR LATEX (.tex) -->
       <div id="lat-tab-5" class="sub-view">
         <div class="info-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
-              <h3 style="margin:0;">📝 Ensamblador de Manuscrito LaTeX (<code>.tex</code>)</h3>
-              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">Generado dinámicamente con la teoría v2.2, las 17 métricas activas en la Pestaña 4 y las leyendas editadas en la Galería.</p>
+              <h3 style="margin:0;">📝 Ensamblador de Manuscrito &amp; Paper Armado</h3>
+              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">Sincronizado con <code>latexAssembler.ts</code>, las 17 métricas activas en la Pestaña 4 y las leyendas editadas en la Galería.</p>
             </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn-secondary" onclick="refreshLatexPreview()">🔄 Actualizar Vista Previa</button>
-              <button class="btn-primary" onclick="downloadLatexTex()">⬇️ Descargar Manuscrito (.tex)</button>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="segmented-group" id="lat-tex-mode">
+                <button class="seg-btn active" onclick="setTexViewMode('rendered', this)">📄 Paper Armado</button>
+                <button class="seg-btn" onclick="setTexViewMode('source', this)">💻 Código .tex</button>
+              </div>
+              <button class="btn-secondary" onclick="printAssembledPaper()">🖨️ Imprimir / PDF</button>
+              <button class="btn-primary" onclick="downloadLatexTex()">⬇️ Descargar .tex</button>
             </div>
           </div>
-          <textarea id="lat-tex-preview" readonly style="width:100%; height:480px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; padding:14px; border-radius:10px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary); line-height:1.5;"></textarea>
+          <div id="lat-paper-rendered" class="lat-paper-sheet"></div>
+          <textarea id="lat-tex-preview" readonly style="display:none; width:100%; height:540px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; padding:14px; border-radius:10px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary); line-height:1.5;"></textarea>
         </div>
       </div>
     </section>
@@ -350,6 +355,14 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       .lat-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
       .lat-table th, .lat-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-card); }
       .lat-table th { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
+      .lat-paper-sheet { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 36px 42px; max-width: 980px; margin: 0 auto; font-family: Georgia, 'Times New Roman', serif; line-height: 1.62; color: var(--text-primary); box-shadow: var(--shadow-card); }
+      @media (max-width: 720px) { .lat-paper-sheet { padding: 20px 18px; } }
+      .lat-paper-cols { column-count: 2; column-gap: 28px; text-align: justify; font-size: 0.94rem; }
+      @media (max-width: 820px) { .lat-paper-cols { column-count: 1; } }
+      .lat-paper-sheet h2 { font-size: 1.1rem; margin: 18px 0 8px; border-bottom: 1px solid var(--border-card); padding-bottom: 4px; break-after: avoid; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+      .lat-paper-sheet h3 { font-size: 0.96rem; margin: 12px 0 4px; color: var(--accent-text); break-after: avoid; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
+      .lat-paper-eq { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0; padding: 8px 12px; background: var(--bg-subtle); border-radius: 8px; overflow-x: auto; break-inside: avoid; }
+      .lat-paper-eq-num { font-size: 0.82rem; color: var(--text-muted); font-family: ui-monospace, monospace; flex-shrink: 0; }
     </style>
     """
 
@@ -972,9 +985,137 @@ ${{glossaryTex}}
 \\\\end{{document}}`;
     }}
 
+    let latTexViewMode = 'rendered';
+
+    function setTexViewMode(mode, btnEl) {{
+      latTexViewMode = mode;
+      document.querySelectorAll('#lat-tex-mode .seg-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('lat-paper-rendered').style.display = mode === 'rendered' ? 'block' : 'none';
+      document.getElementById('lat-tex-preview').style.display = mode === 'source' ? 'block' : 'none';
+      if (mode === 'rendered') renderAssembledPaper();
+    }}
+
+    function cleanLatexInline(txt) {{
+      if (!txt) return '';
+      return txt
+        .replace(/\\\\textit\\{{([^}}]+)\\}}/g, '<i>$1</i>')
+        .replace(/\\\\textbf\\{{([^}}]+)\\}}/g, '<b>$1</b>');
+    }}
+
+    function renderAssembledPaper() {{
+      const el = document.getElementById('lat-paper-rendered');
+      if (!el) return;
+      const {{ metadata, modules, ockham_pruning_log, experiment_schema, glossary, references }} = LATENT_RESEARCH;
+      const results = latExperimentData || getDefaultExperimentData();
+      const refIdx = {{}};
+      (references || []).forEach((r, i) => {{ refIdx[r.key] = i + 1; }});
+
+      let eqCounter = 0;
+      const modsHtml = modules.map((mod, mIdx) => {{
+        const subsHtml = mod.subsections.map(sub => {{
+          eqCounter += 1;
+          const cites = (sub.cite_keys || []).map(k => refIdx[k] || k).join(', ');
+          const citeTag = cites ? ` <span style="color:var(--accent-text); font-weight:600;">[${{cites}}]</span>` : '';
+          return `
+            <h3>${{sub.title}}</h3>
+            <p style="margin:4px 0 8px;">${{cleanLatexInline(sub.formal_definition)}}${{citeTag}}</p>
+            <div class="lat-paper-eq">
+              <div style="flex:1; text-align:center;">$$${{sub.equation}}$$</div>
+              <span class="lat-paper-eq-num">(${{eqCounter}})</span>
+            </div>
+          `;
+        }}).join('');
+        return `<h2>${{mIdx + 2}}. ${{mod.title}}</h2>${{subsHtml}}`;
+      }}).join('');
+
+      const stats = results.estadisticos || {{}};
+      const statRows = experiment_schema.statistical_table_keys.map(item => {{
+        const raw = stats[item.key];
+        let valStr = '--';
+        if (raw !== undefined && raw !== null) {{
+          const num = Number(raw);
+          valStr = item.format === 'p_value' ? (num < 0.0001 ? '< 0.0001' : num.toFixed(4)) : (item.format === 'float6' ? num.toFixed(6) : num.toFixed(4));
+        }}
+        return `<tr><td>${{item.label}}</td><td style="text-align:right;"><b>${{valStr}}</b></td></tr>`;
+      }}).join('');
+
+      const figsHtml = (latManifestFigures && latManifestFigures.length > 0)
+        ? latManifestFigures.map((fig, i) => {{
+            const src = fig.src || (fig.filename ? `paper_figures/${{fig.filename}}` : '');
+            return `
+              <figure style="margin:16px 0; padding:12px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle); break-inside:avoid;">
+                ${{src ? `<img src="${{src}}" style="width:100%; border-radius:6px; margin-bottom:8px;">` : ''}}
+                <figcaption style="font-size:0.84rem; color:var(--text-secondary);"><b>Figura ${{i + 1}}.</b> ${{fig.caption || fig.title}}</figcaption>
+              </figure>
+            `;
+          }}).join('')
+        : '';
+
+      const ockhamHtml = ockham_pruning_log.map(o => `
+        <tr><td><b>${{cleanLatexInline(o.premature_abstraction)}}</b></td><td>${{cleanLatexInline(o.empirical_observable)}}</td></tr>
+      `).join('');
+
+      const glossaryHtml = (glossary || []).map(g => `
+        <li style="margin-bottom:5px;"><b>${{g.term}} ($${{g.symbol}}$):</b> ${{cleanLatexInline(g.summary)}}</li>
+      `).join('');
+
+      const bibHtml = (references || []).map((r, i) => `
+        <li style="margin-bottom:4px; font-size:0.84rem;">[${{i + 1}}] ${{r.citation}}</li>
+      `).join('');
+
+      el.innerHTML = `
+        <div style="text-align:center; border-bottom:2px solid var(--border-card); padding-bottom:18px; margin-bottom:20px;">
+          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); font-family:sans-serif; font-weight:700; margin-bottom:8px;">Preprint · Modelo Hidrodinámico de Grano Grueso (v2.6)</div>
+          <h1 style="font-size:1.5rem; line-height:1.28; margin:0 0 10px; font-family:sans-serif;">${{metadata.title}}</h1>
+          <div style="font-size:0.95rem; font-weight:700;">${{metadata.author}}</div>
+          <div style="font-size:0.84rem; color:var(--text-muted); font-style:italic;">${{metadata.affiliation}}</div>
+        </div>
+        <div style="background:var(--bg-subtle); border-left:3px solid var(--accent); padding:12px 16px; border-radius:6px; margin-bottom:20px; font-size:0.9rem; text-align:justify;">
+          <b>Resumen — </b>${{cleanLatexInline(metadata.abstract)}}
+        </div>
+        <div class="lat-paper-cols">
+          <h2>1. Introducción y Marco Epistemológico</h2>
+          <p>${{cleanLatexInline(metadata.introduction)}}</p>
+          <p style="font-size:0.88rem; background:var(--bg-subtle); padding:8px 10px; border-radius:6px;"><b>Principio de Grano Grueso (Filtro de Ockham):</b> ${{cleanLatexInline(metadata.epistemological_rule)}}</p>
+          ${{modsHtml}}
+          <h2>${{modules.length + 2}}. Resultados Estadísticos Empíricos (${{results.modelo}}, N=${{results.num_pares_evaluados || 15}})</h2>
+          <table class="lat-table" style="font-size:0.8rem; margin:10px 0; break-inside:avoid;">
+            <thead><tr><th>Métrica / Contraste</th><th style="text-align:right;">Valor</th></tr></thead>
+            <tbody>${{statRows}}</tbody>
+          </table>
+          ${{figsHtml}}
+          <h2>${{modules.length + 3}}. Conclusiones</h2>
+          <p>${{cleanLatexInline(metadata.conclusions)}}</p>
+          <h2>Referencias</h2>
+          <ul style="list-style:none; padding-left:0;">${{bibHtml}}</ul>
+        </div>
+        <div style="border-top:2px solid var(--border-card); margin-top:24px; padding-top:16px;">
+          <h2>Anexo A: Auditoría de Parsimonia (Podas de Ockham)</h2>
+          <table class="lat-table" style="font-size:0.84rem;">
+            <thead><tr><th>Abstracción Prematura Podada</th><th>Observable Empírico Sustituto</th></tr></thead>
+            <tbody>${{ockhamHtml}}</tbody>
+          </table>
+          <h2>Anexo B: Glosario Técnico de Física Informacional</h2>
+          <ul style="font-size:0.86rem; padding-left:18px;">${{glossaryHtml}}</ul>
+        </div>
+      `;
+      renderLatexIn(el);
+    }}
+
+    function printAssembledPaper() {{
+      renderAssembledPaper();
+      const content = document.getElementById('lat-paper-rendered').innerHTML;
+      const win = window.open('', '_blank');
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${{LATENT_RESEARCH.metadata.title}}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><style>body{{font-family:Georgia,serif;max-width:900px;margin:24px auto;padding:0 20px;line-height:1.55;color:#111;}} .lat-paper-cols{{column-count:2;column-gap:26px;text-align:justify;font-size:10pt;}} h1{{font-size:16pt;font-family:sans-serif;}} h2{{font-size:11.5pt;font-family:sans-serif;border-bottom:1px solid #ccc;padding-bottom:3px;}} h3{{font-size:10pt;font-family:sans-serif;color:#0369a1;}} .lat-paper-eq{{display:flex;justify-content:space-between;align-items:center;margin:8px 0;background:#f8fafc;padding:6px 10px;}} table{{width:100%;border-collapse:collapse;font-size:8.5pt;}} th,td{{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left;}}</style></head><body>${{content}}</body></html>`);
+      win.document.close();
+      setTimeout(() => win.print(), 400);
+    }}
+
     function refreshLatexPreview() {{
       const tex = buildFullLatexManuscript(LATENT_RESEARCH, latExperimentData || getDefaultExperimentData(), latManifestFigures);
       document.getElementById('lat-tex-preview').value = tex;
+      if (latTexViewMode === 'rendered') renderAssembledPaper();
     }}
 
     function downloadLatexTex() {{
