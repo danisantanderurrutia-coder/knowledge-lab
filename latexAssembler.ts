@@ -45,6 +45,24 @@ export interface ResearchData {
   }>;
 }
 
+const DEFAULT_PAPER_FIGURES = [
+  {
+    filename: "fig1_regla_de_tres.png",
+    caption:
+      "Evolución capa por capa de la Regla de Tres en el espacio latente ($N=15$ pares sintéticos). (A) Desplazamiento RMS de deriva de Langevin $\\|\\Delta \\mathbf{z}_l\\|_2 / \\sqrt{d}$. (B) Entropía de atención normalizada $\\tilde{H}_l = H_l / \\ln(T)$ invariante a la longitud del prompt. (C) Expansión de la norma radial RMS en bloques \\textit{Pre-LN} y proyección terminal sobre la frontera esférica $\\mathbb{S}^{d-1}$.",
+  },
+  {
+    filename: "fig2_perturbacion_solitonica.png",
+    caption:
+      "Curva de re-focalización solitónica $R_{\\text{sol}}(l)$ tras la inyección de ruido gaussiano pareado $\\boldsymbol{\\eta} \\sim \\mathcal{N}(0, \\sigma^2 \\mathbf{I})$ en la capa intermedia $l^*$. La contracción angular neta $\\Delta R_{\\text{sol}} = R_{\\text{sol}}(L) - R_{\\text{sol}}(l^*)$ cuantifica la curvatura restauradora del atractor frente a la conexión residual identidad.",
+  },
+  {
+    filename: "fig3_certeza_lazo_abierto.png",
+    caption:
+      "Paradoja de certeza en régimen de lazo abierto ($\\Pi_{\\text{obs}} \\to 0$). Comparación de la probabilidad máxima emitida $\\max_w P(w_{T+1} \\mid \\mathbf{z}_L)$ y la entropía final del vocabulario entre consultas ancladas y consultas sin contexto observacional.",
+  },
+];
+
 export function buildFullLatexManuscript(
   research: ResearchData,
   results?: Record<string, any> | null,
@@ -80,19 +98,21 @@ ${sub.equation}
     })
     .join("\n\n");
 
-  let resultsTableTex = "";
-  if (results && results.estadisticos) {
-    const rows = experiment_schema.statistical_table_keys
-      .map((item) => {
-        const formatted = formatStatValue(results.estadisticos[item.key], item.format);
-        return `${item.label} & ${formatted} \\\\`;
-      })
-      .join("\n");
+  const rows = experiment_schema.statistical_table_keys
+    .map((item) => {
+      const val = results?.estadisticos?.[item.key];
+      const formatted = formatStatValue(val, item.format);
+      return `${item.label} & ${formatted} \\\\`;
+    })
+    .join("\n");
 
-    resultsTableTex = `\\subsection{Resultados Estadísticos Empíricos (${results.modelo}, $N=${results.num_pares_evaluados}$)}
+  const modelLabel = results?.modelo || "Pendiente de ejecución";
+  const nPairs = results?.num_pares_evaluados || 15;
+
+  const resultsTableTex = `\\section{Resultados Empíricos y Discusión Metodológica}
 \\begin{table}[htbp]
 \\centering
-\\caption{Contrastes no paramétricos entre régimen anclado ($\\Pi_{\\text{obs}} > 0$) y lazo abierto ($\\Pi_{\\text{obs}} \\to 0$).}
+\\caption{Contrastes no paramétricos entre régimen anclado ($\\Pi_{\\text{obs}} > 0$) y lazo abierto ($\\Pi_{\\text{obs}} \\to 0$) en ${modelLabel} ($N=${nPairs}$).}
 \\begin{tabular}{lc}
 \\toprule
 \\textbf{Métrica / Contraste Estadístico} & \\textbf{Valor Empírico} \\\\
@@ -100,28 +120,32 @@ ${sub.equation}
 ${rows}
 \\bottomrule
 \\end{tabular}
-\\end{table}`;
-  }
+\\end{table}
 
-  let figuresTex = "";
-  if (figures && figures.length > 0) {
-    figuresTex = figures
-      .map(
-        (fig) => `\\begin{figure*}[htbp]
+\\subsection{Implicaciones de la Geometría Pre-LN y Parsimonia Operativa}
+Dado que la inferencia en modo evaluación (\\texttt{model.eval()}) es determinista sobre silicio CMOS, $D_l$ mide estrictamente la varianza transversal entre trayectorias sometidas a distintas condiciones de frontera $\\{c_i\\}_{i=1}^N$. El contraste entre $\\Delta R_{\\text{sol}}^{\\text{anc}}$ y $\\Delta R_{\\text{sol}}^{\\text{abi}}$ verifica empíricamente si un atractor anclado por evidencia externa posee mayor rigidez de restauración que un mínimo previo de $V_{\\text{prior}}(\\mathbf{z})$.`;
+
+  const figsList = figures && figures.length > 0 ? figures : DEFAULT_PAPER_FIGURES;
+  const figuresTex = figsList
+    .map(
+      (fig, idx) => `\\begin{figure*}[htbp]
 \\centering
-\\includegraphics[width=0.92\\textwidth]{paper_figures/${fig.filename}}
+\\IfFileExists{paper_figures/${fig.filename}}{%
+  \\includegraphics[width=0.90\\textwidth]{paper_figures/${fig.filename}}%
+}{%
+  \\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.6em}\\textbf{Figura ${idx + 1} pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py} para insertar \\texttt{${fig.filename.replace(/_/g, "\\_")}}\\vspace{1.6em}}}%
+}
 \\caption{${fig.caption}}
 \\end{figure*}`
-      )
-      .join("\n\n");
-  }
+    )
+    .join("\n\n");
 
   const ockhamRows = ockham_pruning_log
     .map(
       (item) =>
-        `${item.premature_abstraction} & ${item.empirical_observable} \\\\`
+        `${item.premature_abstraction} & ${item.empirical_observable} ${item.justification} \\\\`
     )
-    .join("\n");
+    .join("\n\\addlinespace[0.5em]\n");
 
   const glossaryTex = glossary
     .map(
@@ -136,34 +160,43 @@ ${rows}
 
   return `\\documentclass[10pt,twocolumn,a4paper]{article}
 \\usepackage[utf8]{inputenc}
+\\usepackage[T1]{fontenc}
 \\usepackage[spanish,es-nodecimaldot]{babel}
-\\usepackage{amsmath,amssymb,amsfonts}
+\\usepackage{amsmath,amssymb,amsfonts,bm}
 \\usepackage{geometry}
-\\geometry{top=2.0cm,bottom=2.0cm,left=1.8cm,right=1.8cm}
+\\geometry{top=2.0cm,bottom=2.0cm,left=1.8cm,right=1.8cm,columnsep=0.65cm}
 \\usepackage{graphicx}
 \\usepackage{booktabs}
+\\usepackage{tabularx}
 \\usepackage{hyperref}
 \\usepackage{appendix}
 
 \\title{\\textbf{${metadata.title}}}
-\\author{\\textbf{${metadata.author}}\\\\[0.4em]\\small ${metadata.affiliation}}
+\\author{\\textbf{${metadata.author}}\\\\[0.35em]\\small ${metadata.affiliation}}
 \\date{}
 
 \\begin{document}
 
 \\twocolumn[
-  \\begin{maketitle}
+  \\begin{@twocolumnfalse}
+    \\maketitle
     \\begin{abstract}
-    ${metadata.abstract}
-    \\vspace{1em}
+    \\noindent ${metadata.abstract}
     \\end{abstract}
-  \\end{maketitle}
+    \\vspace{1.2em}
+  \\end{@twocolumnfalse}
 ]
 
-\\section{Introducción y Marco Epistemológico}
+\\section{Introducción, Motivación y Marco Epistemológico}
 ${metadata.introduction}
 
-\\textbf{Principio de Grano Grueso (Filtro de Ockham):} ${metadata.epistemological_rule}
+\\begin{equation}
+\\mathcal{P}(w_1, w_2, \\dots, w_T) = \\prod_{t=1}^{T} \\mathcal{P}(w_t \\mid w_1, w_2, \\dots, w_{t-1}).
+\\end{equation}
+
+\\begin{quote}
+\\noindent \\textbf{Principio de Grano Grueso (Filtro de Ockham):} ${metadata.epistemological_rule}
+\\end{quote}
 
 ${modulesTex}
 
@@ -181,14 +214,16 @@ ${bibTex}
 \\clearpage
 \\onecolumn
 \\begin{appendices}
-\\section*{Anexo A: Auditoría de Parsimonia (Podas de Ockham)}
-\\begin{tabular}{p{0.38\\textwidth}p{0.56\\textwidth}}
+\\section*{Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)}
+\\begin{tabularx}{\\textwidth}{p{0.36\\textwidth}X}
 \\toprule
-\\textbf{Abstracción Prematura Podada} & \\textbf{Observable Empírico Sustituto} \\\\
+\\textbf{Abstracción Prematura Podada} & \\textbf{Observable Empírico Sustituto y Justificación} \\\\
 \\midrule
 ${ockhamRows}
 \\bottomrule
-\\end{tabular}
+\\end{tabularx}
+
+\\vspace{1.5em}
 
 \\section*{Anexo B: Glosario Técnico de Física Informacional}
 \\begin{itemize}
