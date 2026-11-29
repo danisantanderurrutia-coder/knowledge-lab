@@ -13,27 +13,7 @@ from components_fisica import (
     get_propagator_sim_html,
 )
 from latent_dynamics_module import get_latent_dynamics_assets
-
-# Importamos HISTORICAL_MILESTONES extrayéndolo de gemelo_digital_app
-import ast
-
-app_code = Path("gemelo_digital_app.py").read_text(encoding="utf-8")
-start_marker = "HISTORICAL_MILESTONES = ["
-start_idx = app_code.index(start_marker)
-end_marker = "\ndef render_timeline_landing"
-end_idx = app_code.index(end_marker, start_idx)
-milestones_namespace = {}
-exec(app_code[start_idx:end_idx], milestones_namespace)
-HISTORICAL_MILESTONES = milestones_namespace["HISTORICAL_MILESTONES"]
-
-for m in HISTORICAL_MILESTONES:
-    m["image_url"] = f"assets/milestones/{m['id']}.jpg"
-    # Corregir posibles secuencias de escape en strings no-raw (\v en \varepsilon, \t en \times)
-    m["summary"] = (
-        m["summary"]
-        .replace("\x0barepsilon", "\\varepsilon")
-        .replace("\times", "\\times")
-    )
+from historical_milestones_data import HISTORICAL_ERAS, HISTORICAL_MILESTONES
 
 
 # Pre-generamos los HTML de los 4 simuladores en versión clara y oscura para inyectarlos en iframes srcdoc
@@ -792,6 +772,144 @@ index_html = """<!DOCTYPE html>
       border-radius: 12px;
       background: transparent;
     }}
+
+    /* SECCIONES NUMERADAS DE LA LANDING & BLOQUES DOCUMENTALES */
+    .editorial-section-banner {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 20px;
+      margin: 26px 0 16px 0;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+    }}
+    .editorial-sec-num {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }}
+    .editorial-sec-title {{
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }}
+    .editorial-sec-sub {{
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }}
+    .era-overview-box {{
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }}
+    .meta-grid-2 {{
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-subtle);
+      border-top: 1px solid var(--border-card);
+      font-size: 12px;
+    }}
+    .meta-item-lbl {{
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }}
+    .meta-item-val {{
+      color: var(--text-secondary);
+      line-height: 1.45;
+      font-weight: 500;
+    }}
+    .crisis-box {{
+      background: rgba(225, 29, 72, 0.06);
+      border-left: 3px solid #E11D48;
+      border-radius: 0 10px 10px 0;
+      padding: 12px 16px;
+      margin: 12px 0 14px 0;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+    }}
+    .crisis-title {{
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #E11D48;
+      margin-bottom: 4px;
+    }}
+    .experiment-box {{
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-top: 3px solid #10B981;
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+      margin-top: 14px;
+    }}
+    .experiment-title {{
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #10B981;
+      margin-bottom: 6px;
+    }}
+    .eq-terms-list {{
+      list-style: none;
+      padding: 10px 14px;
+      margin: 10px 0;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }}
+    .eq-terms-list li {{
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border-card);
+    }}
+    .eq-terms-list li:last-child {{
+      border-bottom: none;
+    }}
+    .lab-bridge-card {{
+      background: var(--bg-card);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-top: 14px;
+      box-shadow: var(--shadow-card);
+    }}
+    .c-era-tag {{
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      display: block;
+    }}
   </style>
 </head>
 <body>
@@ -825,31 +943,60 @@ index_html = """<!DOCTYPE html>
     </div>
 
     <!-- =====================================================================
-         VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN CARRUSEL + TARJETAS LAB
+         VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN 3 SECCIONES + 5 ERAS
          ===================================================================== -->
     <section id="view-timeline" class="view-section active">
       <div class="paper-masthead">
-        <div class="paper-pretitle">ARCHIVO HISTÓRICO INTERACTIVO · HISTORIA & FILOSOFÍA DE LA FÍSICA</div>
-        <h1 class="paper-headline">Los Grandes Momentos de la Física: De los Principia de Newton al Espaciotiempo Cuántico</h1>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+          <div class="paper-pretitle" style="margin:0;">ARCHIVO HISTÓRICO INTERACTIVO · HISTORIA & FILOSOFÍA DE LA FÍSICA (1638 – 2015)</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <a href="#sec-carousel" class="seg-btn" style="font-size:11.5px; padding:4px 10px; text-decoration:none; background:var(--bg-track); border:1px solid var(--border-card);">I · Eras & Carrusel (25 Hitos)</a>
+            <a href="#sec-dossier" class="seg-btn" style="font-size:11.5px; padding:4px 10px; text-decoration:none; background:var(--bg-track); border:1px solid var(--border-card);">II · Expediente Documental</a>
+            <a href="#sec-labs" class="seg-btn" style="font-size:11.5px; padding:4px 10px; text-decoration:none; background:var(--bg-track); border:1px solid var(--border-card);">III · Divisiones del Laboratorio</a>
+          </div>
+        </div>
+        <h1 class="paper-headline">Los Grandes Momentos de la Física: De Galileo y los Principia de Newton a la Espuma Cuántica y LIGO</h1>
         <div class="paper-byline">
-          <b>Curaduría Histórica:</b> Cambridge Digital Library · Princeton Einstein Papers · Royal Society · Lorentz Institute · Nobel Foundation &nbsp;|&nbsp;
+          <b>Curaduría Histórica:</b> 25 Hitos Fundacionales · 5 Eras Paradigmáticas · Cambridge Digital Library · Princeton Einstein Papers · Royal Society · CERN · Nobel Foundation &nbsp;|&nbsp;
           <b>Archivo:</b> Fuentes Primarias Abiertas
         </div>
         <div class="paper-abstract">
-          <b>Abstract:</b> Cronología interactiva en formato carrusel de las doce revoluciones paradigmáticas que transformaron nuestra comprensión del cosmos. Desliza horizontalmente con dos dedos sobre el carrusel para recorrer las épocas: cada hito actualiza instantáneamente el expediente en dos columnas con iconografía de época, análisis conceptual, ecuaciones en KaTeX y acceso directo a los manuscritos originales.
+          <b>Arquitectura de la Cronología:</b> El archivo está estructurado en <b>tres secciones editoriales</b>: <b>(I)</b> Explorador por <b>5 Grandes Eras Paradigmáticas</b> y carrusel horizontal deslizable con el trackpad (25 revoluciones desde 1638 hasta 2015); <b>(II)</b> <b>Expediente Documental Expandido en Dos Columnas</b> con la crisis previa, el experimento crucial, doble formulación matemática con diccionario físico de términos y puente directo al laboratorio; y <b>(III)</b> <b>Portal de las 5 Divisiones Experimentales</b>.
         </div>
       </div>
 
-      <!-- 1. CARRUSEL HORIZONTAL A ANCHO COMPLETO (ARRIBA DE LAS DOS COLUMNAS) -->
-      <div class="carousel-shell" id="carousel-shell">
-        <div class="carousel-topbar">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <span class="paper-pretitle" style="margin:0;">CARRUSEL HISTÓRICO INTERACTIVO</span>
-            <span class="carousel-counter" id="slide-counter">01 / 12</span>
-          </div>
-          <div class="pad-hint">⟷ Desliza horizontalmente con dos dedos en el trackpad para cambiar de hito</div>
+      <!-- SECCIÓN I: ERAS PARADIGMÁTICAS & CARRUSEL HORIZONTAL CON TRACKPAD -->
+      <div class="editorial-section-banner" id="sec-carousel">
+        <div>
+          <div class="editorial-sec-num">SECCIÓN I · PANORAMA EVOLUTIVO POR ÉPOCAS</div>
+          <div class="editorial-sec-title">Las Cinco Grandes Eras Paradigmáticas & Carrusel Horizontal</div>
         </div>
+        <div class="editorial-sec-sub">Filtra por época histórica o desliza con dos dedos en el trackpad sobre las 25 tarjetas</div>
+      </div>
+
+      <div class="carousel-shell" id="carousel-shell">
+        <!-- Selector de las 5 Eras Históricas -->
+        <div style="margin-bottom: 12px;">
+          <div class="segmented-group" id="era-filter-bar" style="width:100%; justify-content:space-between;"></div>
+        </div>
+
+        <!-- Resumen de la Era Activa -->
+        <div class="era-overview-box" id="era-overview-box">
+          <div style="flex:1; min-width:260px;">
+            <div class="paper-pretitle" id="era-box-span" style="margin-bottom:3px;">1638 – 2015 · 25 HITOS FUNDAMENTALES</div>
+            <div style="font-size:15.5px; font-weight:800; color:var(--text-primary); margin-bottom:4px;" id="era-box-title">Panorama Completo · De Galileo a las Ondas Gravitacionales</div>
+            <div style="font-size:13px; color:var(--text-secondary); line-height:1.55;" id="era-box-desc"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            <span class="carousel-counter" id="slide-counter">01 / 25</span>
+            <div class="pad-hint">⟷ Desliza con dos dedos en el pad para cambiar de hito</div>
+          </div>
+        </div>
+
+        <!-- Barra de nodos de año -->
         <div class="year-nodes-bar" id="year-nodes"></div>
+
+        <!-- Pista deslizable con Trackpad -->
         <div class="carousel-viewport-wrap">
           <button class="nav-paddle left" onclick="scrollToSlide(activeIndex - 1)" title="Hito anterior">‹</button>
           <div class="carousel-track" id="carousel-track"></div>
@@ -857,50 +1004,97 @@ index_html = """<!DOCTYPE html>
         </div>
       </div>
 
-      <!-- 2. DIVISOR ANTES DE PARTIR EN DOS COLUMNAS -->
-      <div class="split-section-divider">
-        <div class="split-line"></div>
-        <div class="split-label" id="split-label">EXPEDIENTE DOCUMENTAL EN DOS COLUMNAS · 1687 SIR ISAAC NEWTON</div>
-        <div class="split-line"></div>
+      <!-- SECCIÓN II: EXPEDIENTE DOCUMENTAL Y MATEMÁTICO EN DOS COLUMNAS -->
+      <div class="editorial-section-banner" id="sec-dossier">
+        <div>
+          <div class="editorial-sec-num">SECCIÓN II · ESTUDIO MONOGRÁFICO EN DOS COLUMNAS</div>
+          <div class="editorial-sec-title" id="split-label">Expediente Documental: 1638 · Galileo Galilei</div>
+        </div>
+        <div class="editorial-sec-sub" id="split-era-badge">ERA I · REVOLUCIÓN CLÁSICA & MÍNIMA ACCIÓN</div>
       </div>
 
-      <!-- 3. EXPEDIENTE EN DOS COLUMNAS -->
+      <!-- ESTRUCTURA EN DOS COLUMNAS EXPANDIDA -->
       <div class="two-col-grid" id="two-column-study">
+        <!-- Columna Izquierda: Retrato, Ficha Institucional, Manuscrito, Cita y Experimento Crucial -->
         <div>
           <div class="paper-prose-card" style="padding:0; overflow:hidden;">
             <img id="detail-img" src="" alt="" style="width:100%; height:360px; object-fit:cover; object-position:top center; display:block; border-bottom:1px solid var(--border-card);">
             <div id="detail-caption" style="padding:12px 16px; font-size:12.5px; color:var(--text-muted); font-style:italic;"></div>
+            <div class="meta-grid-2">
+              <div>
+                <div class="meta-item-lbl">🏛️ Institución & Laboratorio</div>
+                <div class="meta-item-val" id="detail-institution"></div>
+              </div>
+              <div>
+                <div class="meta-item-lbl">🤝 Interlocutores & Referentes</div>
+                <div class="meta-item-val" id="detail-collaborators"></div>
+              </div>
+            </div>
           </div>
+
           <div style="margin: 12px 0;">
             <a id="detail-link" href="#" target="_blank" class="btn-primary"></a>
           </div>
+
           <blockquote id="detail-quote" class="paper-quote"></blockquote>
+
+          <!-- Bloque Nuevo: El Experimento o Gedankenexperiment Crucial -->
+          <div class="experiment-box">
+            <div class="experiment-title">🔬 EXPERIMENTO CRUCIAL & VERIFICACIÓN EMPÍRICA</div>
+            <p id="detail-experiment" style="font-size:13.8px; line-height:1.7; color:var(--text-secondary); margin:0;"></p>
+          </div>
         </div>
 
+        <!-- Columna Derecha: Crisis Previa, Ruptura Conceptual, Ecuaciones Dobles + Desglose y Puente al Laboratorio -->
         <div>
           <div class="paper-prose-card">
             <div id="detail-pretitle" class="paper-pretitle"></div>
-            <h3 id="detail-headline"></h3>
-            <div id="detail-work" style="font-size:14.5px; font-weight:700; margin-bottom:12px;"></div>
+            <h3 id="detail-headline" style="margin-bottom:4px;"></h3>
+            <div id="detail-work" style="font-size:14.5px; font-weight:700; color:var(--accent); margin-bottom:12px;"></div>
+
+            <!-- Crisis o Paradoja Previa -->
+            <div class="crisis-box">
+              <div class="crisis-title">⚡ LA CRISIS O PARADOJA PREVIA</div>
+              <div id="detail-crisis"></div>
+            </div>
+
+            <!-- Ruptura Conceptual -->
+            <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--accent); margin-bottom:4px;">💡 LA RUPTURA CONCEPTUAL & NUEVO FORMALISMO</div>
             <p id="detail-summary"></p>
           </div>
+
+          <!-- Formulación Matemática Nuclear + Ecuación Secundaria + Diccionario de Términos -->
           <div class="paper-prose-card">
-            <div class="paper-pretitle">FORMULACIÓN MATEMÁTICA NUCLEAR</div>
+            <div class="paper-pretitle">📐 FORMULACIÓN MATEMÁTICA NUCLEAR & LEYES DERIVADAS</div>
             <div id="detail-math" class="math-display"></div>
-            <p id="detail-eq-notes" style="font-size:13px; color:var(--text-muted); margin-top:8px;"></p>
+            <div id="detail-math-sec" class="math-display" style="margin-top:8px;"></div>
+
+            <div style="font-size:11px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--text-muted); margin-top:12px; margin-bottom:4px;">DICCIONARIO FÍSICO DE OPERADORES Y VARIABLES</div>
+            <ul class="eq-terms-list" id="detail-eq-terms"></ul>
+
+            <p id="detail-eq-notes" style="font-size:13px; color:var(--text-muted); margin-top:8px; line-height:1.6;"></p>
           </div>
+
+          <!-- Legado Histórico + Puente Directo con el Laboratorio -->
           <div class="paper-note">
             <b>Legado Histórico & Trascendencia:</b> <span id="detail-legacy"></span>
+          </div>
+
+          <div class="lab-bridge-card">
+            <div class="paper-pretitle" style="margin-bottom:4px;">🔗 CONEXIÓN DIRECTA CON EL LABORATORIO EXPERIMENTAL</div>
+            <p id="detail-lab-reason" style="font-size:13.5px; line-height:1.6; color:var(--text-secondary); margin-bottom:12px;"></p>
+            <button id="detail-lab-btn" class="btn-primary" onclick=""></button>
           </div>
         </div>
       </div>
 
-      <!-- 4. SECCIONES DEL LABORATORIO COMO TARJETAS / BOTONES EN DOS COLUMNAS -->
-      <div style="border-bottom: 1px solid var(--border-card); margin: 40px 0 26px 0;"></div>
-      <div style="margin-bottom: 22px;">
-        <div class="paper-pretitle">INSTITUTO DE FÍSICA TEÓRICA & MODELACIÓN COMPUTACIONAL</div>
-        <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 8px;">Divisiones del Laboratorio Científico</h2>
-        <p style="color: var(--text-muted); font-size: 14.5px;">Explora las cuatro divisiones de investigación de frontera. Cada área integra gemelos digitales en tiempo real, formulación matemática rigurosa y simuladores interactivos:</p>
+      <!-- SECCIÓN III: SECCIONES DEL LABORATORIO COMO TARJETAS / BOTONES EN DOS COLUMNAS -->
+      <div class="editorial-section-banner" id="sec-labs" style="margin-top: 38px;">
+        <div>
+          <div class="editorial-sec-num">SECCIÓN III · EXPERIMENTACIÓN & SIMULACIÓN EN TIEMPO REAL</div>
+          <div class="editorial-sec-title">Las Cinco Divisiones del Laboratorio Científico</div>
+        </div>
+        <div class="editorial-sec-sub">Selecciona una división para abrir los gemelos digitales y simuladores interactivos</div>
       </div>
 
       <div class="two-col-equal">
@@ -1426,68 +1620,150 @@ index_html = """<!DOCTYPE html>
   </div>
 
   <script>
-    const MILESTONES = __MILESTONES_JSON__;
+    const ERAS = __ERAS_JSON__;
+    const ALL_MILESTONES = __MILESTONES_JSON__;
+    let MILESTONES = ALL_MILESTONES.slice();
     const SIMS = __SIMS_JSON__;
     let currentTheme = 'light';
+    let currentEraId = 'all';
     let activeIndex = 0;
 
     /* =========================================================================
-       1. CARRUSEL CON TRACKPAD (SCROLL-SNAP HORIZONTAL)
+       1. FILTRO DE ERAS PARADIGMÁTICAS + CARRUSEL CON TRACKPAD
        ========================================================================= */
     const track = document.getElementById('carousel-track');
     const yearNodesContainer = document.getElementById('year-nodes');
+    const eraFilterBar = document.getElementById('era-filter-bar');
     const counterEl = document.getElementById('slide-counter');
     const splitLabelEl = document.getElementById('split-label');
+    const splitEraBadgeEl = document.getElementById('split-era-badge');
 
-    MILESTONES.forEach((m, idx) => {{
-      const node = document.createElement('div');
-      node.className = 'year-node' + (idx === 0 ? ' active' : '');
-      node.textContent = m.short_title;
-      node.addEventListener('click', () => scrollToSlide(idx));
-      yearNodesContainer.appendChild(node);
+    let cards = [];
+    let yearNodes = [];
 
-      const card = document.createElement('div');
-      card.className = 'carousel-card' + (idx === 0 ? ' active' : '');
-      card.innerHTML = `
-        <img class="c-thumb" src="${{m.image_url}}" alt="${{m.author}}">
-        <div class="c-body">
-          <div class="c-meta-top">
-            <span class="c-year">${{m.year}}</span>
-            <span class="c-focus-pill">EN FOCO</span>
+    function initEraButtons() {{
+      eraFilterBar.innerHTML = '';
+      ERAS.forEach(era => {{
+        const btn = document.createElement('button');
+        btn.className = 'seg-btn' + (era.id === currentEraId ? ' active' : '');
+        btn.textContent = era.short;
+        btn.addEventListener('click', () => selectEra(era.id));
+        eraFilterBar.appendChild(btn);
+      }});
+    }}
+
+    function updateEraBanner(eraId) {{
+      const era = ERAS.find(e => e.id === eraId) || ERAS[0];
+      document.getElementById('era-box-span').textContent = era.span + ' · ' + MILESTONES.length + ' HITOS EN CARRUSEL';
+      document.getElementById('era-box-title').textContent = era.title;
+      document.getElementById('era-box-desc').textContent = era.desc;
+    }}
+
+    function buildCarouselDom() {{
+      track.innerHTML = '';
+      yearNodesContainer.innerHTML = '';
+      MILESTONES.forEach((m, idx) => {{
+        const node = document.createElement('div');
+        node.className = 'year-node' + (idx === 0 ? ' active' : '');
+        node.textContent = m.short_title;
+        node.addEventListener('click', () => scrollToSlide(idx));
+        yearNodesContainer.appendChild(node);
+
+        const card = document.createElement('div');
+        card.className = 'carousel-card' + (idx === 0 ? ' active' : '');
+        const shortEra = (m.era_name || '').split('·')[0].trim();
+        card.innerHTML = `
+          <img class="c-thumb" src="${{m.image_url}}" alt="${{m.author}}">
+          <div class="c-body">
+            <span class="c-era-tag">${{shortEra}}</span>
+            <div class="c-meta-top">
+              <span class="c-year">${{m.year}}</span>
+              <span class="c-focus-pill">EN FOCO</span>
+            </div>
+            <div class="c-author">${{m.author}}</div>
+            <div class="c-work">${{m.work}}</div>
           </div>
-          <div class="c-author">${{m.author}}</div>
-          <div class="c-work">${{m.work}}</div>
-        </div>
-      `;
-      card.addEventListener('click', () => scrollToSlide(idx));
-      track.appendChild(card);
-    }});
+        `;
+        card.addEventListener('click', () => scrollToSlide(idx));
+        track.appendChild(card);
+      }});
+      cards = Array.from(track.querySelectorAll('.carousel-card'));
+      yearNodes = Array.from(yearNodesContainer.querySelectorAll('.year-node'));
+    }}
 
-    const cards = Array.from(track.querySelectorAll('.carousel-card'));
-    const yearNodes = Array.from(yearNodesContainer.querySelectorAll('.year-node'));
+    function selectEra(eraId) {{
+      currentEraId = eraId;
+      MILESTONES = eraId === 'all'
+        ? ALL_MILESTONES.slice()
+        : ALL_MILESTONES.filter(m => m.era_id === eraId);
+      initEraButtons();
+      updateEraBanner(eraId);
+      buildCarouselDom();
+      activeIndex = 0;
+      track.scrollTo({{ left: 0, behavior: 'auto' }});
+      renderDetail(0);
+    }}
 
     function renderDetail(idx) {{
       const m = MILESTONES[idx];
+      if (!m) return;
       counterEl.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(MILESTONES.length).padStart(2, '0');
-      splitLabelEl.textContent = 'EXPEDIENTE DOCUMENTAL EN DOS COLUMNAS · ' + m.year + ' ' + m.author.toUpperCase();
+      splitLabelEl.textContent = 'Expediente Documental: ' + m.year + ' · ' + m.author;
+      splitEraBadgeEl.textContent = m.era_name || m.category;
 
       document.getElementById('detail-img').src = m.image_url;
       document.getElementById('detail-img').alt = m.author;
       document.getElementById('detail-caption').textContent = m.image_caption;
+      document.getElementById('detail-institution').textContent = m.institution || '';
+      document.getElementById('detail-collaborators').textContent = m.collaborators || '';
+
       const linkEl = document.getElementById('detail-link');
       linkEl.href = m.primary_url;
       linkEl.textContent = '📖 ' + m.primary_label;
       document.getElementById('detail-quote').textContent = m.quote;
-      document.getElementById('detail-pretitle').textContent = m.category + ' · AÑO ' + m.year;
+      document.getElementById('detail-experiment').textContent = m.experimento_clave || '';
+
+      document.getElementById('detail-pretitle').textContent = (m.era_name ? m.era_name + ' · ' : '') + m.category + ' · AÑO ' + m.year;
       document.getElementById('detail-headline').textContent = m.author + ' (' + m.year + ')';
       document.getElementById('detail-work').textContent = m.work;
+      document.getElementById('detail-crisis').textContent = m.crisis_previa || '';
       document.getElementById('detail-summary').textContent = m.summary;
       document.getElementById('detail-eq-notes').textContent = m.eq_notes;
       document.getElementById('detail-legacy').textContent = m.legacy;
 
+      const termsUl = document.getElementById('detail-eq-terms');
+      termsUl.innerHTML = '';
+      (m.eq_terms || []).forEach(t => {{
+        const li = document.createElement('li');
+        const parts = t.split(':');
+        if (parts.length > 1) {{
+          const sym = document.createElement('b');
+          sym.style.color = 'var(--text-primary)';
+          sym.textContent = parts[0] + ': ';
+          li.appendChild(sym);
+          li.appendChild(document.createTextNode(parts.slice(1).join(':').trim()));
+        }} else {{
+          li.textContent = t;
+        }}
+        termsUl.appendChild(li);
+      }});
+
+      const labConn = m.lab_connection || {{ div: 'fundamental', label: 'Explorar Laboratorio →', reason: '' }};
+      document.getElementById('detail-lab-reason').textContent = labConn.reason;
+      const labBtn = document.getElementById('detail-lab-btn');
+      labBtn.textContent = '🔬 ' + labConn.label;
+      labBtn.onclick = () => switchDivision(labConn.div);
+
       const mathEl = document.getElementById('detail-math');
+      const mathSecEl = document.getElementById('detail-math-sec');
       if (window.katex) {{
         katex.render(m.equation, mathEl, {{ displayMode: true, throwOnError: false }});
+        if (m.equation_secondary) {{
+          mathSecEl.style.display = 'block';
+          katex.render(m.equation_secondary, mathSecEl, {{ displayMode: true, throwOnError: false }});
+        }} else {{
+          mathSecEl.style.display = 'none';
+        }}
       }}
       if (window.renderMathInElement) {{
         renderMathInElement(document.getElementById('two-column-study'), {{
@@ -1500,6 +1776,10 @@ index_html = """<!DOCTYPE html>
         }});
       }}
     }}
+
+    initEraButtons();
+    updateEraBanner('all');
+    buildCarouselDom();
 
     function setActiveSlide(idx) {{
       if (idx < 0 || idx >= MILESTONES.length) return;
@@ -2005,6 +2285,7 @@ index_html = """<!DOCTYPE html>
 </html>
 """
 
+eras_js = json.dumps(HISTORICAL_ERAS, ensure_ascii=False).replace("</script>", "<\\/script>")
 milestones_js = json.dumps(HISTORICAL_MILESTONES, ensure_ascii=False).replace("</script>", "<\\/script>")
 sims_js = json.dumps(SIMS, ensure_ascii=False).replace("</script>", "<\\/script>")
 latent_html, latent_js = get_latent_dynamics_assets()
@@ -2012,6 +2293,7 @@ latent_html, latent_js = get_latent_dynamics_assets()
 index_html = (
     index_html.replace("{{", "{")
     .replace("}}", "}")
+    .replace("__ERAS_JSON__", eras_js)
     .replace("__MILESTONES_JSON__", milestones_js)
     .replace("__SIMS_JSON__", sims_js)
     .replace("__LATENT_SECTION_HTML__", latent_html)
