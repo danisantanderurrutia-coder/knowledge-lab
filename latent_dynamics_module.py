@@ -319,6 +319,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
                 <button class="seg-btn active" onclick="setTexViewMode('rendered', this)">📄 Paper Armado</button>
                 <button class="seg-btn" onclick="setTexViewMode('source', this)">💻 Código .tex</button>
               </div>
+              <button class="btn-secondary" onclick="copyCurrentSlugLink(this)">🔗 Copiar enlace</button>
               <button class="btn-secondary" onclick="printAssembledPaper()">🖨️ Imprimir / PDF</button>
               <button class="btn-primary" onclick="downloadLatexTex()">⬇️ Descargar .tex</button>
             </div>
@@ -446,11 +447,17 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       }}
     }}
 
-    function switchLatentTab(idx, btnEl) {{
+    function switchLatentTab(idx, btnEl, skipHash) {{
+      activeSubIdx.lat = idx;
       document.querySelectorAll('#latente-nav .seg-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       document.querySelectorAll('[id^="lat-tab-"]').forEach(el => el.classList.remove('active'));
       document.getElementById('lat-tab-' + idx).classList.add('active');
+      if (!skipHash && typeof setHashSlug === 'function') {{
+        const subSlug = SUB_SLUGS.lat[idx];
+        const extra = (idx === 5 && latTexViewMode === 'source') ? '/codigo' : '';
+        setHashSlug('dinamica-latente/' + subSlug + extra);
+      }}
       if (idx === 3) renderExperimentCharts();
       if (idx === 5) {{
         refreshLatexPreview();
@@ -989,13 +996,23 @@ ${{glossaryTex}}
 
     let latTexViewMode = 'rendered';
 
-    function setTexViewMode(mode, btnEl) {{
+    function setTexViewMode(mode, btnEl, skipHash) {{
       latTexViewMode = mode;
       document.querySelectorAll('#lat-tex-mode .seg-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       document.getElementById('lat-paper-rendered').style.display = mode === 'rendered' ? 'block' : 'none';
       document.getElementById('lat-tex-preview').style.display = mode === 'source' ? 'block' : 'none';
+      if (!skipHash && typeof setHashSlug === 'function') {{
+        setHashSlug('dinamica-latente/ensamblador-tex' + (mode === 'source' ? '/codigo' : ''));
+      }}
       if (mode === 'rendered') renderAssembledPaper();
+    }}
+
+    function copyCurrentSlugLink(btnEl) {{
+      navigator.clipboard.writeText(window.location.href);
+      const orig = btnEl.textContent;
+      btnEl.textContent = '✓ Enlace copiado';
+      setTimeout(() => btnEl.textContent = orig, 1500);
     }}
 
     function escapeHtml(txt) {{

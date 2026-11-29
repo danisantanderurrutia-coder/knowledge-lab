@@ -1666,12 +1666,50 @@ index_html = """<!DOCTYPE html>
       }}
     }}
 
-    function switchDivision(divName) {{
+    const DIV_SLUGS = {{
+      timeline: 'cronologia',
+      optica: 'ecologia-y-luz',
+      bioacustica: 'bioacustica',
+      informacional: 'campos-informacionales',
+      fundamental: 'fisica-fundamental',
+      latente: 'dinamica-latente'
+    }};
+    const SLUG_TO_DIV = Object.fromEntries(Object.entries(DIV_SLUGS).map(([k, v]) => [v, k]));
+    const SUB_SLUGS = {{
+      opt: ['spac', 'prospect-sail', 'sif', 'tseb', 'weibull'],
+      bio: ['cavitacion', 'wavelets', 'fonones'],
+      info: ['prigogine', 'entropia-transferencia', 'energia-libre'],
+      fund: ['wheeler', 'planck-gup', 'dirac', 'propagador-feynman'],
+      lat: ['grafo-flujo', 'teoria-pytorch', 'simulador-lazo-abierto', 'laboratorio-figuras', 'repositorio-ide', 'ensamblador-tex']
+    }};
+    const DIV_TO_PREFIX = {{ optica: 'opt', bioacustica: 'bio', informacional: 'info', fundamental: 'fund', latente: 'lat' }};
+    let activeSubIdx = {{ opt: 0, bio: 0, info: 0, fund: 0, lat: 0 }};
+
+    function setHashSlug(path) {{
+      const clean = '#/' + path.replace(/^#?\\/+/, '');
+      if (window.location.hash !== clean) {{
+        history.replaceState(null, '', clean);
+      }}
+    }}
+
+    function switchDivision(divName, skipHash) {{
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
-      document.getElementById('view-' + divName).classList.add('active');
+      const target = document.getElementById('view-' + divName);
+      if (!target) return;
+      target.classList.add('active');
       document.querySelectorAll('#main-nav .seg-btn').forEach(btn => {{
         btn.classList.toggle('active', btn.getAttribute('data-div') === divName);
       }});
+      if (!skipHash) {{
+        const divSlug = DIV_SLUGS[divName] || 'cronologia';
+        const prefix = DIV_TO_PREFIX[divName];
+        if (prefix && SUB_SLUGS[prefix]) {{
+          const subSlug = SUB_SLUGS[prefix][activeSubIdx[prefix] || 0];
+          setHashSlug(divSlug + '/' + subSlug);
+        }} else {{
+          setHashSlug(divSlug);
+        }}
+      }}
       window.scrollTo({{ top: 0, behavior: 'smooth' }});
       setTimeout(() => {{
         window.dispatchEvent(new Event('resize'));
@@ -1682,14 +1720,51 @@ index_html = """<!DOCTYPE html>
       }}, 60);
     }}
 
-    function switchSub(prefix, idx, btnEl) {{
-      const parent = btnEl.parentElement;
-      parent.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
+    function switchSub(prefix, idx, btnEl, skipHash) {{
+      activeSubIdx[prefix] = idx;
+      const parent = btnEl ? btnEl.parentElement : document.querySelector(`#view-${{Object.keys(DIV_TO_PREFIX).find(k => DIV_TO_PREFIX[k] === prefix)}} .segmented-group`);
+      if (parent) {{
+        parent.querySelectorAll('.seg-btn').forEach((b, i) => b.classList.toggle('active', btnEl ? b === btnEl : i === idx));
+      }}
       document.querySelectorAll(`[id^="${{prefix}}-sub-"]`).forEach(el => el.classList.remove('active'));
-      document.getElementById(`${{prefix}}-sub-${{idx}}`).classList.add('active');
+      const subEl = document.getElementById(`${{prefix}}-sub-${{idx}}`);
+      if (subEl) subEl.classList.add('active');
+      if (!skipHash) {{
+        const divName = Object.keys(DIV_TO_PREFIX).find(k => DIV_TO_PREFIX[k] === prefix);
+        if (divName) setHashSlug(DIV_SLUGS[divName] + '/' + SUB_SLUGS[prefix][idx]);
+      }}
       setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
     }}
+
+    function applyHashRoute() {{
+      const raw = (window.location.hash || '').replace(/^#\\/?/, '').trim();
+      if (!raw) return;
+      const parts = raw.split('/').filter(Boolean);
+      const divName = SLUG_TO_DIV[parts[0]];
+      if (!divName) return;
+      if (divName === 'latente') {{
+        const subSlug = parts[1];
+        const tabIdx = subSlug ? SUB_SLUGS.lat.indexOf(subSlug) : 0;
+        const resolvedIdx = tabIdx >= 0 ? tabIdx : 0;
+        const btns = document.querySelectorAll('#latente-nav .seg-btn');
+        if (btns[resolvedIdx]) switchLatentTab(resolvedIdx, btns[resolvedIdx], true);
+        if (resolvedIdx === 5 && parts[2]) {{
+          const mode = parts[2] === 'codigo' ? 'source' : 'rendered';
+          const modeBtns = document.querySelectorAll('#lat-tex-mode .seg-btn');
+          const modeBtn = mode === 'source' ? modeBtns[1] : modeBtns[0];
+          if (modeBtn) setTexViewMode(mode, modeBtn, true);
+        }}
+      }} else if (DIV_TO_PREFIX[divName] && parts[1]) {{
+        const prefix = DIV_TO_PREFIX[divName];
+        const subIdx = SUB_SLUGS[prefix].indexOf(parts[1]);
+        if (subIdx >= 0) {{
+          const btns = document.querySelectorAll(`#view-${{divName}} .segmented-group .seg-btn`);
+          if (btns[subIdx]) switchSub(prefix, subIdx, btns[subIdx], true);
+        }}
+      }}
+      switchDivision(divName, true);
+    }}
+    window.addEventListener('hashchange', applyHashRoute);
 
     /* =========================================================================
        3. MOTOR BIOFÍSICO Y GRÁFICOS PLOTLY.JS DINÁMICOS
@@ -1914,6 +1989,7 @@ index_html = """<!DOCTYPE html>
       renderBioCharts();
       renderInfoCharts();
       initLatentDashboard();
+      applyHashRoute();
       if (window.renderMathInElement) {{
         renderMathInElement(document.body, {{
           delimiters: [
