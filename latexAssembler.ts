@@ -219,12 +219,11 @@ Las representaciones internas de una red profunda no se distribuyen de manera is
 ds^2 = \\sum_{i,j=1}^{d} g_{ij}(\\mathbf{z}) \\, dz^i dz^j, \\quad g_{ij}(\\mathbf{z}) = \\mathbb{E}\\left[ \\frac{\\partial \\ln P}{\\partial z^i} \\frac{\\partial \\ln P}{\\partial z^j} \\right], \\quad V(\\mathbf{z} \\mid c) = -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z}).
 \\end{equation}
 
-\\subsection{Cota Holográfica ('t Hooft--Susskind) y Confinamiento en LayerNorm}
-El principio holográfico establece que la entropía informacional máxima codificable en un volumen está acotada por la medida de su frontera \\cite{thooft,susskind}:
+\\subsection{Concentración de Medida, LayerNorm y Empaquetamiento Esférico}
+Por el fenómeno de concentración de medida en $\\mathbb{R}^d$ ($d \\gg 1$), casi todo el volumen de una bola hiperdimensional reside en una cáscara delgada junto a su frontera \\cite{vershynin2018}. Operativamente, en arquitecturas \\textit{Transformer} las capas de normalización (\\textit{LayerNorm} / \\textit{RMSNorm}) eliminan el grado de libertad radial y proyectan las activaciones sobre la hiperesfera $\\mathbb{S}^{d-1}_{\\sqrt{d}}$ (en arquitecturas \\textit{Pre-LN}, la norma radial crece en capas intermedias y colapsa sobre $\\mathbb{S}^{d-1}$ mediante \\texttt{ln\\_f}). El número máximo de conceptos casi ortogonales ($|\\langle \\hat{\\mathbf{u}}_i, \\hat{\\mathbf{u}}_j \\rangle| \\le \\varepsilon$) codificables sin interferencia destructiva queda determinado por la cota de empaquetamiento esférico de Kabatiansky--Levenshtein \\cite{kabatiansky1978}:
 \\begin{equation}
-S_{\\text{max}} \\le \\frac{A(\\partial \\mathcal{Z})}{4 G_{\\text{eff}}}.
+\\mathbf{z}_L \\in \\mathbb{S}^{d-1}_{\\sqrt{d}}, \\qquad N_{\\text{max}}(\\varepsilon, d) \\sim \\exp\\!\\left(\\frac{\\varepsilon^2}{2}\\,d\\right).
 \\end{equation}
-Bajo el filtro de Ockham, su correlato operativo en arquitecturas \\textit{Transformer} reside en las capas de normalización (\\textit{LayerNorm} / \\textit{RMSNorm}), que proyectan los vectores de activación sobre una hiperesfera $\\mathbb{S}^{d-1} \\subset \\mathbb{R}^d$. En arquitecturas \\textit{Pre-LN} modernas, el flujo residual expande su norma radial a lo largo de los bloques intermedios y colapsa sobre $\\mathbb{S}^{d-1}$ mediante la normalización terminal (\\texttt{ln\\_f}).
 
 \\subsection{Invariantes Espectrales (Hipótesis de Hilbert--Pólya)}
 Para que una inferencia profunda preserve consistencia lógica sin disiparse, las representaciones estables deben asociarse a modos estacionarios no disipativos. En analogía espectral con la hipótesis de Hilbert--Pólya \\cite{berry}, postulamos un operador efectivo hermitiano $\\hat{H} = \\hat{H}^\\dagger$ con autovalores estrictamente reales:

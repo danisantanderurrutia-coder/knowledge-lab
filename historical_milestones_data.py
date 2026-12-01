@@ -1,10 +1,10 @@
 # historical_milestones_data.py
-# Base de datos curada de 45 hitos fundamentales de la historia de la física (250 a.C. – 2019)
+# Base de datos curada de 67 hitos fundamentales de la historia de la física (250 a.C. – 2019)
 # organizados en 5 Grandes Eras Paradigmáticas.
 
 HISTORICAL_ERAS = [{'id': 'all',
-  'short': 'Todas las Eras (65)',
-  'title': 'Panorama Completo · De Arquímedes al Horizonte de Sucesos M87* (250 a.C. – 2019 · 65 Hitos)',
+  'short': 'Todas las Eras (67)',
+  'title': 'Panorama Completo · De Arquímedes al Horizonte de Sucesos M87* (250 a.C. – 2019 · 67 Hitos)',
   'span': '250 a.C. – 2019',
   'desc': 'Recorrido exhaustivo por los 65 momentos fundacionales de la física a través de veintitrés siglos: estática '
           'y óptica antigua, revolución copernicana y mecánica analítica, termodinámica y electromagnetismo, '
@@ -41,20 +41,21 @@ HISTORICAL_ERAS = [{'id': 'all',
   'span': '1931 – 1973',
   'desc': 'El límite de Chandrasekhar y el colapso de Oppenheimer, el neutrón de Chadwick y la interacción débil de '
           'Fermi, el entrelazamiento EPR, las transiciones de fase y superfluidez de Landau, la línea de mundo de '
-          'Wheeler, el transistor y la teoría BCS de Bardeen, la entropía en bits de Shannon, la QED de Feynman, las '
-          'teorías gauge de Yang-Mills, la violación de paridad de C. S. Wu, el mecanismo de Higgs, el teorema de '
-          'Bell, los quarks de Gell-Mann, el CMB de Penzias-Wilson, la unificación electrodébil de '
-          'Weinberg-Salam-Glashow, el grupo de renormalización de Kenneth Wilson y la libertad asintótica de la QCD.'},
+          'Wheeler, el transistor y la teoría BCS de Bardeen, la entropía en bits de Shannon, la holografía óptica de '
+          'Gabor, la QED de Feynman, las teorías gauge de Yang-Mills, la violación de paridad de C. S. Wu, el '
+          'mecanismo de Higgs, el teorema de Bell, los quarks de Gell-Mann, el CMB de Penzias-Wilson, la unificación '
+          'electrodébil de Weinberg-Salam-Glashow, el grupo de renormalización de Kenneth Wilson y la libertad '
+          'asintótica de la QCD.'},
  {'id': 'era5',
   'short': 'V · Gravedad Cuántica & Frontera (1974–2019)',
   'title': 'Era V · Agujeros Negros, Complejidad, Topología Cuántica, Holografía AdS/CFT & Multimensajeros',
   'span': '1974 – 2019',
   'desc': 'La radiación y entropía de agujeros negros de Bekenstein-Hawking, las estructuras disipativas fuera del '
           'equilibrio de Prigogine, el efecto Hall cuántico topológico de von Klitzing-Thouless, la violación '
-          'experimental de Bell y teleportación de Aspect-Clauser-Zeilinger, la dualidad holográfica AdS/CFT de '
-          'Maldacena, la energía oscura de Perlmutter-Schmidt-Riess, la oscilación de neutrinos de Kajita-McDonald, el '
-          'descubrimiento del bosón de Higgs en el LHC, las ondas gravitacionales en LIGO y la primera imagen del '
-          'horizonte de sucesos M87* por el EHT.'}]
+          "experimental de Bell y teleportación de Aspect-Clauser-Zeilinger, el principio holográfico de 't "
+          'Hooft-Susskind, la dualidad AdS/CFT de Maldacena, la energía oscura de Perlmutter-Schmidt-Riess, la '
+          'oscilación de neutrinos de Kajita-McDonald, el descubrimiento del bosón de Higgs en el LHC, las ondas '
+          'gravitacionales en LIGO y la primera imagen del horizonte de sucesos M87* por el EHT.'}]
 
 HISTORICAL_MILESTONES = [{'id': '0250ac',
   'sort_year': -250,
@@ -2296,6 +2297,56 @@ HISTORICAL_MILESTONES = [{'id': '0250ac',
                      'reason': 'La Entropía de Shannon H(X), la divergencia de Kullback-Leibler y su extensión '
                                'direccional dinámica (Entropía de Transferencia de Schreiber) constituyen el corazón '
                                'matemático de la División 3.'}},
+ {'id': '1948b',
+  'sort_year': 1948.5,
+  'era_id': 'era4',
+  'era_name': 'ERA IV · CAMPOS CUÁNTICOS & MODELO ESTÁNDAR',
+  'short_title': '1948 · Gabor (Holografía)',
+  'year': '1948',
+  'author': 'Dennis Gabor (con desarrollos láser de Leith & Upatnieks, 1962)',
+  'work': 'A New Microscopic Principle (Nature, 1948)',
+  'category': 'HOLOGRAFÍA ÓPTICA, RECONSTRUCCIÓN DE FRENTE DE ONDA & FASE NO LOCAL',
+  'institution': 'British Thomson-Houston Research Lab & Imperial College London · Reino Unido',
+  'collaborators': 'Emmett Leith, Juris Upatnieks, Yuri Denisyuk',
+  'wiki_title': 'Dennis_Gabor',
+  'image_url': 'assets/milestones/1948b.jpg',
+  'image_caption': 'Dennis Gabor (1900–1979, Premio Nobel de Física 1971), inventor del método holográfico y la '
+                   'codificación completa de frente de onda en fase.',
+  'primary_url': 'https://www.nature.com/articles/161777a0',
+  'primary_label': 'Ver Publicación Fundacional en Nature 161, 777 (1948) ↗',
+  'quote': '«Lo llamo holograma (del griego holos, el todo, y gramma, mensaje) porque contiene la totalidad de la '
+           'información óptica, tanto amplitud como fase.»',
+  'crisis_previa': 'La fotografía convencional registraba únicamente la intensidad cuadrática media $|O|^2$ de la luz, '
+                   'perdiendo irreversiblemente toda la información de fase $\\phi(\\mathbf{x})$ necesaria para '
+                   'reconstruir la profundidad tridimensional del campo.',
+  'summary': 'Invención de la **Holografía** y descubrimiento de la codificación espacial distribuida en fase. '
+             'Buscando mejorar la resolución del microscopio electrónico, Dennis Gabor demuestra que al hacer '
+             'interferir el frente de onda dispersado por un objeto tridimensional $O(\\mathbf{x}) = '
+             'A(\\mathbf{x})e^{i\\phi(\\mathbf{x})}$ con un haz coherente de referencia $R(\\mathbf{x})$, la placa '
+             'bidimensional registra la fase relativa en los términos cruzados $R^*O + RO^*$. Como cada punto del '
+             'objeto ilumina toda la placa, **cada fragmento de la superficie 2D almacena información no local de la '
+             'escena 3D completa**.',
+  'experimento_clave': 'Holograma en línea de Gabor (1948) con lámpara de mercurio filtrada y su explosión '
+                       'experimental tras la invención del láser con los hologramas tridimensionales fuera de eje de '
+                       'Leith y Upatnieks (1962).',
+  'equation': 'I(\\mathbf{x}) = |R(\\mathbf{x}) + O(\\mathbf{x})|^2 = |R|^2 + |O|^2 + R^*(\\mathbf{x})O(\\mathbf{x}) + '
+              'R(\\mathbf{x})O^*(\\mathbf{x})',
+  'equation_secondary': 'R(\\mathbf{x}) \\cdot I(\\mathbf{x}) = (|R|^2 + |O|^2)R + \\underbrace{|R|^2 '
+                        'O(\\mathbf{x})}_{\\text{Frente 3D virtual}} + \\underbrace{R^2 '
+                        'O^*(\\mathbf{x})}_{\\text{Imagen conjugada real}}',
+  'eq_terms': ['I(x) = |R + O|²: Intensidad interferométrica registrada sobre la hipersuperficie bidimensional',
+               'R*(x)O(x): Término cruzado que preserva intacta la fase espacial φ(x) del volumen 3D',
+               '|R|² O(x): Reconstrucción íntegra del campo tridimensional al iluminar la placa con el haz de '
+               'referencia'],
+  'eq_notes': 'Propiedad distributiva fundamental: dividir un holograma a la mitad no recorta la mitad del objeto, '
+              'sino que reconstruye el objeto entero con menor apertura angular (resolución).',
+  'legacy': 'Revolucionó la interferometría óptica, la microscopía electrónica de fase, el almacenamiento óptico '
+            'volumétrico y sirvió de inspiración conceptual directa para el Principio Holográfico gravitacional de los '
+            'años noventa.',
+  'lab_connection': {'div': 'optica',
+                     'label': 'Ir a División 1 · Óptica Cuántica & Transferencia Radiativa →',
+                     'reason': 'La coherencia de fase e interferencia de frentes de onda fundamentan los métodos '
+                               'ópticos y espectrales de alta resolución.'}},
  {'id': '1949',
   'era_id': 'era4',
   'era_name': 'ERA IV · CAMPOS CUÁNTICOS & MODELO ESTÁNDAR',
@@ -3078,6 +3129,57 @@ HISTORICAL_MILESTONES = [{'id': '0250ac',
                      'reason': 'La separación tipo espacio en el espaciotiempo de Minkowski utilizada en el '
                                'experimento de Aspect conecta directamente con el diagrama espaciotemporal del '
                                'Capítulo 1 de la División 4.'}},
+ {'id': '1993',
+  'sort_year': 1993,
+  'era_id': 'era5',
+  'era_name': 'ERA V · GRAVEDAD CUÁNTICA, COMPLEJIDAD & FRONTERA',
+  'short_title': "1993 · 't Hooft & Susskind",
+  'year': '1993',
+  'author': "Gerard 't Hooft & Leonard Susskind",
+  'work': 'Dimensional Reduction in Quantum Gravity (1993) & The World as a Hologram (1995)',
+  'category': 'PRINCIPIO HOLOGRÁFICO GRAVITACIONAL & COTA COVARIANTE DE ENTROPÍA',
+  'institution': 'Universidad de Utrecht (Países Bajos) & Universidad de Stanford (EE. UU.)',
+  'collaborators': 'Jacob Bekenstein, Stephen Hawking, Raphael Bousso (cota covariante de hojas de luz)',
+  'wiki_title': "Gerard_'t_Hooft",
+  'image_url': 'assets/milestones/1993.jpg',
+  'image_caption': "Gerard 't Hooft (Premio Nobel de Física 1999), quien junto a Leonard Susskind elevó la "
+                   'termodinámica de horizontes al Principio Holográfico universal.',
+  'primary_url': 'https://arxiv.org/abs/gr-qc/9310026',
+  'primary_label': "Leer 'Dimensional Reduction in Quantum Gravity' en arXiv:gr-qc/9310026 (1993) ↗",
+  'quote': '«La combinación de mecánica cuántica y gravedad exige que el mundo tridimensional sea una imagen de datos '
+           'almacenados en una proyección bidimensional, igual que una imagen holográfica.» — Leonard Susskind (1994).',
+  'crisis_previa': 'En teoría cuántica de campos ordinaria sin gravedad, el número de grados de libertad y la entropía '
+                   'máxima crecen proporcionalmente al **volumen** $V$; sin embargo, la formación gravitatoria de '
+                   'agujeros negros prohíbe superar la entropía de Bekenstein-Hawking proporcional al **área** $A$.',
+  'summary': "Formulación del **Principio Holográfico** como ley universal de la gravedad cuántica. Gerard 't Hooft "
+             '(1993) y Leonard Susskind (1994/1995) demuestran mediante experimentos mentales de colapso gravitatorio '
+             'que el número máximo de grados de libertad independientes contenidos dentro de cualquier región espacial '
+             '$V$ no escala con su volumen, sino que está acotado por el **área de su frontera** $\\partial V$ a razón '
+             'de 1 bit cuántico por cada cuatro áreas de Planck ($4\\ell_P^2$).',
+  'experimento_clave': 'Generalización relativista exacta mediante la **cota covariante de entropía de Raphael Bousso '
+                       '(1999)** sobre hipersuperficies nulas (*light-sheets*) aplicables a universos cosmológicos en '
+                       'expansión sin fronteras estáticas.',
+  'equation': 'S_{\\text{máx}}(V) \\le \\frac{k_B c^3 A(\\partial V)}{4 G_N \\hbar} = \\frac{k_B A(\\partial V)}{4 '
+              '\\ell_P^2}, \\qquad \\ell_P = \\sqrt{\\frac{\\hbar G_N}{c^3}} \\approx 1.616 \\times '
+              '10^{-35}\\,\\text{m}',
+  'equation_secondary': '\\mathcal{N}_{\\text{estados}}(V) = e^{S_{\\text{máx}} / k_B} \\le '
+                        '\\exp\\!\\left(\\frac{A(\\partial V)}{4 \\ell_P^2}\\right) \\implies 1\\text{ bit por } (4 '
+                        '\\ln 2)\\,\\ell_P^2',
+  'eq_terms': ["S_máx(V) ≤ k_B A(∂V) / (4 ℓ_P²): Límite holográfico de Bekenstein-'t Hooft-Susskind gobernado "
+               'exclusivamente por la geometría de frontera',
+               'ℓ_P² = ħ G_N / c³: Área elemental de Planck (~2.61 × 10⁻⁷⁰ m²) donde convergen cuántica, relatividad y '
+               'gravitación',
+               'N_estados ≤ exp(A / 4ℓ_P²): Dimensión finita del espacio de Hilbert accesible en una región acotada '
+               'con gravedad'],
+  'eq_notes': 'A diferencia de un espacio sin gravedad, intentar excitar grados de libertad proporcionales al volumen '
+              'concentra suficiente energía para formar un horizonte de Schwarzschild que traga el sistema.',
+  'legacy': 'Preparó el marco conceptual directo que culminó cuatro años después en la correspondencia exacta AdS/CFT '
+            'de Juan Maldacena (1997) y redefinió el espacio-tiempo como una estructura emergente de información '
+            'cuántica.',
+  'lab_connection': {'div': 'fundamental',
+                     'label': 'Ir a División 4 · Escala de Planck & Gravedad Cuántica (GUP) →',
+                     'reason': 'El radio de Schwarzschild y la longitud mínima operacional ℓ_P constituyen la base '
+                               'directa del simulador cuántico-gravitacional de la División 4.'}},
  {'id': '1997',
   'sort_year': 1997,
   'era_id': 'era5',
@@ -3103,7 +3205,7 @@ HISTORICAL_MILESTONES = [{'id': '0250ac',
                    'información cuántica (violando la unitariedad de Schrödinger) enfrentaba a la relatividad general '
                    'contra la mecánica cuántica.',
   'summary': 'La realización matemática exacta del **Principio Holográfico** y el avance más profundo hacia la '
-             'gravedad cuántica en las últimas tres décadas.En noviembre de 1997, el físico argentino Juan Martín '
+             'gravedad cuántica en las últimas tres décadas. En noviembre de 1997, el físico argentino Juan Martín '
              'Maldacena descubre una dualidad exacta sorprendente (**Correspondencia AdS/CFT** o Dualidad '
              'Gauge/Gravedad): una teoría de gravedad cuántica (Teoría de Cuerdas Tipo IIB) en un espacio-tiempo curvo '
              'anti-de Sitter de 5 dimensiones ($\text{AdS}_5 \times S^5$) es **matemática y físicamente idéntica** a '
@@ -3131,7 +3233,10 @@ HISTORICAL_MILESTONES = [{'id': '0250ac',
                'fluidos cuánticos fuertemente acoplados'],
   'eq_notes': 'Como la teoría gauge en la frontera (CFT) es estrictamente unitaria, la dualidad de Maldacena demostró '
               'que la formación y evaporación de un agujero negro en el volumen AdS NO destruye la información '
-              'cuántica (resolviendo la apuesta de Hawking, Preskill y Thorne en 2004).',
+              'cuántica (resolviendo la apuesta de Hawking, Preskill y Thorne en 2004). Crucialmente, la dimensión '
+              'extra del volumen (bulk) es una coordenada espacial no temporal z que codifica la escala de resolución '
+              '(flujo del Grupo de Renormalización), mientras el espacio-tiempo ordinario actúa como la '
+              'hipersuperficie frontera en z → 0.',
   'legacy': 'Con más de 25.000 citas científicas, ha tendido un puente sin precedentes entre la gravitación cuántica, '
             'la teoría de la información cuántica (códigos correctores de errores cuánticos y agujeros de gusano '
             '$ER=EPR$), la hidrodinámica relativista y la materia condensada fuertemente correlacionada.',
