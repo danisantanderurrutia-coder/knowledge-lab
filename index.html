@@ -919,7 +919,7 @@
     </div>
 
     <!-- =====================================================================
-         VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN 3 SECCIONES + 5 ERAS
+         VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN 2 SECCIONES + 5 ERAS
          ===================================================================== -->
     <section id="view-timeline" class="view-section active">
       <div class="paper-masthead">
@@ -928,7 +928,6 @@
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <a href="#sec-carousel" class="seg-btn" style="font-size:11.5px; padding:4px 10px; text-decoration:none; background:var(--bg-track); border:1px solid var(--border-card);">I · Eras & Carrusel (67 Hitos)</a>
             <a href="#sec-dossier" class="seg-btn" style="font-size:11.5px; padding:4px 10px; text-decoration:none; background:var(--bg-track); border:1px solid var(--border-card);">II · Expediente Documental</a>
-            <a href="#sec-labs" class="seg-btn" style="font-size:11.5px; padding:4px 10px; text-decoration:none; background:var(--bg-track); border:1px solid var(--border-card);">III · Divisiones del Laboratorio</a>
           </div>
         </div>
         <h1 class="paper-headline">Los Grandes Momentos de la Física: De Arquímedes, Galileo y Newton a la Espuma Cuántica, el Bosón de Higgs y M87*</h1>
@@ -937,7 +936,7 @@
           <b>Archivo:</b> Fuentes Primarias Abiertas
         </div>
         <div class="paper-abstract">
-          <b>Arquitectura de la Cronología:</b> El archivo está estructurado en <b>tres secciones editoriales</b>: <b>(I)</b> Explorador por <b>5 Grandes Eras Paradigmáticas</b>, buscador instantáneo y carrusel horizontal deslizable con el trackpad (<b>67 revoluciones científicas</b> desde Arquímedes en el 250 a.C. hasta la primera imagen del horizonte de sucesos M87* en 2019); <b>(II)</b> <b>Expediente Documental Expandido en Dos Columnas</b> con la crisis previa, el experimento crucial, doble formulación matemática con diccionario físico de términos y puente directo al laboratorio; y <b>(III)</b> <b>Portal de las 5 Divisiones Experimentales</b>.
+          <b>Arquitectura de la Cronología:</b> El archivo está estructurado en <b>dos secciones editoriales</b>: <b>(I)</b> Explorador por <b>5 Grandes Eras Paradigmáticas</b>, buscador instantáneo y carrusel horizontal deslizable con el trackpad (<b>67 revoluciones científicas</b> desde Arquímedes en el 250 a.C. hasta la primera imagen del horizonte de sucesos M87* en 2019); y <b>(II)</b> <b>Expediente Documental Expandido en Dos Columnas</b> con la crisis previa, el experimento crucial, doble formulación matemática con diccionario físico de términos y puente directo al laboratorio.
         </div>
       </div>
 
@@ -1062,92 +1061,6 @@
             <p id="detail-lab-reason" style="font-size:13.5px; line-height:1.6; color:var(--text-secondary); margin-bottom:12px;"></p>
             <button id="detail-lab-btn" class="btn-primary" onclick=""></button>
           </div>
-        </div>
-      </div>
-
-      <!-- SECCIÓN III: SECCIONES DEL LABORATORIO COMO TARJETAS / BOTONES EN DOS COLUMNAS -->
-      <div class="editorial-section-banner" id="sec-labs" style="margin-top: 38px;">
-        <div>
-          <div class="editorial-sec-num">SECCIÓN III · EXPERIMENTACIÓN & SIMULACIÓN EN TIEMPO REAL</div>
-          <div class="editorial-sec-title">Las Cinco Divisiones del Laboratorio Científico</div>
-        </div>
-        <div class="editorial-sec-sub">Selecciona una división para abrir los gemelos digitales y simuladores interactivos</div>
-      </div>
-
-      <div class="two-col-equal">
-        <div class="lab-portal-card">
-          <div>
-            <span class="lab-portal-icon">🌿</span>
-            <div class="lab-portal-title">División 1 · Ecología & Óptica Cuántica</div>
-            <div class="lab-portal-tags">
-              <span class="lab-portal-tag">PROSPECT-SAIL</span>
-              <span class="lab-portal-tag">SIF Fraunhofer 760nm</span>
-              <span class="lab-portal-tag">Termodinámica TSEB</span>
-              <span class="lab-portal-tag">Weibull PLC</span>
-            </div>
-            <div class="lab-portal-desc">Gemelo digital agroecológico multiescala. Inversión espectral de reflectancia foliar, balance de calor latente desacoplado y modelo de fractura elástica del agua en xilema bajo tensión negativa metaestable.</div>
-          </div>
-          <button class="btn-primary" onclick="switchDivision('optica')">🌿 Explorar Ecología y Luz →</button>
-        </div>
-
-        <div class="lab-portal-card">
-          <div>
-            <span class="lab-portal-icon">🔊</span>
-            <div class="lab-portal-title">División 2 · Bioacústica Vegetal & Fonones</div>
-            <div class="lab-portal-tags">
-              <span class="lab-portal-tag">UAE 100-350 kHz</span>
-              <span class="lab-portal-tag">Wavelet CWT db4</span>
-              <span class="lab-portal-tag">Cristal Fonónico</span>
-              <span class="lab-portal-tag">Anisotropía</span>
-            </div>
-            <div class="lab-portal-desc">Mecano-acústica de la ruptura de meniscos capilares en árboles vivos. Detección no destructiva de emisiones ultrasónicas, discriminación de ruido ambiental mediante ondículas y tensores de elasticidad vascular.</div>
-          </div>
-          <button class="btn-primary" onclick="switchDivision('bioacustica')">🔊 Explorar Bioacústica Vegetal →</button>
-        </div>
-
-        <div class="lab-portal-card">
-          <div>
-            <span class="lab-portal-icon">🌐</span>
-            <div class="lab-portal-title">División 3 · Campos Informacionales & Complejidad</div>
-            <div class="lab-portal-tags">
-              <span class="lab-portal-tag">Estructuras Disipativas</span>
-              <span class="lab-portal-tag">Prigogine σ</span>
-              <span class="lab-portal-tag">Schreiber Transfer Entropy</span>
-              <span class="lab-portal-tag">Friston Free Energy</span>
-            </div>
-            <div class="lab-portal-desc">Termodinámica fuera del equilibrio en redes biológicas. Mínima disipación entrópica, enrutamiento causal asimétrico suelo-tallo-follaje y minimización de energía libre variacional para la coherencia del ecosistema.</div>
-          </div>
-          <button class="btn-primary" onclick="switchDivision('informacional')">🌐 Explorar Campos Informacionales →</button>
-        </div>
-
-        <div class="lab-portal-card">
-          <div>
-            <span class="lab-portal-icon">⚛️</span>
-            <div class="lab-portal-title">División 4 · Física Fundamental & QED</div>
-            <div class="lab-portal-tags">
-              <span class="lab-portal-tag">Wheeler 1940</span>
-              <span class="lab-portal-tag">Planck GUP</span>
-              <span class="lab-portal-tag">Ecuación de Dirac</span>
-              <span class="lab-portal-tag">Propagador SF iε</span>
-            </div>
-            <div class="lab-portal-desc">Monografía interactiva sobre el universo de un solo electrón con 4 simuladores en tiempo real: corte espacial de Cauchy en Minkowski, microscopio cuántico-gravitacional, fase relativista de Dirac y polos causales de Feynman.</div>
-          </div>
-          <button class="btn-primary" onclick="switchDivision('fundamental')">⚛️ Explorar Física Fundamental →</button>
-        </div>
-
-        <div class="lab-portal-card">
-          <div>
-            <span class="lab-portal-icon">🧠</span>
-            <div class="lab-portal-title">División 5 · Dinámica Estocástica en Espacios Latentes</div>
-            <div class="lab-portal-tags">
-              <span class="lab-portal-tag">Langevin SDE</span>
-              <span class="lab-portal-tag">Madelung / NLSE</span>
-              <span class="lab-portal-tag">Lazo Abierto</span>
-              <span class="lab-portal-tag">PyTorch 17 Métricas</span>
-            </div>
-            <div class="lab-portal-desc">Modelo hidrodinámico de grano grueso en Transformers. Grafo de flujo informacional, puente ecuación-código en PyTorch, simulador 1D de doble pozo, laboratorio empírico de 17 métricas, visor IDE y ensamblador LaTeX.</div>
-          </div>
-          <button class="btn-primary" onclick="switchDivision('latente')">🧠 Explorar Dinámica Latente →</button>
         </div>
       </div>
     </section>
