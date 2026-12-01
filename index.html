@@ -193,11 +193,11 @@
       position: relative;
       z-index: 60;
     }
-    .top-left-cluster {
+    .top-right-cluster {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
     }
     .brand {
       display: inline-flex;
@@ -229,15 +229,8 @@
       color: var(--text-muted);
       font-weight: 500;
     }
-    .breadcrumb-sep {
-      color: var(--text-muted);
-      font-weight: 300;
-      font-size: 18px;
-      opacity: 0.55;
-      user-select: none;
-    }
 
-    /* MENÚ HÍBRIDO (CARRUSEL + BREADCRUMB + DESPLEGABLE 2x3) */
+    /* MENÚ A + B (CARRUSEL ‹ › + MEGA-MENÚ DESPLEGABLE) */
     .nav-hybrid-wrap {
       position: relative;
       display: inline-flex;
@@ -313,7 +306,8 @@
       display: none;
       position: absolute;
       top: calc(100% + 10px);
-      left: 0;
+      right: 0;
+      left: auto;
       width: 560px;
       max-width: calc(100vw - 32px);
       background: var(--bg-card);
@@ -1219,19 +1213,18 @@
 <body>
   <canvas id="starry-fluid-canvas"></canvas>
   <div class="container">
-    <!-- CABECERA SUPERIOR + MENÚ HÍBRIDO (BREADCRUMB + CARRUSEL + DESPLEGABLE) + TEMA -->
+    <!-- CABECERA SUPERIOR + MENÚ A+B (CARRUSEL + MEGA-MENÚ DESPLEGABLE) + TEMA -->
     <header class="top-header">
-      <div class="top-left-cluster">
-        <div class="brand" onclick="switchDivision('timeline')" title="Volver al Inicio (Cronología)">
-          <span class="brand-logo">KNOWLEDGE LAB</span>
-          <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
-        </div>
-        <span class="breadcrumb-sep">/</span>
+      <div class="brand" onclick="switchDivision('timeline')" title="Volver al Inicio (Cronología)">
+        <span class="brand-logo">KNOWLEDGE LAB</span>
+        <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
+      </div>
+      <div class="top-right-cluster">
         <div class="nav-hybrid-wrap" id="nav-hybrid-wrap">
           <div class="nav-hybrid-pill">
             <button class="nav-carousel-arrow" onclick="cycleDivision(-1)" title="Sección anterior">‹</button>
             <button class="nav-dropdown-trigger" id="nav-dropdown-trigger" onclick="toggleNavDropdown(event)">
-              <span id="nav-current-label">🧭 Explorar Secciones</span>
+              <span id="nav-current-label">☰ Divisiones del Lab</span>
               <span class="nav-chev">▾</span>
             </button>
             <button class="nav-carousel-arrow" onclick="cycleDivision(1)" title="Siguiente sección">›</button>
@@ -1287,8 +1280,6 @@
             </div>
           </div>
         </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
         <div class="segmented-group" id="theme-switcher">
           <button class="seg-btn active" data-theme-val="light" onclick="setTheme('light')">☀️ Versión Clara (Paper)</button>
           <button class="seg-btn" data-theme-val="dark" onclick="setTheme('dark')">🌙 Modo Oscuro (Monolith)</button>
@@ -3155,7 +3146,7 @@
       const labelEl = document.getElementById('nav-current-label');
       const foundDiv = NAV_DIVISIONS.find(d => d.id === divName);
       if (labelEl) {
-        labelEl.textContent = foundDiv ? foundDiv.label : '🧭 Explorar Secciones';
+        labelEl.textContent = foundDiv ? foundDiv.label : '☰ Divisiones del Lab';
       }
       if (trigger) {
         trigger.classList.toggle('in-division', Boolean(foundDiv));
