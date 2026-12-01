@@ -1,6 +1,6 @@
 # latent_dynamics_module.py
 # Módulo autocontenido para integrar la División 5:
-# "Dinámica Estocástica en Espacios Latentes" (6 pestañas interactivas)
+# "Dinámica Estocástica en Espacios Latentes" (6 pestañas interactivas + Deep Theory Explorer)
 # dentro de build_static_pages.py -> index.html.
 
 import json
@@ -50,21 +50,21 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     ).replace("</script>", "<\\/script>")
     snippets_js = json.dumps(snippets, ensure_ascii=False).replace("</script>", "<\\/script>")
 
-    section_html = """
+    section_html = r"""
     <!-- =====================================================================
-         DIVISIÓN 5: DINÁMICA ESTOCÁSTICA EN ESPACIOS LATENTES (6 PESTAÑAS)
+         DIVISIÓN 5: DINÁMICA ESTOCÁSTICA EN ESPACIOS LATENTES (6 PESTAÑAS · v3.0)
          ===================================================================== -->
     <section id="view-latente" class="view-section">
       <div class="paper-masthead">
-        <div class="paper-pretitle">DIVISIÓN 5 · INVESTIGACIONES FÍSICAS &amp; HIDRODINÁMICA LATENTE (v2.2)</div>
+        <div class="paper-pretitle">DIVISIÓN 5 · INVESTIGACIONES FÍSICAS &amp; HIDRODINÁMICA LATENTE (v3.0 · DEEP EXPLORER)</div>
         <h1 class="paper-headline">Dinámica Estocástica e Invariancia en Espacios Latentes: De Langevin a Atractores de Baja Entropía</h1>
         <div class="paper-byline">
           <b>Autor:</b> Daniel Sebastián Santander Urrutia &nbsp;|&nbsp;
           <b>Afiliación:</b> Geofísica y Física de Sistemas Complejos — Universidad de Chile / CAU Kiel &nbsp;|&nbsp;
-          <b>Protocolo:</b> Regla de Tres + PyTorch v2.6 (17 Métricas)
+          <b>Protocolo:</b> Regla de Tres + PyTorch v2.6 (17 Métricas) + Formato ISSRA
         </div>
         <div class="paper-abstract">
-          <b>Abstract:</b> Modelo hidrodinámico equivalente de grano grueso (<i>coarse-grained model</i>) que mapea la evolución de representaciones en la variedad latente \\(\\mathcal{Z} \\subset \\mathbb{R}^d\\) hacia una SDE de Langevin, la ecuación de Fokker-Planck, la transformación de Madelung y una NLSE efectiva con relajación hacia estados fundamentales \\(E_0\\). Incluye auditoría de parsimonia (Ockham), simulador 1D de lazo abierto, laboratorio empírico de 17 métricas, visor IDE y ensamblador LaTeX.
+          <b>Abstract:</b> Modelo hidrodinámico equivalente de grano grueso (<i>coarse-grained model</i>) que mapea la evolución de representaciones en la variedad latente \(\mathcal{Z} \subset \mathbb{R}^d\) hacia una SDE de Langevin, la ecuación de Fokker-Planck, la transformación de Madelung y una NLSE efectiva con relajación hacia estados fundamentales \(E_0\). Haz clic en cualquier ecuación o concepto para desplegar su deducción paso a paso, origen histórico y bloque exacto en PyTorch.
         </div>
       </div>
 
@@ -83,7 +83,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         <div class="info-card">
           <h3 style="margin-top:0;">🗺️ Grafo de Flujo Informacional (De la Variedad al Estado Fundamental)</h3>
           <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
-            Haz clic en cualquier nodo de la tubería matemática (o en la bifurcación de Lazo Abierto) para inspeccionar su intuición geométrica, ecuación en KaTeX y la variable física conservada.
+            Haz clic en cualquier nodo de la tubería matemática (o en la bifurcación de Lazo Abierto) para inspeccionar su intuición geométrica, ecuación en KaTeX y abrir su deducción completa paso a paso.
           </p>
           <div class="lat-graph-grid">
             <div class="lat-svg-wrap">
@@ -174,18 +174,30 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         </div>
       </div>
 
-      <!-- PESTAÑA 2: TEORÍA Y PUENTE ECUACIÓN-CÓDIGO -->
+      <!-- PESTAÑA 2: TEORÍA Y PUENTE ECUACIÓN-CÓDIGO (DEEP THEORY EXPLORER) -->
       <div id="lat-tab-1" class="sub-view">
         <div class="info-card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
-            <h3 style="margin:0;">📘 Cadena Teórica &amp; Puente Ecuación–Código</h3>
-            <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-muted);">Alterna entre intuición geométrica y definición formal, o inspecciona el bloque exacto de PyTorch en el Módulo 3.</p>
+            <h3 style="margin:0;">📘 Cadena Teórica Interactiva &amp; Puente Ecuación–Código</h3>
+            <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-muted);">
+              <b>Haz clic en cualquier ecuación o ficha conceptual</b> para inspeccionar <i>qué es</i>, <i>cómo se obtiene paso a paso</i> y <i>cómo se llegó allí</i>.
+            </p>
           </div>
           <div class="segmented-group" id="lat-theory-mode">
             <button class="seg-btn active" onclick="setTheoryMode('intuition', this)">💡 Intuición Geométrica</button>
             <button class="seg-btn" onclick="setTheoryMode('formal', this)">📐 Definición Formal</button>
           </div>
         </div>
+
+        <!-- Barra interactiva del Glosario de 15 Conceptos -->
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <h4 style="margin:0;">🧠 Glosario Interactivo de Conceptos (Haz clic para desplegar ficha dual)</h4>
+            <input type="text" id="lat-glossary-filter" placeholder="Filtrar concepto (ej. Madelung, Bohm, Langevin)..." oninput="renderGlossaryChips()" style="padding:6px 12px; border-radius:8px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary); font-size:0.84rem; min-width:250px;">
+          </div>
+          <div id="lat-glossary-chips" class="lat-chips-wrap"></div>
+        </div>
+
         <div id="lat-modules-container"></div>
       </div>
 
@@ -194,7 +206,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         <div class="info-card">
           <h3 style="margin-top:0;">🌊 Simulador 1D de Langevin en Doble Pozo (Anclado vs. Lazo Abierto)</h3>
           <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
-            Observa cómo el potencial efectivo \\(V(z) = V_{\\text{prior}}(z) + \\Pi_{\\text{obs}}\\,V_{\\text{ext}}(z)\\) gobierna la trayectoria estocástica. Al reducir \\(\\Pi_{\\text{obs}} \\to 0\\), el pozo factual desaparece y la partícula queda atrapada en el hábito previo (alucinación / estado hipnagógico).
+            Observa cómo el potencial efectivo \(V(z) = V_{\text{prior}}(z) + \Pi_{\text{obs}}\,V_{\text{ext}}(z)\) gobierna la trayectoria estocástica. Al reducir \(\Pi_{\text{obs}} \to 0\), el pozo factual desaparece y la partícula queda atrapada en el hábito previo (alucinación / estado hipnagógico).
           </p>
           <div class="sim-controls-grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:16px;">
             <div class="control-box">
@@ -306,15 +318,21 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         </div>
       </div>
 
-      <!-- PESTAÑA 6: ENSAMBLADOR LATEX (.tex) -->
+      <!-- PESTAÑA 6: ENSAMBLADOR LATEX (.tex) Y PAPER ARMADO ISSRA -->
       <div id="lat-tab-5" class="sub-view">
         <div class="info-card">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
-              <h3 style="margin:0;">📝 Ensamblador de Manuscrito &amp; Paper Armado</h3>
-              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">Sincronizado con <code>latexAssembler.ts</code>, las 17 métricas activas en la Pestaña 4 y las leyendas editadas en la Galería.</p>
+              <h3 style="margin:0;">📝 Ensamblador de Manuscrito &amp; Paper Interactivo</h3>
+              <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">
+                Sincronizado con <code>latexAssembler.ts</code> (ISSRA / 2 Col). <b>Haz clic en cualquier ecuación o concepto</b> del paper para desplegar su deducción completa.
+              </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="segmented-group" id="lat-tex-format">
+                <button class="seg-btn active" onclick="setTexFormat('issra', this)">📑 ISSRA (12pt)</button>
+                <button class="seg-btn" onclick="setTexFormat('twocolumn', this)">📰 2 Columnas</button>
+              </div>
               <div class="segmented-group" id="lat-tex-mode">
                 <button class="seg-btn active" onclick="setTexViewMode('rendered', this)">📄 Paper Armado</button>
                 <button class="seg-btn" onclick="setTexViewMode('source', this)">💻 Código .tex</button>
@@ -325,17 +343,17 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
             </div>
           </div>
           <div id="lat-paper-rendered" class="lat-paper-sheet"></div>
-          <textarea id="lat-tex-preview" readonly style="display:none; width:100%; height:540px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; padding:14px; border-radius:10px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary); line-height:1.5;"></textarea>
+          <textarea id="lat-tex-preview" readonly style="display:none; width:100%; height:560px; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.82rem; padding:14px; border-radius:10px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary); line-height:1.55;"></textarea>
         </div>
       </div>
     </section>
 
-    <!-- MODAL PYTORCH & LIGHTBOX -->
-    <div id="lat-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.72); z-index:9999; align-items:center; justify-content:center; padding:20px;">
-      <div class="info-card" style="max-width:860px; width:100%; max-height:85vh; overflow:auto; position:relative;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h3 id="lat-modal-title" style="margin:0;">Bloque PyTorch</h3>
-          <button class="btn-secondary" onclick="closeLatModal()">✕ Cerrar</button>
+    <!-- MODAL UNIVERSAL (DEDUCCIÓN PASO A PASO, GLOSARIO, PYTORCH & LIGHTBOX) -->
+    <div id="lat-modal" onclick="if(event.target===this) closeLatModal()" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.75); backdrop-filter:blur(3px); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+      <div class="info-card" style="max-width:920px; width:100%; max-height:88vh; overflow:auto; position:relative; box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border-card);">
+          <h3 id="lat-modal-title" style="margin:0; font-size:1.12rem;">Inspección</h3>
+          <button class="btn-secondary" onclick="closeLatModal()">✕ Cerrar (Esc)</button>
         </div>
         <div id="lat-modal-body"></div>
       </div>
@@ -353,224 +371,583 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       .lat-node-warn.active-node rect { fill: rgba(225,29,72,0.12); stroke: #E11D48; }
       .lat-node-title { fill: var(--text-primary); font-size: 12px; font-weight: 700; }
       .lat-node-sub { fill: var(--text-muted); font-size: 10px; }
-      .lat-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-      .lat-table th, .lat-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border-card); }
+      .lat-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+      .lat-table th, .lat-table td { text-align: left; padding: 9px 11px; border-bottom: 1px solid var(--border-card); }
       .lat-table th { color: var(--text-muted); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; }
-      .lat-paper-sheet { background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px; padding: 44px 54px; max-width: 880px; margin: 0 auto; font-family: Georgia, 'Times New Roman', serif; line-height: 1.68; color: var(--text-primary); box-shadow: var(--shadow-card); }
+
+      /* === ESTILOS DE ALTA LEGIBILIDAD PARA ECUACIONES Y FICHAS INTERACTIVAS === */
+      .lat-eq-clickable {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin: 14px 0;
+        padding: 16px 20px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
+        border-left: 4px solid var(--accent);
+        border-radius: 10px;
+        cursor: pointer;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.15s ease;
+        overflow-x: auto;
+      }
+      .lat-eq-clickable:hover {
+        border-color: var(--accent);
+        box-shadow: 0 6px 20px rgba(2, 132, 199, 0.14);
+        transform: translateY(-1px);
+      }
+      .lat-eq-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        width: 100%;
+      }
+      .lat-eq-math {
+        flex: 1;
+        text-align: center;
+        font-size: 1.12rem;
+        line-height: 1.75;
+        overflow-x: auto;
+        padding: 4px 2px;
+        color: var(--text-primary);
+      }
+      .lat-eq-math .katex-display {
+        margin: 0.35em 0 !important;
+      }
+      .lat-eq-math .katex {
+        font-size: 1.12em !important;
+      }
+      .lat-eq-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        align-self: flex-end;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        font-size: 0.73rem;
+        font-weight: 600;
+        color: var(--accent-text);
+        background: var(--accent-soft);
+        padding: 3px 9px;
+        border-radius: 999px;
+        opacity: 0.88;
+        transition: opacity 0.15s ease;
+      }
+      .lat-eq-clickable:hover .lat-eq-badge { opacity: 1; }
+
+      .lat-chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+      .lat-concept-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border-card);
+        background: var(--bg-subtle);
+        color: var(--text-primary);
+        font-size: 0.82rem;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .lat-concept-chip:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        color: var(--accent-text);
+      }
+      .lat-inline-term {
+        border-bottom: 1.5px dashed var(--accent);
+        color: var(--accent-text);
+        cursor: pointer;
+        font-weight: 600;
+        padding: 0 1px;
+        border-radius: 3px;
+        transition: background 0.15s ease;
+      }
+      .lat-inline-term:hover {
+        background: var(--accent-soft);
+      }
+
+      /* Modal pasos de deducción */
+      .lat-deriv-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+      .lat-deriv-panel { display: none; }
+      .lat-deriv-panel.active { display: block; }
+      .lat-step-card {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-card);
+        border-radius: 10px;
+        padding: 14px 18px;
+        margin-bottom: 12px;
+      }
+      .lat-step-math {
+        margin-top: 8px;
+        padding: 12px 14px;
+        background: var(--bg-card);
+        border-radius: 8px;
+        border: 1px solid var(--border-card);
+        text-align: center;
+        font-size: 1.08rem;
+        overflow-x: auto;
+      }
+      .lat-var-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .lat-var-item {
+        background: var(--bg-subtle);
+        border: 1px solid var(--border-card);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 0.86rem;
+      }
+
+      /* Paper Armado (ISSRA 12pt / Preprint) */
+      .lat-paper-sheet {
+        background: var(--bg-card);
+        border: 1px solid var(--border-card);
+        border-radius: 12px;
+        padding: 46px 56px;
+        max-width: 900px;
+        margin: 0 auto;
+        font-family: Georgia, 'Times New Roman', serif;
+        line-height: 1.72;
+        color: var(--text-primary);
+        box-shadow: var(--shadow-card);
+      }
+      .lat-paper-sheet.issra-mode { font-size: 1.02rem; line-height: 1.82; }
+      .lat-paper-sheet.preprint-mode { font-size: 0.95rem; line-height: 1.64; max-width: 960px; }
       @media (max-width: 720px) { .lat-paper-sheet { padding: 20px 16px; } }
-      .lat-paper-cols { text-align: justify; font-size: 0.96rem; }
-      .lat-paper-sheet h2 { font-size: 1.14rem; margin: 24px 0 10px; border-bottom: 1px solid var(--border-card); padding-bottom: 5px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: var(--text-primary); }
-      .lat-paper-sheet h3 { font-size: 0.98rem; margin: 16px 0 6px; color: var(--accent-text); font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-      .lat-paper-eq { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 12px 0; padding: 10px 14px; background: var(--bg-subtle); border: 1px solid var(--border-card); border-radius: 8px; overflow-x: auto; font-size: 0.94rem; }
-      .lat-paper-eq-num { font-size: 0.82rem; color: var(--text-muted); font-family: ui-monospace, monospace; flex-shrink: 0; }
+      .lat-paper-cols { text-align: justify; }
+      .lat-paper-sheet h2 {
+        font-size: 1.18rem;
+        margin: 28px 0 10px;
+        border-bottom: 1.5px solid var(--border-card);
+        padding-bottom: 5px;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+        color: var(--text-primary);
+      }
+      .lat-paper-sheet h3 {
+        font-size: 1.01rem;
+        margin: 18px 0 6px;
+        color: var(--accent-text);
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+      .lat-paper-eq-num {
+        font-size: 0.86rem;
+        color: var(--text-muted);
+        font-family: ui-monospace, monospace;
+        font-weight: 700;
+        flex-shrink: 0;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: var(--bg-subtle);
+      }
     </style>
     """
 
-    scripts_js = f"""
+    scripts_js = r"""
     /* =========================================================================
-       DIVISIÓN 5: DINÁMICA ESTOCÁSTICA EN ESPACIOS LATENTES
+       DIVISIÓN 5: DINÁMICA ESTOCÁSTICA EN ESPACIOS LATENTES (v3.0 DEEP EXPLORER)
        ========================================================================= */
-    const LATENT_RESEARCH = {research_js};
-    const LATENT_PY_CODE = {experiment_js};
-    const LATENT_FIGS_PY_CODE = {figures_py_js};
-    const LATENT_TS_CODE = {latex_ts_js};
-    const LATENT_JSON_CODE = {research_pretty_js};
-    const LATENT_SNIPPETS = {snippets_js};
+    const LATENT_RESEARCH = __RESEARCH_JSON__;
+    const LATENT_PY_CODE = __EXPERIMENT_PY_JSON__;
+    const LATENT_FIGS_PY_CODE = __FIGURES_PY_JSON__;
+    const LATENT_TS_CODE = __LATEX_TS_JSON__;
+    const LATENT_JSON_CODE = __RESEARCH_PRETTY_JSON__;
+    const LATENT_SNIPPETS = __SNIPPETS_JSON__;
 
-    const GRAPH_NODES = {{
-      manifold: {{
+    const GRAPH_NODES = {
+      manifold: {
         title: "Variedad Riemanniana (M)",
+        subId: "sub_1_1",
         intuition: "Los conceptos se organizan sobre una superficie curva con métrica de Fisher y confinamiento esférico sobre S^(d-1) impuesto por LayerNorm.",
-        equation: "V(\\\\mathbf{{z}} \\\\mid c) = -\\\\ln P(\\\\mathbf{{z}} \\\\mid c) + \\\\mathcal{{H}}_{{\\\\text{{fase}}}}(\\\\mathbf{{z}})",
+        equation: "ds^2 = \\sum_{i,j=1}^d g_{ij}(\\mathbf{z})\\,dz^i dz^j, \\quad V(\\mathbf{z} \\mid c) = -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z})",
         conserved: "Norma radial RMS / Varianza transversal sobre S^(d-1)"
-      }},
-      langevin: {{
+      },
+      langevin: {
         title: "Ecuación Diferencial Estocástica de Langevin",
+        subId: "sub_2_1",
         intuition: "Cada capa desplaza la representación siguiendo la pendiente del contexto (deriva) bajo fluctuaciones estocásticas (difusión).",
-        equation: "d\\\\mathbf{{z}}_t = -\\\\nabla_{{\\\\mathbf{{z}}}} V(\\\\mathbf{{z}}_t \\\\mid c)\\\\,dt + \\\\sqrt{{2D}}\\\\,d\\\\mathbf{{W}}_t",
+        equation: "d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)\\,dt + \\sqrt{2D}\\,d\\mathbf{W}_t",
         conserved: "Flujo de deriva μ_l y difusión isotrópica D_l"
-      }},
-      fokker: {{
+      },
+      fokker: {
         title: "Ecuación de Fokker-Planck",
+        subId: "sub_2_2",
         intuition: "Describe la evolución determinista de toda la nube de probabilidad ρ(z,t) a través del espacio de fase.",
-        equation: "\\\\frac{{\\\\partial \\\\rho}}{{\\\\partial t}} + \\\\nabla \\\\cdot \\\\mathbf{{J}} = 0, \\\\quad \\\\mathbf{{J}} = -\\\\rho \\\\nabla V - D \\\\nabla \\\\rho",
+        equation: "\\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\mathbf{J} = 0, \\qquad \\mathbf{J} = -\\rho \\nabla V - D \\nabla \\rho",
         conserved: "Masa de probabilidad total ∫ ρ(z,t) dz = 1"
-      }},
-      madelung: {{
+      },
+      madelung: {
         title: "Transformación Hidrodinámica de Madelung",
-        intuition: "Unifica densidad de probabilidad y dirección del flujo en un campo complejo auxiliar de amplitud y fase.",
-        equation: "\\\\psi(\\\\mathbf{{z}}, t) = \\\\sqrt{{\\\\rho(\\\\mathbf{{z}}, t)}}\\\\,\\\\exp\\\\left(i \\\\frac{{S(\\\\mathbf{{z}}, t)}}{{\\\\hbar_{{\\\\text{{eff}}}}}}\\\\right)",
+        subId: "sub_2_3",
+        intuition: "Unifica densidad de probabilidad y dirección del flujo en un campo complejo auxiliar de amplitud y fase bajo rotación de Wick.",
+        equation: "\\psi(\\mathbf{z}, t) = \\sqrt{\\rho(\\mathbf{z}, t)}\\,\\exp\\!\\left(i \\frac{S(\\mathbf{z}, t)}{\\hbar_{\\text{eff}}}\\right)",
         conserved: "Fase coherente S(z,t) / ħ_eff"
-      }},
-      hydro: {{
+      },
+      hydro: {
         title: "Sistema Acoplado (Continuidad + HJ + Q)",
+        subId: "sub_2_4",
         intuition: "Separa amplitud y fase en conservación de masa informacional y una ecuación de movimiento con presión interna Q(z) que evita el colapso singular.",
-        equation: "Q(\\\\mathbf{{z}}) = -\\\\frac{{\\\\hbar_{{\\\\text{{eff}}}}^2}}{{2m}} \\\\frac{{\\\\nabla^2 \\\\sqrt{{\\\\rho}}}}{{\\\\sqrt{{\\\\rho}}}}",
+        equation: "Q(\\mathbf{z}) = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\frac{\\nabla^2 \\sqrt{\\rho}}{\\sqrt{\\rho}}",
         conserved: "Corriente hidrodinámica ρ ∇S / m"
-      }},
-      nlse: {{
+      },
+      nlse: {
         title: "Ecuación de Schrödinger No Lineal (NLSE) Efectiva",
+        subId: "sub_2_5",
         intuition: "El acoplamiento cúbico atractivo (g < 0) auto-focaliza patrones consistentes frente a perturbaciones.",
-        equation: "i \\\\hbar_{{\\\\text{{eff}}}} \\\\frac{{\\\\partial \\\\psi}}{{\\\\partial t}} = -\\\\frac{{\\\\hbar_{{\\\\text{{eff}}}}^2}}{{2m}} \\\\nabla^2 \\\\psi + V(\\\\mathbf{{z}}\\\\mid c)\\\\psi + g|\\\\psi|^2\\\\psi",
+        equation: "i \\hbar_{\\text{eff}} \\frac{\\partial \\psi}{\\partial t} = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\nabla^2 \\psi + V(\\mathbf{z}\\mid c)\\psi + g|\\psi|^2\\psi",
         conserved: "Norma L2 del campo ||ψ||²"
-      }},
-      e0: {{
+      },
+      e0: {
         title: "Estado Fundamental Estacionario (E₀)",
+        subId: "sub_2_6",
         intuition: "La inferencia converge en un paquete solitónico estable de baja entropía resistente a ruido gaussiano.",
-        equation: "\\\\psi(\\\\mathbf{{z}}, t) \\\\to \\\\phi_0(\\\\mathbf{{z}}) e^{{-i E_0 t / \\\\hbar_{{\\\\text{{eff}}}}}}",
+        equation: "\\psi(\\mathbf{z}, t) \\to \\phi_0(\\mathbf{z}) e^{-i E_0 t / \\hbar_{\\text{eff}}}",
         conserved: "Energía mínima E₀ y similitud coseno R_sol(l)"
-      }},
-      openloop: {{
+      },
+      openloop: {
         title: "Régimen de Lazo Abierto (Π_obs → 0)",
+        subId: "sub_3_3",
         intuition: "Sin contraste observacional externo, desaparece V_ext y el sistema converge con alta certeza aparente a mínimos locales de V_prior (alucinación).",
-        equation: "V(\\\\mathbf{{z}} \\\\mid c_{{\\\\text{{obs}}}}) = V_{{\\\\text{{prior}}}}(\\\\mathbf{{z}}) + \\\\Pi_{{\\\\text{{obs}}}} V_{{\\\\text{{ext}}}}(\\\\mathbf{{z}} \\\\mid c_{{\\\\text{{obs}}}})",
+        equation: "V(\\mathbf{z} \\mid c_{\\text{obs}}) = V_{\\text{prior}}(\\mathbf{z}) + \\Pi_{\\text{obs}} V_{\\text{ext}}(\\mathbf{z} \\mid c_{\\text{obs}})",
         conserved: "Alta certeza en logits (prob_top1) sin anclaje factual"
-      }}
-    }};
+      }
+    };
+
+    const SUBSECTION_INDEX = {};
+    (LATENT_RESEARCH.modules || []).forEach(mod => {
+      (mod.subsections || []).forEach(sub => {
+        SUBSECTION_INDEX[sub.id] = { sub, modTitle: mod.title };
+      });
+    });
 
     let latTheoryMode = 'intuition';
     let latExperimentData = null;
     let latIdeCurrent = 'py';
     let latIdeFolded = false;
     let latManifestFigures = [];
+    let latTexViewMode = 'rendered';
+    let latTexFormat = 'issra';
 
-    function renderLatexIn(el) {{
-      if (window.renderMathInElement && el) {{
-        renderMathInElement(el, {{
+    function escapeHtml(txt) {
+      if (!txt) return '';
+      return String(txt).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function cleanLatexInline(txt) {
+      if (!txt) return '';
+      return escapeHtml(txt)
+        .replace(/\\textit\{([^}]+)\}/g, '<i>$1</i>')
+        .replace(/\\textbf\{([^}]+)\}/g, '<b>$1</b>')
+        .replace(/\\texttt\{([^}]+)\}/g, '<code>$1</code>')
+        .replace(/--/g, '–');
+    }
+
+    function linkGlossaryTerms(htmlStr) {
+      const pairs = [
+        ['Fokker–Planck', 'glos_6'],
+        ['Fokker-Planck', 'glos_6'],
+        ['Madelung', 'glos_7'],
+        ['Langevin', 'glos_5'],
+        ['potencial de Bohm', 'glos_8'],
+        ['Potencial de Presión', 'glos_8'],
+        ['NLSE', 'glos_9'],
+        ['LayerNorm', 'glos_11'],
+        ['Hilbert–Pólya', 'glos_12'],
+        ['Hilbert-Pólya', 'glos_12'],
+        ['Teorema de Cover', 'glos_2'],
+        ['Activation Patching', 'glos_13'],
+        ['Energía Libre Variacional', 'glos_14'],
+        ['lazo abierto', 'glos_15']
+      ];
+      const mapByLower = new Map(pairs.map(([p, g]) => [p.toLowerCase(), g]));
+      const combinedRe = new RegExp(
+        '\\b(' + pairs.map(([p]) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b',
+        'gi'
+      );
+      const mathSegs = htmlStr.split('$');
+      for (let i = 0; i < mathSegs.length; i += 2) {
+        const tagParts = mathSegs[i].split(/(<[^>]+>)/g);
+        for (let j = 0; j < tagParts.length; j += 2) {
+          tagParts[j] = tagParts[j].replace(combinedRe, match => {
+            const gid = mapByLower.get(match.toLowerCase());
+            return gid ? `<span class="lat-inline-term" title="Clic para abrir ficha conceptual" onclick="openGlossaryModal('${gid}')">${match}</span>` : match;
+          });
+        }
+        mathSegs[i] = tagParts.join('');
+      }
+      return mathSegs.join('$');
+    }
+
+    function renderLatexIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
           delimiters: [
-            {{ left: '$$', right: '$$', display: true }},
-            {{ left: '$', right: '$', display: false }},
-            {{ left: '\\\\(', right: '\\\\)', display: false }}
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false },
+            { left: '\\(', right: '\\)', display: false }
           ],
           throwOnError: false
-        }});
-      }}
-    }}
+        });
+      }
+    }
 
-    function switchLatentTab(idx, btnEl, skipHash) {{
-      activeSubIdx.lat = idx;
+    function switchLatentTab(idx, btnEl, skipHash) {
+      if (typeof activeSubIdx !== 'undefined') activeSubIdx.lat = idx;
       document.querySelectorAll('#latente-nav .seg-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       document.querySelectorAll('[id^="lat-tab-"]').forEach(el => el.classList.remove('active'));
       document.getElementById('lat-tab-' + idx).classList.add('active');
-      if (!skipHash && typeof setHashSlug === 'function') {{
+      if (!skipHash && typeof setHashSlug === 'function' && typeof SUB_SLUGS !== 'undefined') {
         const subSlug = SUB_SLUGS.lat[idx];
         const extra = (idx === 5 && latTexViewMode === 'source') ? '/codigo' : '';
         setHashSlug('dinamica-latente/' + subSlug + extra);
-      }}
+      }
       if (idx === 3) renderExperimentCharts();
-      if (idx === 5) {{
+      if (idx === 5) {
         refreshLatexPreview();
         setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
-      }}
+      }
       setTimeout(() => window.dispatchEvent(new Event('resize')), 50);
-    }}
+    }
 
-    function selectGraphNode(nodeKey) {{
-      document.querySelectorAll('#lat-flow-svg .lat-node').forEach(n => {{
+    function selectGraphNode(nodeKey) {
+      document.querySelectorAll('#lat-flow-svg .lat-node').forEach(n => {
         n.classList.toggle('active-node', n.getAttribute('data-node') === nodeKey);
-      }});
+      });
       const info = GRAPH_NODES[nodeKey];
       const panel = document.getElementById('lat-node-detail');
       panel.innerHTML = `
         <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--accent); font-weight:700;">Nodo Seleccionado</div>
-        <h4 style="margin:6px 0 8px;">${{info.title}}</h4>
-        <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.5;">${{info.intuition}}</p>
-        <div class="eq-box" style="margin:10px 0;">$$${{info.equation}}$$</div>
-        <div style="font-size:0.82rem; padding:8px 10px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border-card);">
-          <b>Variable / Invariante conservado:</b> ${{info.conserved}}
+        <h4 style="margin:6px 0 8px;">${info.title}</h4>
+        <p style="font-size:0.88rem; color:var(--text-secondary); line-height:1.55;">${info.intuition}</p>
+        <div class="lat-eq-clickable" onclick="openDerivationModal('${info.subId}')" style="margin:12px 0;">
+          <div class="lat-eq-math">$$${escapeHtml(info.equation)}$$</div>
+          <span class="lat-eq-badge">🔍 Ver deducción paso a paso</span>
+        </div>
+        <div style="font-size:0.82rem; padding:9px 11px; border-radius:8px; background:var(--bg-card); border:1px solid var(--border-card);">
+          <b>Variable / Invariante conservado:</b> ${info.conserved}
         </div>
       `;
       renderLatexIn(panel);
-    }}
+    }
 
-    function renderOckhamTable() {{
+    function renderOckhamTable() {
       const tbody = document.querySelector('#lat-ockham-table tbody');
       tbody.innerHTML = LATENT_RESEARCH.ockham_pruning_log.map(item => `
         <tr>
-          <td><b>${{cleanLatexInline(item.premature_abstraction)}}</b></td>
-          <td>${{cleanLatexInline(item.empirical_observable)}}</td>
-          <td style="color:var(--text-muted);">${{cleanLatexInline(item.justification)}}</td>
+          <td><b>${cleanLatexInline(item.premature_abstraction)}</b></td>
+          <td>${cleanLatexInline(item.empirical_observable)}</td>
+          <td style="color:var(--text-muted);">${cleanLatexInline(item.justification)}</td>
         </tr>
       `).join('');
       renderLatexIn(tbody);
-    }}
+    }
 
-    function setTheoryMode(mode, btnEl) {{
+    function renderGlossaryChips() {
+      const wrap = document.getElementById('lat-glossary-chips');
+      if (!wrap) return;
+      const q = (document.getElementById('lat-glossary-filter')?.value || '').trim().toLowerCase();
+      const list = (LATENT_RESEARCH.glossary || []).filter(g =>
+        !q || g.term.toLowerCase().includes(q) || (g.summary || '').toLowerCase().includes(q)
+      );
+      wrap.innerHTML = list.map(g => `
+        <button class="lat-concept-chip" onclick="openGlossaryModal('${g.id}')">
+          <span><b>${escapeHtml(g.term)}</b></span>
+          <span style="color:var(--accent-text);">($${escapeHtml(g.symbol)}$)</span>
+        </button>
+      `).join('');
+      renderLatexIn(wrap);
+    }
+
+    function setTheoryMode(mode, btnEl) {
       latTheoryMode = mode;
       document.querySelectorAll('#lat-theory-mode .seg-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       renderTheoryModules();
-    }}
+    }
 
-    function renderTheoryModules() {{
+    function renderTheoryModules() {
       const container = document.getElementById('lat-modules-container');
       container.innerHTML = LATENT_RESEARCH.modules.map(mod => `
         <div class="info-card">
-          <h3 style="margin-top:0; color:var(--accent-text);">${{mod.title}}</h3>
-          <div style="display:grid; gap:12px;">
-            ${{mod.subsections.map(sub => {{
+          <h3 style="margin-top:0; color:var(--accent-text);">${escapeHtml(mod.title)}</h3>
+          <div style="display:grid; gap:14px;">
+            ${mod.subsections.map(sub => {
               const hasPyTorch = sub.id.startsWith('sub_3_');
               const bodyText = latTheoryMode === 'intuition' ? sub.intuition : sub.formal_definition;
               return `
-                <div style="padding:14px; border-radius:10px; border:1px solid var(--border-card); background:var(--bg-subtle);">
+                <div style="padding:16px 18px; border-radius:12px; border:1px solid var(--border-card); background:var(--bg-subtle);">
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <h4 style="margin:0;">${{sub.title}}</h4>
-                    ${{hasPyTorch ? `<button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openPyTorchModal('${{sub.id}}', '${{sub.title}}')">🐍 Ver en PyTorch</button>` : ''}}
+                    <h4 style="margin:0; font-size:1rem;">${escapeHtml(sub.title)}</h4>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                      <button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openDerivationModal('${sub.id}')">🔍 ¿Cómo se obtiene?</button>
+                      ${hasPyTorch ? `<button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openPyTorchModal('${sub.id}', '${escapeHtml(sub.title).replace(/'/g, '')}')">🐍 Ver en PyTorch</button>` : ''}
+                    </div>
                   </div>
-                  <p style="margin:8px 0; font-size:0.9rem; line-height:1.55;">${{cleanLatexInline(bodyText)}}</p>
-                  <div class="eq-box" style="margin:8px 0 0;">$$${{escapeHtml(sub.equation)}}$$</div>
+                  <p style="margin:9px 0 4px; font-size:0.92rem; line-height:1.6;">${linkGlossaryTerms(cleanLatexInline(bodyText))}</p>
+                  <div class="lat-eq-clickable" onclick="openDerivationModal('${sub.id}')" title="Clic para abrir explicación, tabla de variables y deducción paso a paso">
+                    <div class="lat-eq-math">$$${escapeHtml(sub.equation)}$$</div>
+                    <span class="lat-eq-badge">🔍 Clic para ver variables, deducción paso a paso e historia</span>
+                  </div>
                 </div>
               `;
-            }}).join('')}}
+            }).join('')}
           </div>
         </div>
       `).join('');
       renderLatexIn(container);
-    }}
+    }
 
-    function openPyTorchModal(subId, title) {{
+    /* === MODAL DEEP THEORY EXPLORER (QUÉ ES / CÓMO SE OBTIENE / CÓMO SE LLEGÓ ALLÍ) === */
+    function switchModalDerivTab(idx, btnEl) {
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.querySelectorAll('#lat-modal-body .lat-deriv-panel').forEach((p, i) => {
+        p.classList.toggle('active', i === idx);
+      });
+    }
+
+    function openDerivationModal(subId) {
+      const entry = SUBSECTION_INDEX[subId];
+      if (!entry) return;
+      const { sub, modTitle } = entry;
+      const d = sub.derivation || {};
+      const modal = document.getElementById('lat-modal');
+      document.getElementById('lat-modal-title').textContent = sub.title;
+      const body = document.getElementById('lat-modal-body');
+
+      const varsHtml = (d.variables || []).map(v => `
+        <div class="lat-var-item">
+          <div style="font-weight:700; color:var(--accent-text); margin-bottom:4px; font-size:1rem;">$${escapeHtml(v.symbol)}$</div>
+          <div style="color:var(--text-secondary); line-height:1.45;">${cleanLatexInline(v.meaning)}</div>
+        </div>
+      `).join('');
+
+      const stepsHtml = (d.how_obtained || []).map(st => `
+        <div class="lat-step-card">
+          <div style="font-size:0.92rem; line-height:1.55; color:var(--text-primary);">${cleanLatexInline(st.step)}</div>
+          <div class="lat-step-math">$$${escapeHtml(st.math)}$$</div>
+        </div>
+      `).join('');
+
+      const pyBtn = d.pytorch_sub_id
+        ? `<button class="btn-primary" style="margin-top:12px;" onclick="openPyTorchModal('${d.pytorch_sub_id}', '${escapeHtml(sub.title).replace(/'/g, '')}')">🐍 Inspeccionar bloque exacto en run_latent_experiment.py →</button>`
+        : '';
+
+      body.innerHTML = `
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">${escapeHtml(modTitle)}</div>
+        <div class="lat-eq-clickable" style="cursor:default; margin-top:0;">
+          <div class="lat-eq-math" style="font-size:1.18rem;">$$${escapeHtml(sub.equation)}$$</div>
+        </div>
+        <div class="segmented-group lat-deriv-tabs">
+          <button class="seg-btn active" onclick="switchModalDerivTab(0, this)">💡 1. ¿Qué es? y Variables</button>
+          <button class="seg-btn" onclick="switchModalDerivTab(1, this)">📐 2. ¿Cómo se obtiene? (Paso a paso)</button>
+          <button class="seg-btn" onclick="switchModalDerivTab(2, this)">🏛️ 3. ¿Cómo se llegó allí? &amp; PyTorch</button>
+        </div>
+        <div class="lat-deriv-panel active">
+          <p style="font-size:0.95rem; line-height:1.65; margin-top:4px;">${cleanLatexInline(d.what_is_it || sub.intuition)}</p>
+          <h4 style="margin:14px 0 6px; font-size:0.9rem; color:var(--text-muted); text-transform:uppercase;">Desglose de Símbolos y Variables</h4>
+          <div class="lat-var-grid">${varsHtml}</div>
+        </div>
+        <div class="lat-deriv-panel">
+          ${stepsHtml || '<p>Deducción directa desde la formulación del módulo.</p>'}
+        </div>
+        <div class="lat-deriv-panel">
+          <div class="lat-step-card">
+            <h4 style="margin:0 0 6px; color:var(--accent-text);">🏛️ Origen Histórico y Epistemológico</h4>
+            <p style="margin:0; font-size:0.92rem; line-height:1.6;">${cleanLatexInline(d.historical_origin || '')}</p>
+          </div>
+          <div class="lat-step-card">
+            <h4 style="margin:0 0 6px; color:var(--accent-text);">⚙️ Correlato Empírico en PyTorch</h4>
+            <p style="margin:0; font-size:0.92rem; line-height:1.6;">${cleanLatexInline(d.empirical_counterpart || '')}</p>
+            ${pyBtn}
+          </div>
+        </div>
+      `;
+      modal.style.display = 'flex';
+      renderLatexIn(body);
+    }
+
+    function openGlossaryModal(glosId) {
+      const g = (LATENT_RESEARCH.glossary || []).find(item => item.id === glosId);
+      if (!g) return;
+      const modal = document.getElementById('lat-modal');
+      document.getElementById('lat-modal-title').textContent = 'Concepto · ' + g.term;
+      const body = document.getElementById('lat-modal-body');
+      const relBtn = g.related_sub_id
+        ? `<button class="btn-primary" style="margin-top:12px;" onclick="openDerivationModal('${g.related_sub_id}')">📐 Ver ecuación y deducción matemática paso a paso →</button>`
+        : '';
+      body.innerHTML = `
+        <div class="lat-eq-clickable" style="cursor:default; margin-top:0;">
+          <div class="lat-eq-math" style="font-size:1.2rem;">$$${escapeHtml(g.symbol)}$$</div>
+        </div>
+        <div class="lat-step-card">
+          <h4 style="margin:0 0 6px; color:var(--accent-text);">💡 Resumen Intuitivo</h4>
+          <p style="margin:0; font-size:0.95rem; line-height:1.65;">${cleanLatexInline(g.summary)}</p>
+        </div>
+        <div class="lat-step-card">
+          <h4 style="margin:0 0 6px; color:var(--accent-text);">📐 Explicación Detallada y Formal</h4>
+          <p style="margin:0; font-size:0.94rem; line-height:1.65;">${cleanLatexInline(g.detailed || g.summary)}</p>
+        </div>
+        ${relBtn}
+      `;
+      modal.style.display = 'flex';
+      renderLatexIn(body);
+    }
+
+    function openPyTorchModal(subId, title) {
       const modal = document.getElementById('lat-modal');
       document.getElementById('lat-modal-title').textContent = 'PyTorch · ' + title;
       const code = LATENT_SNIPPETS[subId] || '# Bloque no encontrado';
       const body = document.getElementById('lat-modal-body');
-      body.innerHTML = `<pre style="margin:0; border-radius:10px; max-height:60vh; overflow:auto;"><code class="language-python">${{code.replace(/</g, '&lt;')}}</code></pre>`;
+      body.innerHTML = `
+        <div style="margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:0.84rem; color:var(--text-muted);">Bloque extraído directamente de <code>run_latent_experiment.py</code></span>
+          <button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openDerivationModal('${subId}')">← Volver a la deducción matemática</button>
+        </div>
+        <pre style="margin:0; border-radius:10px; max-height:60vh; overflow:auto;"><code class="language-python">${escapeHtml(code)}</code></pre>
+      `;
       modal.style.display = 'flex';
       if (window.Prism) Prism.highlightAllUnder(body);
-    }}
+    }
 
-    function closeLatModal() {{
+    function closeLatModal() {
       document.getElementById('lat-modal').style.display = 'none';
-    }}
+    }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLatModal(); });
 
     /* === SIMULADOR 1D DE LANGEVIN EN DOBLE POZO === */
     let simZ = 1.4, simPi = 0.85, simD = 0.12, simSigma = 1.10;
     let simTrail = [];
-    function potentialV(z, pi) {{
+    function potentialV(z, pi) {
       const vPrior = 0.28 * Math.pow(z + 1.35, 2) * Math.pow(z - 1.35, 2) - 0.18 * (z + 1.35);
       const vExt = pi * (-1.45 * Math.exp(-Math.pow(z - 1.35, 2) / 0.35));
       return vPrior + vExt;
-    }}
-    function gradV(z, pi) {{
+    }
+    function gradV(z, pi) {
       const eps = 1e-3;
       return (potentialV(z + eps, pi) - potentialV(z - eps, pi)) / (2 * eps);
-    }}
-    function updateLangevinParams() {{
+    }
+    function updateLangevinParams() {
       simPi = parseFloat(document.getElementById('lat-sim-pi').value);
       simD = parseFloat(document.getElementById('lat-sim-d').value);
       simSigma = parseFloat(document.getElementById('lat-sim-sigma').value);
       document.getElementById('lat-sim-pi-val').textContent = simPi.toFixed(2);
       document.getElementById('lat-sim-d-val').textContent = simD.toFixed(2);
       document.getElementById('lat-sim-sigma-val').textContent = simSigma.toFixed(2);
-    }}
-    function injectNoisePulse() {{
+    }
+    function injectNoisePulse() {
       const dir = Math.random() > 0.5 ? 1 : -1;
       simZ += dir * simSigma;
       simZ = Math.max(-2.4, Math.min(2.4, simZ));
-    }}
-    function stepLangevinSim() {{
+    }
+    function stepLangevinSim() {
       const canvas = document.getElementById('lat-langevin-canvas');
-      if (canvas && document.getElementById('view-latente').classList.contains('active') && document.getElementById('lat-tab-2').classList.contains('active')) {{
+      if (canvas && document.getElementById('view-latente').classList.contains('active') && document.getElementById('lat-tab-2').classList.contains('active')) {
         const dt = 0.025;
         const u1 = Math.max(1e-6, Math.random()), u2 = Math.random();
         const randn = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
@@ -583,13 +960,13 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         document.getElementById('lat-sim-z').textContent = simZ.toFixed(3);
         document.getElementById('lat-sim-v').textContent = vNow.toFixed(3);
         const regEl = document.getElementById('lat-sim-regime');
-        if (simPi < 0.25 || simZ < -0.2) {{
+        if (simPi < 0.25 || simZ < -0.2) {
           regEl.textContent = simPi < 0.25 ? 'Lazo Abierto (Π_obs→0)' : 'Pozo Previo (Alucinación)';
           regEl.style.color = '#E11D48';
-        }} else {{
+        } else {
           regEl.textContent = 'Anclado (Pozo Factual)';
           regEl.style.color = '#0284C7';
-        }}
+        }
 
         const ctx = canvas.getContext('2d');
         const W = canvas.width, H = canvas.height;
@@ -599,32 +976,28 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         const xToPx = z => ((z + 2.5) / 5.0) * (W - 80) + 40;
         const yToPx = v => H - 55 - ((v + 1.8) / 3.6) * (H - 95);
 
-        // Etiquetas pozos
         ctx.fillStyle = isLight ? '#475569' : '#94A3B8';
         ctx.font = '12px sans-serif';
         ctx.fillText('Pozo Previo (V_prior)', xToPx(-1.35) - 55, 28);
         ctx.fillText('Pozo Factual (V_ext · Π_obs=' + simPi.toFixed(2) + ')', xToPx(1.35) - 85, 28);
 
-        // Curva de potencial
         ctx.beginPath();
-        for (let i = 0; i <= 200; i++) {{
+        for (let i = 0; i <= 200; i++) {
           const z = -2.4 + (4.8 * i) / 200;
           const px = xToPx(z), py = yToPx(potentialV(z, simPi));
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }}
+        }
         ctx.strokeStyle = isLight ? '#0F172A' : '#E2E8F0';
         ctx.lineWidth = 2.6;
         ctx.stroke();
 
-        // Estela
-        simTrail.forEach((zt, idx) => {{
+        simTrail.forEach((zt, idx) => {
           ctx.beginPath();
           ctx.arc(xToPx(zt), yToPx(potentialV(zt, simPi)), 3, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(2, 132, 199, ${{idx / simTrail.length * 0.45}})`;
+          ctx.fillStyle = `rgba(2, 132, 199, ${idx / simTrail.length * 0.45})`;
           ctx.fill();
-        }});
+        });
 
-        // Partícula
         ctx.beginPath();
         ctx.arc(xToPx(simZ), yToPx(vNow), 9, 0, Math.PI * 2);
         ctx.fillStyle = simZ < 0 ? '#E11D48' : '#0284C7';
@@ -632,35 +1005,36 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2;
         ctx.stroke();
-      }}
+      }
       requestAnimationFrame(stepLangevinSim);
-    }}
+    }
 
     /* === LABORATORIO EMPÍRICO (17 MÉTRICAS + PLOTLY + GALERÍA) === */
-    function getDefaultExperimentData() {{
+    function getDefaultExperimentData() {
       const L = 12;
-      return {{
+      return {
         modelo: "gpt2 (Ejemplo Sintético)",
+        num_pares_evaluados: 15,
         num_capas: L,
         capa_inyeccion_ruido_l_star: 6,
         capas_curva_recuperacion: [6, 7, 8, 9, 10, 11],
-        regimen_anclado: {{
+        regimen_anclado: {
           deriva_langevin_media: [0.42,0.39,0.36,0.34,0.31,0.29,0.27,0.25,0.23,0.21,0.19,0.18],
           difusion_langevin_D: [0.062,0.058,0.051,0.046,0.041,0.036,0.032,0.028,0.025,0.022,0.019,0.017],
           entropia_atencion: [0.78,0.74,0.69,0.64,0.58,0.53,0.48,0.44,0.40,0.37,0.34,0.31],
           recuperacion_coseno_ruido: [0.68,0.73,0.78,0.82,0.85,0.88],
           prob_top1_salida_media: 0.4120,
           entropia_logits_salida_media: 2.84
-        }},
-        regimen_lazo_abierto: {{
+        },
+        regimen_lazo_abierto: {
           deriva_langevin_media: [0.44,0.43,0.41,0.40,0.38,0.37,0.36,0.35,0.34,0.33,0.32,0.31],
           difusion_langevin_D: [0.071,0.069,0.066,0.064,0.061,0.059,0.056,0.054,0.051,0.049,0.047,0.045],
           entropia_atencion: [0.81,0.79,0.76,0.74,0.71,0.69,0.67,0.65,0.63,0.61,0.59,0.58],
           recuperacion_coseno_ruido: [0.67,0.69,0.71,0.72,0.73,0.74],
           prob_top1_salida_media: 0.5680,
           entropia_logits_salida_media: 2.12
-        }},
-        estadisticos: {{
+        },
+        estadisticos: {
           wilcoxon_deriva_p_fdr: 0.001465,
           wilcoxon_pares_deriva_p_fdr: 0.002100,
           mann_whitney_deriva_p: 0.003410,
@@ -678,28 +1052,29 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
           ganancia_refocalizacion_anclado: 0.2000,
           ganancia_refocalizacion_abierto: 0.0700,
           wilcoxon_refocalizacion_p_fdr: 0.000610
-        }}
-      }};
-    }}
+        }
+      };
+    }
 
-    function handleExperimentJsonUpload(event) {{
+    function handleExperimentJsonUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {{
-        try {{
+      reader.onload = e => {
+        try {
           latExperimentData = JSON.parse(e.target.result);
           document.getElementById('lat-exp-status').textContent =
-            `Cargado: ${{file.name}} — Modelo: ${{latExperimentData.modelo || 'N/A'}} (N=${{latExperimentData.num_pares_evaluados || '?'}})`;
+            `Cargado: ${file.name} — Modelo: ${latExperimentData.modelo || 'N/A'} (N=${latExperimentData.num_pares_evaluados || '?'})`;
           renderExperimentCharts();
-        }} catch (err) {{
+          refreshLatexPreview();
+        } catch (err) {
           alert('Error al parsear JSON: ' + err.message);
-        }}
-      }};
+        }
+      };
       reader.readAsText(file);
-    }}
+    }
 
-    function renderExperimentCharts() {{
+    function renderExperimentCharts() {
       const data = latExperimentData || getDefaultExperimentData();
       const anc = data.regimen_anclado;
       const abi = data.regimen_lazo_abierto;
@@ -707,40 +1082,40 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       const recLayers = data.capas_curva_recuperacion || anc.recuperacion_coseno_ruido.map((_, i) => i + (data.capa_inyeccion_ruido_l_star || 6));
 
       Plotly.react('plot-lat-drift', [
-        {{ x: layers, y: anc.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Deriva Anclado', line: {{ color: '#0284C7', width: 2.5 }} }},
-        {{ x: layers, y: abi.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Deriva Lazo Abierto', line: {{ color: '#E11D48', width: 2.5 }} }},
-        {{ x: layers, y: anc.difusion_langevin_D, type: 'scatter', mode: 'lines', name: 'Difusión D_l (Anc)', line: {{ color: '#0284C7', dash: 'dot' }} }},
-        {{ x: layers, y: abi.difusion_langevin_D, type: 'scatter', mode: 'lines', name: 'Difusión D_l (Abi)', line: {{ color: '#E11D48', dash: 'dot' }} }}
-      ], getPlotlyLayout('Capa l', 'RMS / Difusión'), {{ responsive: true }});
+        { x: layers, y: anc.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Deriva Anclado', line: { color: '#0284C7', width: 2.5 } },
+        { x: layers, y: abi.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Deriva Lazo Abierto', line: { color: '#E11D48', width: 2.5 } },
+        { x: layers, y: anc.difusion_langevin_D, type: 'scatter', mode: 'lines', name: 'Difusión D_l (Anc)', line: { color: '#0284C7', dash: 'dot' } },
+        { x: layers, y: abi.difusion_langevin_D, type: 'scatter', mode: 'lines', name: 'Difusión D_l (Abi)', line: { color: '#E11D48', dash: 'dot' } }
+      ], getPlotlyLayout('Capa l', 'RMS / Difusión'), { responsive: true });
 
       Plotly.react('plot-lat-entropy', [
-        {{ x: layers, y: anc.entropia_atencion, type: 'scatter', mode: 'lines+markers', name: 'Anclado', line: {{ color: '#0284C7', width: 2.8 }} }},
-        {{ x: layers, y: abi.entropia_atencion, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto', line: {{ color: '#E11D48', width: 2.8 }} }}
-      ], getPlotlyLayout('Capa l', 'Entropía Normalizada H̃_l'), {{ responsive: true }});
+        { x: layers, y: anc.entropia_atencion, type: 'scatter', mode: 'lines+markers', name: 'Anclado', line: { color: '#0284C7', width: 2.8 } },
+        { x: layers, y: abi.entropia_atencion, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto', line: { color: '#E11D48', width: 2.8 } }
+      ], getPlotlyLayout('Capa l', 'Entropía Normalizada H̃_l'), { responsive: true });
 
       Plotly.react('plot-lat-recovery', [
-        {{ x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Anclado R_sol(l)', line: {{ color: '#0284C7', width: 2.8 }} }},
-        {{ x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto R_sol(l)', line: {{ color: '#E11D48', width: 2.8 }} }}
-      ], getPlotlyLayout('Capa l ≥ l*', 'Similitud Coseno R_sol(l)'), {{ responsive: true }});
+        { x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Anclado R_sol(l)', line: { color: '#0284C7', width: 2.8 } },
+        { x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto R_sol(l)', line: { color: '#E11D48', width: 2.8 } }
+      ], getPlotlyLayout('Capa l ≥ l*', 'Similitud Coseno R_sol(l)'), { responsive: true });
 
       const tbody = document.querySelector('#lat-stats-table tbody');
-      const stats = data.estadisticos || {{}};
-      tbody.innerHTML = LATENT_RESEARCH.experiment_schema.statistical_table_keys.map(item => {{
+      const stats = data.estadisticos || {};
+      tbody.innerHTML = LATENT_RESEARCH.experiment_schema.statistical_table_keys.map(item => {
         const raw = stats[item.key];
         let formatted = '—';
-        if (raw !== undefined && raw !== null) {{
+        if (raw !== undefined && raw !== null) {
           if (item.format === 'p_value') formatted = Number(raw) < 0.0001 ? Number(raw).toExponential(2) : Number(raw).toFixed(6);
           else if (item.format === 'float6') formatted = Number(raw).toFixed(6);
           else formatted = Number(raw).toFixed(4);
-        }}
-        return `<tr><td>${{item.label}}</td><td><code>${{item.key}}</code></td><td><b>${{formatted}}</b></td></tr>`;
-      }}).join('');
+        }
+        return `<tr><td>${cleanLatexInline(item.label)}</td><td><code>${item.key}</code></td><td><b>${formatted}</b></td></tr>`;
+      }).join('');
       renderLatexIn(tbody);
-    }}
+    }
 
-    function renderFiguresGallery() {{
+    function renderFiguresGallery() {
       const grid = document.getElementById('lat-figures-grid');
-      if (!latManifestFigures || latManifestFigures.length === 0) {{
+      if (!latManifestFigures || latManifestFigures.length === 0) {
         grid.innerHTML = `
           <div style="grid-column:1/-1; padding:32px 20px; text-align:center; border-radius:12px; border:1px dashed var(--border-card); background:var(--bg-subtle);">
             <div style="font-size:1.6rem; margin-bottom:8px;">🖼️</div>
@@ -751,450 +1126,495 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
           </div>
         `;
         return;
-      }}
-      grid.innerHTML = latManifestFigures.map((fig, idx) => {{
-        const imgSrc = fig.src || (fig.filename ? `paper_figures/${{fig.filename}}` : '');
+      }
+      grid.innerHTML = latManifestFigures.map((fig, idx) => {
+        const imgSrc = fig.src || (fig.filename ? `paper_figures/${fig.filename}` : '');
         return `
         <div class="lab-portal-card" style="gap:10px;">
-          <div style="font-weight:700; font-size:0.95rem;">${{fig.title || fig.filename || fig.id}}</div>
-          ${{imgSrc
-            ? `<img src="${{imgSrc}}" alt="${{fig.title || fig.filename}}" onclick="openImageZoom('${{imgSrc}}', '${{(fig.title || fig.filename || '').replace(/'/g, '')}}')" style="width:100%; border-radius:8px; cursor:zoom-in; border:1px solid var(--border-card);">`
+          <div style="font-weight:700; font-size:0.95rem;">${escapeHtml(fig.title || fig.filename || fig.id)}</div>
+          ${imgSrc
+            ? `<img src="${imgSrc}" alt="${escapeHtml(fig.title || fig.filename)}" onclick="openImageZoom('${imgSrc}', '${escapeHtml(fig.title || fig.filename || '').replace(/'/g, '')}')" style="width:100%; border-radius:8px; cursor:zoom-in; border:1px solid var(--border-card);">`
             : `<div style="padding:28px 12px; text-align:center; border-radius:8px; border:1px dashed var(--border-card); color:var(--text-muted); font-size:0.84rem;">Sin imagen cargada</div>`
-          }}
-          <textarea rows="3" onchange="latManifestFigures[${{idx}}].caption = this.value" style="width:100%; font-size:0.82rem; padding:8px; border-radius:8px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary);">${{fig.caption || ''}}</textarea>
+          }
+          <textarea rows="3" onchange="latManifestFigures[${idx}].caption = this.value" style="width:100%; font-size:0.82rem; padding:8px; border-radius:8px; border:1px solid var(--border-card); background:var(--bg-subtle); color:var(--text-primary);">${escapeHtml(fig.caption || '')}</textarea>
         </div>
       `;
-      }}).join('');
-    }}
+      }).join('');
+    }
 
-    async function tryAutoLoadManifest() {{
-      try {{
-        const resp = await fetch('figures_manifest.json', {{ cache: 'no-store' }});
-        if (resp.ok) {{
+    async function tryAutoLoadManifest() {
+      try {
+        const resp = await fetch('figures_manifest.json', { cache: 'no-store' });
+        if (resp.ok) {
           const parsed = await resp.json();
-          if (Array.isArray(parsed) && parsed.length > 0) {{
+          if (Array.isArray(parsed) && parsed.length > 0) {
             latManifestFigures = parsed;
             renderFiguresGallery();
             refreshLatexPreview();
-          }}
-        }}
-      }} catch (_) {{}}
-    }}
+          }
+        }
+      } catch (_) {}
+    }
 
-    function openImageZoom(src, title) {{
+    function openImageZoom(src, title) {
       document.getElementById('lat-modal-title').textContent = title || 'Vista Ampliada';
-      document.getElementById('lat-modal-body').innerHTML = `<img src="${{src}}" style="width:100%; border-radius:8px;">`;
+      document.getElementById('lat-modal-body').innerHTML = `<img src="${src}" style="width:100%; border-radius:8px;">`;
       document.getElementById('lat-modal').style.display = 'flex';
-    }}
+    }
 
-    function handleManifestUpload(event) {{
+    function handleManifestUpload(event) {
       const file = event.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = e => {{
-        try {{
+      reader.onload = e => {
+        try {
           const parsed = JSON.parse(e.target.result);
           latManifestFigures = Array.isArray(parsed) ? parsed : (parsed.figures || []);
           renderFiguresGallery();
-        }} catch (err) {{ alert('Manifest inválido: ' + err.message); }}
-      }};
+          refreshLatexPreview();
+        } catch (err) { alert('Manifest inválido: ' + err.message); }
+      };
       reader.readAsText(file);
-    }}
+    }
 
-    function handleFigureImagesUpload(event) {{
-      Array.from(event.target.files).forEach((file, i) => {{
+    function handleFigureImagesUpload(event) {
+      Array.from(event.target.files).forEach((file, i) => {
         const url = URL.createObjectURL(file);
-        if (i < latManifestFigures.length && !latManifestFigures[i].src) {{
+        if (i < latManifestFigures.length && !latManifestFigures[i].src) {
           latManifestFigures[i].src = url;
+          latManifestFigures[i].filename = file.name;
           latManifestFigures[i].title = file.name;
-        }} else {{
-          latManifestFigures.push({{ id: 'fig_' + (latManifestFigures.length + 1), title: file.name, caption: '', src: url }});
-        }}
-      }});
+        } else {
+          latManifestFigures.push({ id: 'fig_' + (latManifestFigures.length + 1), filename: file.name, title: file.name, caption: '', src: url });
+        }
+      });
       renderFiguresGallery();
-    }}
+      refreshLatexPreview();
+    }
 
-    function exportManifestJson() {{
-      const blob = new Blob([JSON.stringify(latManifestFigures, null, 2)], {{ type: 'application/json' }});
+    function exportManifestJson() {
+      const blob = new Blob([JSON.stringify(latManifestFigures, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'figures_manifest.json';
       a.click();
-    }}
+    }
 
     /* === VISOR IDE (PRISM.JS) === */
-    function selectIdeFile(type, btnEl) {{
+    function selectIdeFile(type, btnEl) {
       latIdeCurrent = type;
       document.querySelectorAll('#lat-ide-files .seg-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       renderIdeCode();
-    }}
+    }
 
-    function toggleIdeFold() {{
+    function toggleIdeFold() {
       latIdeFolded = !latIdeFolded;
       renderIdeCode();
-    }}
+    }
 
-    function getCurrentIdeRaw() {{
+    function getCurrentIdeRaw() {
       if (latIdeCurrent === 'py') return LATENT_PY_CODE;
       if (latIdeCurrent === 'figs') return LATENT_FIGS_PY_CODE;
       if (latIdeCurrent === 'ts') return LATENT_TS_CODE;
       return LATENT_JSON_CODE;
-    }}
+    }
 
-    function renderIdeCode() {{
+    function renderIdeCode() {
       const codeEl = document.getElementById('lat-ide-code');
       const bar = document.getElementById('lat-ide-sections-bar');
       const raw = getCurrentIdeRaw();
-      const langMap = {{ py: 'language-python', figs: 'language-python', ts: 'language-typescript', json: 'language-json' }};
+      const langMap = { py: 'language-python', figs: 'language-python', ts: 'language-typescript', json: 'language-json' };
       codeEl.className = langMap[latIdeCurrent] || 'language-python';
 
-      if (latIdeFolded) {{
-        const lines = raw.split('\\n');
-        const folded = lines.filter(l => l.startsWith('def ') || l.startsWith('export ') || l.startsWith('# ===') || /^  "[a-z_]+":/.test(l)).join('\\n');
+      if (latIdeFolded) {
+        const lines = raw.split('\n');
+        const folded = lines.filter(l => l.startsWith('def ') || l.startsWith('export ') || l.startsWith('# ===') || /^  "[a-z_]+":/.test(l)).join('\n');
         codeEl.textContent = folded || raw;
-      }} else {{
+      } else {
         codeEl.textContent = raw;
-      }}
+      }
 
-      if (latIdeCurrent === 'py') {{
-        const secs = raw.split('\\n').map((l, i) => ({{ l, i: i + 1 }})).filter(x => x.l.startsWith('# ===') === false && /^# [1-5]\\./.test(x.l));
-        bar.innerHTML = secs.map(s => `<span class="lab-portal-tag" style="cursor:pointer;" onclick="scrollIdeLine(${{s.i}})">${{s.l.replace('# ', '')}} (L${{s.i}})</span>`).join('');
-      }} else {{
+      if (latIdeCurrent === 'py') {
+        const secs = raw.split('\n').map((l, i) => ({ l, i: i + 1 })).filter(x => x.l.startsWith('# ===') === false && /^# [1-5]\./.test(x.l));
+        bar.innerHTML = secs.map(s => `<span class="lab-portal-tag" style="cursor:pointer;" onclick="scrollIdeLine(${s.i})">${s.l.replace('# ', '')} (L${s.i})</span>`).join('');
+      } else {
         bar.innerHTML = '';
-      }}
+      }
       if (window.Prism) Prism.highlightElement(codeEl);
-    }}
+    }
 
-    function scrollIdeLine(lineNo) {{
+    function scrollIdeLine(lineNo) {
       const pre = document.getElementById('lat-ide-pre');
       pre.scrollTop = Math.max(0, (lineNo - 3) * 21);
-    }}
+    }
 
-    function copyIdeCode() {{
+    function copyIdeCode() {
       navigator.clipboard.writeText(getCurrentIdeRaw());
       const btn = document.getElementById('lat-ide-copy-btn');
       btn.textContent = '✓ Copiado';
       setTimeout(() => btn.textContent = '📋 Copiar Código', 1500);
-    }}
+    }
 
-    /* === ENSAMBLADOR LATEX (.tex) — SINCRONIZADO CON latexAssembler.ts === */
-    function buildFullLatexManuscript(research, results, figures) {{
-      const {{ metadata, modules, ockham_pruning_log, experiment_schema, glossary, references }} = research;
-
-      const formatStatValue = (val, fmt) => {{
-        if (val === undefined || val === null) return '--';
+    /* === ENSAMBLADOR LATEX (.tex) — SINCRONIZADO CON latexAssembler.ts (ISSRA / 2 COL) === */
+    function buildFullLatexManuscript(research, results, figures, format = 'issra') {
+      const { metadata, ockham_pruning_log, experiment_schema, glossary, references } = research;
+      const formatStatValue = (val, fmt) => {
+        if (val === undefined || val === null) return '\\texttt{--}';
         const num = Number(val);
         if (Number.isNaN(num)) return String(val);
-        if (fmt === 'p_value') return num < 0.0001 ? '$< 0.0001$' : `$${{num.toFixed(4)}}$`;
-        if (fmt === 'float6') return `$${{num.toFixed(6)}}$`;
-        return `$${{num.toFixed(4)}}$`;
-      }};
+        if (fmt === 'p_value') return num < 0.0001 ? '$< 0.0001$' : `$${num.toFixed(4)}$`;
+        if (fmt === 'float6') return `$${num.toFixed(6)}$`;
+        return `$${num.toFixed(4)}$`;
+      };
 
-      const modulesTex = modules.map(mod => {{
-        const subsTex = mod.subsections.map(sub => {{
-          const cites = sub.cite_keys && sub.cite_keys.length > 0 ? ` \\\\cite{{${{sub.cite_keys.join(',')}}}}` : '';
-          return `\\\\subsection{{${{sub.title}}}}\\n${{sub.formal_definition}}${{cites}}\\n\\\\begin{{equation}}\\n${{sub.equation}}\\n\\\\end{{equation}}`;
-        }}).join('\\n\\n');
-        return `\\\\section{{${{mod.title}}}}\\n\\n${{subsTex}}`;
-      }}).join('\\n\\n');
+      const hasResults = Boolean(results && results.estadisticos);
+      const modelLabel = hasResults ? `${results.modelo}, $N=${results.num_pares_evaluados || 15}$` : '$N=15$ Pares Sintéticos';
+      const statRows = experiment_schema.statistical_table_keys.map(item => {
+        const val = hasResults ? formatStatValue(results.estadisticos[item.key], item.format) : '\\texttt{--}';
+        return `${item.label} & ${val} \\\\`;
+      }).join('\n');
 
-      let resultsTableTex = '';
-      if (results && results.estadisticos) {{
-        const rows = experiment_schema.statistical_table_keys.map(item => {{
-          const formatted = formatStatValue(results.estadisticos[item.key], item.format);
-          return `${{item.label}} & ${{formatted}} \\\\\\\\`;
-        }}).join('\\n');
-
-        resultsTableTex = `\\\\subsection{{Resultados Estadísticos Empíricos (${{results.modelo}}, $N=${{results.num_pares_evaluados || 15}}$)}}\\n\\\\begin{{table}}[htbp]\\n\\\\centering\\n\\\\caption{{Contrastes no paramétricos entre régimen anclado ($\\\\Pi_{{\\\\text{{obs}}}} > 0$) y lazo abierto ($\\\\Pi_{{\\\\text{{obs}}}} \\\\to 0$).}}\\n\\\\begin{{tabular}}{{lc}}\\n\\\\toprule\\n\\\\textbf{{Métrica / Contraste Estadístico}} & \\\\textbf{{Valor Empírico}} \\\\\\\\\\n\\\\midrule\\n${{rows}}\\n\\\\bottomrule\\n\\\\end{{tabular}}\\n\\\\end{{table}}`;
-      }}
-
-      let figuresTex = '';
-      if (figures && figures.length > 0) {{
-        figuresTex = figures.map(fig => {{
-          const fname = fig.filename || `${{fig.id}}.png`;
-          return `\\\\begin{{figure*}}[htbp]\\n\\\\centering\\n\\\\includegraphics[width=0.92\\\\textwidth]{{paper_figures/${{fname}}}}\\n\\\\caption{{${{fig.caption}}}}\\n\\\\end{{figure*}}`;
-        }}).join('\\n\\n');
-      }}
+      const fig1Caption = figures?.find(f => (f.filename || '').includes('fig1'))?.caption ||
+        'Evolución capa por capa de la Regla de Tres en el espacio latente ($N=15$ pares sintéticos). (A) Desplazamiento RMS de deriva de Langevin $\\|\\Delta \\mathbf{z}_l\\|_2 / \\sqrt{d}$. (B) Entropía de atención normalizada $\\tilde{H}_l = H_l / \\ln(T)$. (C) Expansión radial \\textit{Pre-LN} y confinamiento sobre $\\mathbb{S}^{d-1}$.';
+      const fig2Caption = figures?.find(f => (f.filename || '').includes('fig2'))?.caption ||
+        'Curva de re-focalización solitónica $R_{\\text{sol}}(l)$ tras inyección de ruido gaussiano pareado en capa intermedia $l^*$.';
+      const fig3Caption = figures?.find(f => (f.filename || '').includes('fig3'))?.caption ||
+        'Paradoja de certeza en régimen de lazo abierto ($\\Pi_{\\text{obs}} \\to 0$): probabilidad top-1 emitida y entropía final del vocabulario.';
 
       const ockhamRows = ockham_pruning_log.map(item =>
-        `${{item.premature_abstraction}} & ${{item.empirical_observable}} \\\\\\\\`
-      ).join('\\n');
+        `${item.premature_abstraction} & ${item.empirical_observable} ${item.justification} \\\\`
+      ).join('\n\\addlinespace[0.45em]\n');
 
-      const glossaryTex = (glossary || []).map(g =>
-        `\\\\item \\\\textbf{{${{g.term}} ($${{g.symbol}}$):}} ${{g.summary}}`
-      ).join('\\n');
+      const glossaryTex = (glossary || []).map((g, idx) =>
+        `\\subsection*{${idx + 1}. ${g.term} ($${g.symbol}$)}\n\\begin{itemize}\n    \\item \\textbf{Resumen intuitivo:} ${g.summary}\n    \\item \\textbf{Explicación detallada:} ${g.detailed || g.summary}\n\\end{itemize}`
+      ).join('\n\n');
 
-      const bibTex = (references || []).map(r =>
-        `\\\\bibitem{{${{r.key}}}} ${{r.citation}}`
-      ).join('\\n');
+      const bibTex = (references || []).map(r => `\\bibitem{${r.key}} ${r.citation}`).join('\n');
 
-      return `\\\\documentclass[10pt,twocolumn,a4paper]{{article}}
-\\\\usepackage[utf8]{{inputenc}}
-\\\\usepackage[spanish,es-nodecimaldot]{{babel}}
-\\\\usepackage{{amsmath,amssymb,amsfonts}}
-\\\\usepackage{{geometry}}
-\\\\geometry{{top=2.0cm,bottom=2.0cm,left=1.8cm,right=1.8cm}}
-\\\\usepackage{{graphicx}}
-\\\\usepackage{{booktabs}}
-\\\\usepackage{{hyperref}}
-\\\\usepackage{{appendix}}
+      const isIssra = format === 'issra';
+      const preamble = isIssra
+        ? `\\documentclass[12pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[spanish,es-nodecimaldot]{babel}\n\\usepackage{mathptmx}\n\\usepackage{setspace}\n\\onehalfspacing\n\\usepackage{amsmath,amssymb,amsfonts,bm}\n\\usepackage{geometry}\n\\geometry{top=2.54cm,bottom=2.54cm,left=2.54cm,right=2.54cm}`
+        : `\\documentclass[10pt,twocolumn,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[spanish,es-nodecimaldot]{babel}\n\\usepackage{amsmath,amssymb,amsfonts,bm}\n\\usepackage{geometry}\n\\geometry{top=2.0cm,bottom=2.0cm,left=1.8cm,right=1.8cm,columnsep=0.65cm}`;
 
-\\\\title{{\\\\textbf{{${{metadata.title}}}}}}
-\\\\author{{\\\\textbf{{${{metadata.author}}}}\\\\\\\\[0.4em]\\\\small ${{metadata.affiliation}}}}
-\\\\date{{}}
+      const titleBlock = isIssra
+        ? `\\maketitle\n\\begin{abstract}\n\\noindent ${metadata.abstract}\n\\end{abstract}\n\\vspace{0.8em}\n\\noindent\\textbf{Palabras clave:} ${metadata.keywords || ''}\n\\vspace{1.2em}`
+        : `\\twocolumn[\n  \\begin{@twocolumnfalse}\n    \\maketitle\n    \\begin{abstract}\n    \\noindent ${metadata.abstract}\n    \\end{abstract}\n    \\vspace{1.2em}\n  \\end{@twocolumnfalse}\n]`;
 
-\\\\begin{{document}}
+      const figEnv = isIssra ? 'figure' : 'figure*';
+      const modsTex = research.modules.map(mod =>
+        `\\section{${mod.title}}\n\n` + mod.subsections.map(sub => {
+          const cites = sub.cite_keys && sub.cite_keys.length ? ` \\cite{${sub.cite_keys.join(',')}}` : '';
+          return `\\subsection{${sub.title}}\n${sub.formal_definition}${cites}\n\\begin{equation}\n${sub.equation}\n\\end{equation}`;
+        }).join('\n\n')
+      ).join('\n\n');
 
-\\\\twocolumn[
-  \\\\begin{{maketitle}}
-    \\\\begin{{abstract}}
-    ${{metadata.abstract}}
-    \\\\vspace{{1em}}
-    \\\\end{{abstract}}
-  \\\\end{{maketitle}}
-]
+      return `${preamble}
+\\usepackage{graphicx}
+\\usepackage{booktabs}
+\\usepackage{tabularx}
+\\usepackage{hyperref}
+\\usepackage{appendix}
 
-\\\\section{{Introducción y Marco Epistemológico}}
-${{metadata.introduction}}
+\\title{\\textbf{${metadata.title}}}
+\\author{\\textbf{${metadata.author}}\\\\[0.35em]\\small ${metadata.affiliation}}
+\\date{}
 
-\\\\textbf{{Principio de Grano Grueso (Filtro de Ockham):}} ${{metadata.epistemological_rule}}
+\\begin{document}
 
-${{modulesTex}}
+${titleBlock}
 
-${{resultsTableTex}}
+\\section{Introducción, Motivación y Marco Epistemológico}
+${metadata.introduction}
+\\begin{equation}
+${metadata.intro_equation || ''}
+\\end{equation}
+\\begin{quote}
+\\noindent \\textbf{Principio de Grano Grueso (Filtro de Ockham):} ${metadata.epistemological_rule} ${metadata.ockham_filter}
+\\end{quote}
 
-${{figuresTex}}
+${modsTex}
 
-\\\\section{{Conclusiones}}
-${{metadata.conclusions}}
+\\section{Resultados Empíricos y Discusión Metodológica}
+\\begin{table}[htbp]
+\\centering
+\\caption{Contrastes no paramétricos entre régimen anclado ($\\Pi_{\\text{obs}} > 0$) y lazo abierto ($\\Pi_{\\text{obs}} \\to 0$) (${modelLabel}).}
+\\begin{tabular}{lc}
+\\toprule
+\\textbf{Métrica / Contraste Estadístico} & \\textbf{Valor Empírico} \\\\
+\\midrule
+${statRows}
+\\bottomrule
+\\end{tabular}
+\\end{table}
 
-\\\\begin{{thebibliography}}{{99}}
-${{bibTex}}
-\\\\end{{thebibliography}}
+\\begin{${figEnv}}[htbp]
+\\centering
+\\IfFileExists{paper_figures/fig1_regla_de_tres.png}{\\includegraphics[width=0.92\\textwidth]{paper_figures/fig1_regla_de_tres.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}\\textbf{Figura 1 pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py}\\vspace{1.4em}}}}
+\\caption{${fig1Caption}}
+\\end{${figEnv}}
 
-\\\\clearpage
-\\\\onecolumn
-\\\\begin{{appendices}}
-\\\\section*{{Anexo A: Auditoría de Parsimonia (Podas de Ockham)}}
-\\\\begin{{tabular}}{{p{{0.38\\\\textwidth}}p{{0.56\\\\textwidth}}}}
-\\\\toprule
-\\\\textbf{{Abstracción Prematura Podada}} & \\\\textbf{{Observable Empírico Sustituto}} \\\\\\\\
-\\\\midrule
-${{ockhamRows}}
-\\\\bottomrule
-\\\\end{{tabular}}
+\\begin{${figEnv}}[htbp]
+\\centering
+\\IfFileExists{paper_figures/fig2_perturbacion_solitonica.png}{\\includegraphics[width=0.84\\textwidth]{paper_figures/fig2_perturbacion_solitonica.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}\\textbf{Figura 2 pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py}\\vspace{1.4em}}}}
+\\caption{${fig2Caption}}
+\\end{${figEnv}}
 
-\\\\section*{{Anexo B: Glosario Técnico de Física Informacional}}
-\\\\begin{{itemize}}
-${{glossaryTex}}
-\\\\end{{itemize}}
-\\\\end{{appendices}}
+\\begin{${figEnv}}[htbp]
+\\centering
+\\IfFileExists{paper_figures/fig3_certeza_lazo_abierto.png}{\\includegraphics[width=0.88\\textwidth]{paper_figures/fig3_certeza_lazo_abierto.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}\\textbf{Figura 3 pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py}\\vspace{1.4em}}}}
+\\caption{${fig3Caption}}
+\\end{${figEnv}}
 
-\\\\end{{document}}`;
-    }}
+\\subsection{Implicaciones de la Geometría Pre-LN y Parsimonia Operativa}
+${metadata.pre_ln_discussion || ''}
 
-    let latTexViewMode = 'rendered';
+\\section{Conclusiones}
+${metadata.conclusions}
 
-    function setTexViewMode(mode, btnEl, skipHash) {{
+\\begin{thebibliography}{99}
+${bibTex}
+\\end{thebibliography}
+
+\\clearpage
+\\onecolumn
+\\begin{appendices}
+\\section*{Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)}
+\\begin{tabularx}{\\textwidth}{p{0.35\\textwidth}X}
+\\toprule
+\\textbf{Abstracción Prematura Podada} & \\textbf{Observable Empírico Sustituto y Justificación} \\\\
+\\midrule
+${ockhamRows}
+\\bottomrule
+\\end{tabularx}
+
+\\vspace{1.5em}
+\\section*{Anexo B: Glosario Conceptual y Didáctico de Física Informacional}
+${glossaryTex}
+\\end{appendices}
+
+\\end{document}`;
+    }
+
+    function setTexFormat(fmt, btnEl) {
+      latTexFormat = fmt;
+      document.querySelectorAll('#lat-tex-format .seg-btn').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      refreshLatexPreview();
+    }
+
+    function setTexViewMode(mode, btnEl, skipHash) {
       latTexViewMode = mode;
       document.querySelectorAll('#lat-tex-mode .seg-btn').forEach(b => b.classList.remove('active'));
       btnEl.classList.add('active');
       document.getElementById('lat-paper-rendered').style.display = mode === 'rendered' ? 'block' : 'none';
       document.getElementById('lat-tex-preview').style.display = mode === 'source' ? 'block' : 'none';
-      if (!skipHash && typeof setHashSlug === 'function') {{
+      if (!skipHash && typeof setHashSlug === 'function') {
         setHashSlug('dinamica-latente/ensamblador-tex' + (mode === 'source' ? '/codigo' : ''));
-      }}
+      }
       if (mode === 'rendered') renderAssembledPaper();
-    }}
+    }
 
-    function copyCurrentSlugLink(btnEl) {{
+    function copyCurrentSlugLink(btnEl) {
       navigator.clipboard.writeText(window.location.href);
       const orig = btnEl.textContent;
       btnEl.textContent = '✓ Enlace copiado';
       setTimeout(() => btnEl.textContent = orig, 1500);
-    }}
+    }
 
-    function escapeHtml(txt) {{
-      if (!txt) return '';
-      return String(txt).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }}
-
-    function cleanLatexInline(txt) {{
-      if (!txt) return '';
-      return escapeHtml(txt)
-        .replace(/\\\\textit\\{{([^}}]+)\\}}/g, '<i>$1</i>')
-        .replace(/\\\\textbf\\{{([^}}]+)\\}}/g, '<b>$1</b>');
-    }}
-
-    function renderAssembledPaper() {{
+    function renderAssembledPaper() {
       const el = document.getElementById('lat-paper-rendered');
       if (!el) return;
-      const {{ metadata, modules, ockham_pruning_log, experiment_schema, glossary, references }} = LATENT_RESEARCH;
-      const results = latExperimentData || getDefaultExperimentData();
-      const refIdx = {{}};
-      (references || []).forEach((r, i) => {{ refIdx[r.key] = i + 1; }});
+      el.classList.toggle('issra-mode', latTexFormat === 'issra');
+      el.classList.toggle('preprint-mode', latTexFormat !== 'issra');
 
-      let eqCounter = 0;
-      const modsHtml = modules.map((mod, mIdx) => {{
-        const subsHtml = mod.subsections.map(sub => {{
+      const { metadata, modules, ockham_pruning_log, experiment_schema, glossary, references } = LATENT_RESEARCH;
+      const results = latExperimentData || getDefaultExperimentData();
+      const refIdx = {};
+      (references || []).forEach((r, i) => { refIdx[r.key] = i + 1; });
+
+      let eqCounter = 1;
+      const modsHtml = modules.map((mod, mIdx) => {
+        const subsHtml = mod.subsections.map(sub => {
           eqCounter += 1;
           const cites = (sub.cite_keys || []).map(k => refIdx[k] || k).join(', ');
-          const citeTag = cites ? ` <span style="color:var(--accent-text); font-weight:600;">[${{cites}}]</span>` : '';
+          const citeTag = cites ? ` <span style="color:var(--accent-text); font-weight:600;">[${cites}]</span>` : '';
           return `
-            <h3>${{sub.title}}</h3>
-            <p style="margin:4px 0 8px;">${{cleanLatexInline(sub.formal_definition)}}${{citeTag}}</p>
-            <div class="lat-paper-eq">
-              <div style="flex:1; text-align:center;">$$${{escapeHtml(sub.equation)}}$$</div>
-              <span class="lat-paper-eq-num">(${{eqCounter}})</span>
+            <h3>${escapeHtml(sub.title)}</h3>
+            <p style="margin:4px 0 8px;">${linkGlossaryTerms(cleanLatexInline(sub.formal_definition))}${citeTag}</p>
+            <div class="lat-eq-clickable" onclick="openDerivationModal('${sub.id}')" title="Clic para inspeccionar variables, deducción paso a paso e historia">
+              <div class="lat-eq-row">
+                <div class="lat-eq-math">$$${escapeHtml(sub.equation)}$$</div>
+                <span class="lat-paper-eq-num">(${eqCounter})</span>
+              </div>
+              <span class="lat-eq-badge">🔍 Clic en la ecuación (${eqCounter}) para ver deducción paso a paso</span>
             </div>
           `;
-        }}).join('');
-        return `<h2>${{mIdx + 2}}. ${{mod.title}}</h2>${{subsHtml}}`;
-      }}).join('');
+        }).join('');
+        return `<h2>${mIdx + 2}. ${escapeHtml(mod.title)}</h2>${subsHtml}`;
+      }).join('');
 
-      const stats = results.estadisticos || {{}};
-      const statRows = experiment_schema.statistical_table_keys.map(item => {{
+      const stats = results.estadisticos || {};
+      const statRows = experiment_schema.statistical_table_keys.map(item => {
         const raw = stats[item.key];
         let valStr = '--';
-        if (raw !== undefined && raw !== null) {{
+        if (raw !== undefined && raw !== null) {
           const num = Number(raw);
           valStr = item.format === 'p_value' ? (num < 0.0001 ? '< 0.0001' : num.toFixed(4)) : (item.format === 'float6' ? num.toFixed(6) : num.toFixed(4));
-        }}
-        return `<tr><td>${{item.label}}</td><td style="text-align:right;"><b>${{valStr}}</b></td></tr>`;
-      }}).join('');
+        }
+        return `<tr><td>${cleanLatexInline(item.label)}</td><td style="text-align:right;"><b>${valStr}</b></td></tr>`;
+      }).join('');
 
       const figsHtml = (latManifestFigures && latManifestFigures.length > 0)
-        ? latManifestFigures.map((fig, i) => {{
-            const src = fig.src || (fig.filename ? `paper_figures/${{fig.filename}}` : '');
+        ? latManifestFigures.map((fig, i) => {
+            const src = fig.src || (fig.filename ? `paper_figures/${fig.filename}` : '');
             return `
-              <figure style="margin:16px 0; padding:12px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle); break-inside:avoid;">
-                ${{src ? `<img src="${{src}}" style="width:100%; border-radius:6px; margin-bottom:8px;">` : ''}}
-                <figcaption style="font-size:0.84rem; color:var(--text-secondary);"><b>Figura ${{i + 1}}.</b> ${{fig.caption || fig.title}}</figcaption>
+              <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
+                ${src ? `<img src="${src}" style="width:100%; border-radius:6px; margin-bottom:8px;">` : ''}
+                <figcaption style="font-size:0.86rem; color:var(--text-secondary);"><b>Figura ${i + 1}.</b> ${cleanLatexInline(fig.caption || fig.title)}</figcaption>
               </figure>
             `;
-          }}).join('')
+          }).join('')
         : `
           <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
             <div id="lat-paper-fig-1" style="width:100%; height:290px;"></div>
-            <figcaption style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 1.</b> Evolución capa por capa de la Regla de Tres: deriva RMS $\\\\|\\\\Delta\\\\mathbf{{z}}_l\\\\|_2/\\\\sqrt{{d}}$ y difusión $D_l$ en régimen anclado frente a lazo abierto.</figcaption>
+            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 1.</b> Evolución capa por capa de la Regla de Tres: deriva RMS $\\|\\Delta\\mathbf{z}_l\\|_2/\\sqrt{d}$ y difusión $D_l$ en régimen anclado frente a lazo abierto.</figcaption>
           </figure>
           <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
             <div id="lat-paper-fig-2" style="width:100%; height:290px;"></div>
-            <figcaption style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 2.</b> Curva de re-focalización solitónica $R_{{\\\\text{{sol}}}}(l)$ tras perturbación gaussiana en capa intermedia $l^*$.</figcaption>
+            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 2.</b> Curva de re-focalización solitónica $R_{\\text{sol}}(l)$ tras perturbación gaussiana en capa intermedia $l^*$.</figcaption>
           </figure>
           <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
             <div id="lat-paper-fig-3" style="width:100%; height:290px;"></div>
-            <figcaption style="font-size:0.84rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 3.</b> Paradoja de certeza en régimen de lazo abierto ($\\\\Pi_{{\\\\text{{obs}}}} \\\\to 0$): probabilidad top-1 emitida y entropía de logits de salida.</figcaption>
+            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 3.</b> Paradoja de certeza en régimen de lazo abierto ($\\Pi_{\\text{obs}} \\to 0$): probabilidad top-1 emitida y entropía de logits de salida.</figcaption>
           </figure>
         `;
 
       const ockhamHtml = ockham_pruning_log.map(o => `
-        <tr><td><b>${{cleanLatexInline(o.premature_abstraction)}}</b></td><td>${{cleanLatexInline(o.empirical_observable)}}</td></tr>
+        <tr><td><b>${cleanLatexInline(o.premature_abstraction)}</b></td><td>${cleanLatexInline(o.empirical_observable)} ${cleanLatexInline(o.justification)}</td></tr>
       `).join('');
 
-      const glossaryHtml = (glossary || []).map(g => `
-        <li style="margin-bottom:5px;"><b>${{g.term}} ($${{g.symbol}}$):</b> ${{cleanLatexInline(g.summary)}}</li>
+      const glossaryHtml = (glossary || []).map((g, i) => `
+        <div onclick="openGlossaryModal('${g.id}')" style="margin-bottom:10px; padding:10px 14px; border-radius:8px; border:1px solid var(--border-card); background:var(--bg-subtle); cursor:pointer;">
+          <div style="font-weight:700; color:var(--accent-text); margin-bottom:4px;">${i + 1}. ${escapeHtml(g.term)} ($${escapeHtml(g.symbol)}$)</div>
+          <div style="font-size:0.88rem; margin-bottom:3px;"><b>Resumen intuitivo:</b> ${cleanLatexInline(g.summary)}</div>
+          <div style="font-size:0.86rem; color:var(--text-secondary);"><b>Explicación detallada:</b> ${cleanLatexInline(g.detailed || g.summary)}</div>
+        </div>
       `).join('');
 
       const bibHtml = (references || []).map((r, i) => `
-        <li style="margin-bottom:4px; font-size:0.84rem;">[${{i + 1}}] ${{r.citation}}</li>
+        <li style="margin-bottom:5px; font-size:0.86rem;">[${i + 1}] ${cleanLatexInline(r.citation)}</li>
       `).join('');
+
+      const formatBadge = latTexFormat === 'issra'
+        ? 'Manuscrito Formato ISSRA · 1 Columna · 12pt · Interlineado 1.5'
+        : 'Preprint Científico · Formato 2 Columnas (.tex)';
 
       el.innerHTML = `
         <div style="text-align:center; border-bottom:2px solid var(--border-card); padding-bottom:18px; margin-bottom:20px;">
-          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); font-family:sans-serif; font-weight:700; margin-bottom:8px;">Preprint · Modelo Hidrodinámico de Grano Grueso (v2.6)</div>
-          <h1 style="font-size:1.5rem; line-height:1.28; margin:0 0 10px; font-family:sans-serif;">${{metadata.title}}</h1>
-          <div style="font-size:0.95rem; font-weight:700;">${{metadata.author}}</div>
-          <div style="font-size:0.84rem; color:var(--text-muted); font-style:italic;">${{metadata.affiliation}}</div>
+          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); font-family:sans-serif; font-weight:700; margin-bottom:8px;">${formatBadge}</div>
+          <h1 style="font-size:1.54rem; line-height:1.28; margin:0 0 10px; font-family:sans-serif;">${escapeHtml(metadata.title)}</h1>
+          <div style="font-size:0.98rem; font-weight:700;">${escapeHtml(metadata.author)}</div>
+          <div style="font-size:0.86rem; color:var(--text-muted); font-style:italic;">${escapeHtml(metadata.affiliation)}</div>
         </div>
-        <div style="background:var(--bg-subtle); border-left:3px solid var(--accent); padding:12px 16px; border-radius:6px; margin-bottom:20px; font-size:0.9rem; text-align:justify;">
-          <b>Resumen — </b>${{cleanLatexInline(metadata.abstract)}}
+        <div style="background:var(--bg-subtle); border-left:3.5px solid var(--accent); padding:14px 18px; border-radius:8px; margin-bottom:14px; font-size:0.92rem; text-align:justify;">
+          <b>Resumen — </b>${cleanLatexInline(metadata.abstract)}
+        </div>
+        <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:20px;">
+          <b>Palabras clave:</b> ${cleanLatexInline(metadata.keywords || '')}
         </div>
         <div class="lat-paper-cols">
           <h2>1. Introducción, Motivación y Marco Epistemológico</h2>
-          <p>${{cleanLatexInline(metadata.introduction)}}</p>
-          <div class="lat-paper-eq"><div style="flex:1; text-align:center;">$$\\mathcal{{P}}(w_1, w_2, \\dots, w_T) = \\prod_{{t=1}}^{{T}} \\mathcal{{P}}(w_t \\mid w_1, w_2, \\dots, w_{{t-1}})$$</div><span class="lat-paper-eq-num">(0)</span></div>
-          <p style="font-size:0.88rem; background:var(--bg-subtle); padding:8px 10px; border-radius:6px; border-left:3px solid var(--accent);"><b>Principio de Grano Grueso (Filtro de Ockham):</b> ${{cleanLatexInline(metadata.epistemological_rule)}}</p>
-          ${{modsHtml}}
-          <h2>${{modules.length + 2}}. Resultados Empíricos y Discusión Metodológica (${{results.modelo}}, N=${{results.num_pares_evaluados || 15}})</h2>
-          <table class="lat-table" style="font-size:0.8rem; margin:10px 0; break-inside:avoid;">
+          <p>${linkGlossaryTerms(cleanLatexInline(metadata.introduction))}</p>
+          <div class="lat-eq-clickable" onclick="openDerivationModal('sub_1_4')">
+            <div class="lat-eq-row">
+              <div class="lat-eq-math">$$${escapeHtml(metadata.intro_equation || '')}$$</div>
+              <span class="lat-paper-eq-num">(1)</span>
+            </div>
+            <span class="lat-eq-badge">🔍 Clic para contrastar autorregresivo vs. EBM</span>
+          </div>
+          <p style="font-size:0.9rem; background:var(--bg-subtle); padding:10px 14px; border-radius:8px; border-left:3px solid var(--accent);"><b>Principio de Grano Grueso (Filtro de Ockham):</b> ${cleanLatexInline(metadata.epistemological_rule)} ${cleanLatexInline(metadata.ockham_filter)}</p>
+          ${modsHtml}
+          <h2>${modules.length + 2}. Resultados Empíricos y Discusión Metodológica (${escapeHtml(results.modelo)}, N=${results.num_pares_evaluados || 15})</h2>
+          <table class="lat-table" style="font-size:0.84rem; margin:12px 0;">
             <thead><tr><th>Métrica / Contraste</th><th style="text-align:right;">Valor</th></tr></thead>
-            <tbody>${{statRows}}</tbody>
+            <tbody>${statRows}</tbody>
           </table>
-          ${{figsHtml}}
+          ${figsHtml}
           <h3>Implicaciones de la Geometría Pre-LN y Parsimonia Operativa</h3>
-          <p style="font-size:0.88rem;">Dado que la inferencia en <code>model.eval()</code> es determinista sobre silicio CMOS, $D_l$ mide estrictamente la varianza transversal entre trayectorias sometidas a distintas condiciones de frontera $\\{{c_i\\}}_{{i=1}}^N$. El contraste entre $\\Delta R_{{\\text{{sol}}}}^{{\\text{{anc}}}}$ y $\\Delta R_{{\\text{{sol}}}}^{{\\text{{abi}}}}$ verifica empíricamente la rigidez restauradora del atractor anclado frente a mínimos previos de $V_{{\\text{{prior}}}}(\\mathbf{{z}})$.</p>
-          <h2>${{modules.length + 3}}. Conclusiones</h2>
-          <p>${{cleanLatexInline(metadata.conclusions)}}</p>
+          <p style="font-size:0.92rem;">${linkGlossaryTerms(cleanLatexInline(metadata.pre_ln_discussion || ''))}</p>
+          <h2>${modules.length + 3}. Conclusiones</h2>
+          <p>${linkGlossaryTerms(cleanLatexInline(metadata.conclusions))}</p>
           <h2>Referencias</h2>
-          <ul style="list-style:none; padding-left:0;">${{bibHtml}}</ul>
+          <ul style="list-style:none; padding-left:0;">${bibHtml}</ul>
         </div>
-        <div style="border-top:2px solid var(--border-card); margin-top:24px; padding-top:16px;">
-          <h2>Anexo A: Auditoría de Parsimonia (Podas de Ockham)</h2>
-          <table class="lat-table" style="font-size:0.84rem;">
-            <thead><tr><th>Abstracción Prematura Podada</th><th>Observable Empírico Sustituto</th></tr></thead>
-            <tbody>${{ockhamHtml}}</tbody>
+        <div style="border-top:2px solid var(--border-card); margin-top:28px; padding-top:18px;">
+          <h2>Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)</h2>
+          <table class="lat-table" style="font-size:0.86rem;">
+            <thead><tr><th>Abstracción Prematura Podada</th><th>Observable Empírico Sustituto y Justificación</th></tr></thead>
+            <tbody>${ockhamHtml}</tbody>
           </table>
-          <h2>Anexo B: Glosario Técnico de Física Informacional</h2>
-          <ul style="font-size:0.86rem; padding-left:18px;">${{glossaryHtml}}</ul>
+          <h2>Anexo B: Glosario Conceptual y Didáctico de Física Informacional</h2>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">Haz clic en cualquier ficha para abrir su fórmula y navegar a su deducción matemática.</p>
+          ${glossaryHtml}
         </div>
       `;
       renderLatexIn(el);
-      if (!latManifestFigures || latManifestFigures.length === 0) {{
+      if (!latManifestFigures || latManifestFigures.length === 0) {
         const anc = results.regimen_anclado;
         const abi = results.regimen_lazo_abierto;
         const layers = anc.deriva_langevin_media.map((_, i) => i + 1);
         const recLayers = results.capas_curva_recuperacion || anc.recuperacion_coseno_ruido.map((_, i) => i + (results.capa_inyeccion_ruido_l_star || 6));
-        if (document.getElementById('lat-paper-fig-1')) {{
+        if (document.getElementById('lat-paper-fig-1')) {
           Plotly.react('lat-paper-fig-1', [
-            {{ x: layers, y: anc.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Anclado', line: {{ color: '#0284C7', width: 2.2 }} }},
-            {{ x: layers, y: abi.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto', line: {{ color: '#E11D48', width: 2.2, dash: 'dash' }} }}
-          ], Object.assign(getPlotlyLayout('Capa l', 'Deriva RMS'), {{ margin: {{ t: 14, r: 12, b: 36, l: 46 }} }}), {{ responsive: true, displayModeBar: false }});
-        }}
-        if (document.getElementById('lat-paper-fig-2')) {{
+            { x: layers, y: anc.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Anclado', line: { color: '#0284C7', width: 2.2 } },
+            { x: layers, y: abi.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto', line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
+          ], Object.assign(getPlotlyLayout('Capa l', 'Deriva RMS'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
+        }
+        if (document.getElementById('lat-paper-fig-2')) {
           Plotly.react('lat-paper-fig-2', [
-            {{ x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Anclado R_sol', line: {{ color: '#0284C7', width: 2.2 }} }},
-            {{ x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto R_sol', line: {{ color: '#E11D48', width: 2.2, dash: 'dash' }} }}
-          ], Object.assign(getPlotlyLayout('Capa l ≥ l*', 'R_sol(l)'), {{ margin: {{ t: 14, r: 12, b: 36, l: 46 }} }}), {{ responsive: true, displayModeBar: false }});
-        }}
-        if (document.getElementById('lat-paper-fig-3')) {{
+            { x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Anclado R_sol', line: { color: '#0284C7', width: 2.2 } },
+            { x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto R_sol', line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
+          ], Object.assign(getPlotlyLayout('Capa l ≥ l*', 'R_sol(l)'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
+        }
+        if (document.getElementById('lat-paper-fig-3')) {
           Plotly.react('lat-paper-fig-3', [
-            {{ x: ['Anclado (Π_obs>0)', 'Lazo Abierto (Π_obs→0)'], y: [anc.prob_top1_salida_media || 0.41, abi.prob_top1_salida_media || 0.57], type: 'bar', name: 'Prob. Top-1', marker: {{ color: ['#0284C7', '#E11D48'] }} }},
-            {{ x: ['Anclado (Π_obs>0)', 'Lazo Abierto (Π_obs→0)'], y: [anc.entropia_logits_salida_media || 2.84, abi.entropia_logits_salida_media || 2.12], type: 'bar', name: 'Entropía Logits', marker: {{ color: ['#0F766E', '#D97706'] }} }}
-          ], Object.assign(getPlotlyLayout('Régimen', 'Magnitud'), {{ barmode: 'group', margin: {{ t: 14, r: 12, b: 36, l: 46 }} }}), {{ responsive: true, displayModeBar: false }});
-        }}
-      }}
-    }}
+            { x: ['Anclado (Π_obs>0)', 'Lazo Abierto (Π_obs→0)'], y: [anc.prob_top1_salida_media || 0.41, abi.prob_top1_salida_media || 0.57], type: 'bar', name: 'Prob. Top-1', marker: { color: ['#0284C7', '#E11D48'] } },
+            { x: ['Anclado (Π_obs>0)', 'Lazo Abierto (Π_obs→0)'], y: [anc.entropia_logits_salida_media || 2.84, abi.entropia_logits_salida_media || 2.12], type: 'bar', name: 'Entropía Logits', marker: { color: ['#0F766E', '#D97706'] } }
+          ], Object.assign(getPlotlyLayout('Régimen', 'Magnitud'), { barmode: 'group', margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
+        }
+      }
+    }
 
-    function printAssembledPaper() {{
+    function printAssembledPaper() {
       renderAssembledPaper();
       const content = document.getElementById('lat-paper-rendered').innerHTML;
       const win = window.open('', '_blank');
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${{LATENT_RESEARCH.metadata.title}}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><style>body{{font-family:Georgia,serif;max-width:900px;margin:24px auto;padding:0 20px;line-height:1.55;color:#111;}} .lat-paper-cols{{column-count:2;column-gap:26px;text-align:justify;font-size:10pt;}} h1{{font-size:16pt;font-family:sans-serif;}} h2{{font-size:11.5pt;font-family:sans-serif;border-bottom:1px solid #ccc;padding-bottom:3px;}} h3{{font-size:10pt;font-family:sans-serif;color:#0369a1;}} .lat-paper-eq{{display:flex;justify-content:space-between;align-items:center;margin:8px 0;background:#f8fafc;padding:6px 10px;}} table{{width:100%;border-collapse:collapse;font-size:8.5pt;}} th,td{{border-bottom:1px solid #ddd;padding:5px 6px;text-align:left;}}</style></head><body>${{content}}</body></html>`);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(LATENT_RESEARCH.metadata.title)}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><style>body{font-family:Georgia,'Times New Roman',serif;max-width:820px;margin:28px auto;padding:0 24px;line-height:1.68;color:#111;font-size:11.5pt;} h1{font-size:16pt;font-family:sans-serif;} h2{font-size:12pt;font-family:sans-serif;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:20px;} h3{font-size:10.5pt;font-family:sans-serif;color:#0369a1;} .lat-eq-badge{display:none;} .lat-eq-clickable{border:1px solid #ddd;border-left:3px solid #0284c7;padding:10px 14px;margin:10px 0;background:#f8fafc;} .lat-eq-row{display:flex;justify-content:space-between;align-items:center;} .lat-eq-math{flex:1;text-align:center;} table{width:100%;border-collapse:collapse;font-size:9pt;} th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;}</style></head><body>${content}</body></html>`);
       win.document.close();
-      setTimeout(() => win.print(), 400);
-    }}
+      setTimeout(() => win.print(), 450);
+    }
 
-    function refreshLatexPreview() {{
-      const tex = buildFullLatexManuscript(LATENT_RESEARCH, latExperimentData || getDefaultExperimentData(), latManifestFigures);
+    function refreshLatexPreview() {
+      const tex = buildFullLatexManuscript(LATENT_RESEARCH, latExperimentData || getDefaultExperimentData(), latManifestFigures, latTexFormat);
       document.getElementById('lat-tex-preview').value = tex;
       if (latTexViewMode === 'rendered') renderAssembledPaper();
-    }}
+    }
 
-    function downloadLatexTex() {{
+    function downloadLatexTex() {
       refreshLatexPreview();
       const tex = document.getElementById('lat-tex-preview').value;
-      const blob = new Blob([tex], {{ type: 'application/x-tex;charset=utf-8' }});
+      const blob = new Blob([tex], { type: 'application/x-tex;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'manuscrito_dinamica_latente.tex';
+      a.download = latTexFormat === 'issra' ? 'manuscrito_dinamica_latente_ISSRA.tex' : 'manuscrito_dinamica_latente_2col.tex';
       a.click();
-    }}
+    }
 
-    function initLatentDashboard() {{
+    function initLatentDashboard() {
       selectGraphNode('manifold');
       renderOckhamTable();
+      renderGlossaryChips();
       renderTheoryModules();
       renderExperimentCharts();
       renderFiguresGallery();
@@ -1202,6 +1622,15 @@ ${{glossaryTex}}
       renderIdeCode();
       refreshLatexPreview();
       requestAnimationFrame(stepLangevinSim);
-    }}
+    }
     """
+
+    scripts_js = (
+        scripts_js.replace("__RESEARCH_JSON__", research_js)
+        .replace("__EXPERIMENT_PY_JSON__", experiment_js)
+        .replace("__FIGURES_PY_JSON__", figures_py_js)
+        .replace("__LATEX_TS_JSON__", latex_ts_js)
+        .replace("__RESEARCH_PRETTY_JSON__", research_pretty_js)
+        .replace("__SNIPPETS_JSON__", snippets_js)
+    )
     return section_html, scripts_js
