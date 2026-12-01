@@ -13,6 +13,7 @@ from components_fisica import (
     get_propagator_sim_html,
 )
 from latent_dynamics_module import get_latent_dynamics_assets
+from statistics_methods_module import get_statistics_methods_assets
 from historical_milestones_data import HISTORICAL_ERAS, HISTORICAL_MILESTONES
 
 
@@ -36,7 +37,7 @@ index_html = """<!DOCTYPE html>
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>SYNTHESIS LAB · Instituto de Física Teórica & Gemelo Digital</title>
+  <title>KNOWLEDGE LAB · Física Teórica, Estadística & Métodos</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -512,13 +513,18 @@ index_html = """<!DOCTYPE html>
       gap: 26px;
       align-items: start;
     }}
-    .two-col-equal {{
+    .two-col-equal, .grid-2 {{
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
     }}
+    .grid-3 {{
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }}
     @media (max-width: 900px) {{
-      .two-col-grid, .two-col-equal {{ grid-template-columns: 1fr; }}
+      .two-col-grid, .two-col-equal, .grid-2, .grid-3 {{ grid-template-columns: 1fr; }}
     }}
 
     /* CARDS & BOXES */
@@ -918,8 +924,8 @@ index_html = """<!DOCTYPE html>
     <!-- CABECERA SUPERIOR + SELECTOR DE TEMA -->
     <header class="top-header">
       <div class="brand">
-        <span class="brand-logo">SYNTHESIS LAB</span>
-        <span class="brand-sub">· INSTITUTO DE FÍSICA TEÓRICA</span>
+        <span class="brand-logo">KNOWLEDGE LAB</span>
+        <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div class="segmented-group" id="theme-switcher">
@@ -939,6 +945,7 @@ index_html = """<!DOCTYPE html>
         <button class="seg-btn" data-div="informacional" onclick="switchDivision('informacional')">🌐 3. Campos Informacionales</button>
         <button class="seg-btn" data-div="fundamental" onclick="switchDivision('fundamental')">⚛️ 4. Física Fundamental</button>
         <button class="seg-btn" data-div="latente" onclick="switchDivision('latente')">🧠 5. Dinámica Latente</button>
+        <button class="seg-btn" data-div="estadistica" onclick="switchDivision('estadistica')">📊 6. Estadística & Métodos</button>
       </div>
     </div>
 
@@ -1618,6 +1625,7 @@ index_html = """<!DOCTYPE html>
     </section>
 
     __LATENT_SECTION_HTML__
+    __STATS_SECTION_HTML__
   </div>
 
   <script>
@@ -1896,6 +1904,7 @@ index_html = """<!DOCTYPE html>
       renderBioCharts();
       renderInfoCharts();
       renderExperimentCharts();
+      renderStatsCharts();
       const prismCss = document.getElementById('prism-theme-css');
       if (prismCss) {{
         prismCss.href = theme === 'light'
@@ -1975,7 +1984,8 @@ index_html = """<!DOCTYPE html>
       bioacustica: 'bioacustica',
       informacional: 'campos-informacionales',
       fundamental: 'fisica-fundamental',
-      latente: 'dinamica-latente'
+      latente: 'dinamica-latente',
+      estadistica: 'estadistica-y-metodos'
     }};
     const SLUG_TO_DIV = Object.fromEntries(Object.entries(DIV_SLUGS).map(([k, v]) => [v, k]));
     const SUB_SLUGS = {{
@@ -1983,10 +1993,11 @@ index_html = """<!DOCTYPE html>
       bio: ['cavitacion', 'wavelets', 'fonones'],
       info: ['prigogine', 'entropia-transferencia', 'energia-libre'],
       fund: ['wheeler', 'planck-gup', 'dirac', 'propagador-feynman'],
-      lat: ['grafo-flujo', 'teoria-pytorch', 'simulador-lazo-abierto', 'laboratorio-figuras', 'repositorio-ide', 'ensamblador-tex']
+      lat: ['grafo-flujo', 'teoria-pytorch', 'simulador-lazo-abierto', 'laboratorio-figuras', 'repositorio-ide', 'ensamblador-tex'],
+      est: ['atlas-r', 'errores', 'muestreo-imputacion', 'variedades']
     }};
-    const DIV_TO_PREFIX = {{ optica: 'opt', bioacustica: 'bio', informacional: 'info', fundamental: 'fund', latente: 'lat' }};
-    let activeSubIdx = {{ opt: 0, bio: 0, info: 0, fund: 0, lat: 0 }};
+    const DIV_TO_PREFIX = {{ optica: 'opt', bioacustica: 'bio', informacional: 'info', fundamental: 'fund', latente: 'lat', estadistica: 'est' }};
+    let activeSubIdx = {{ opt: 0, bio: 0, info: 0, fund: 0, lat: 0, est: 0 }};
 
     function setHashSlug(path) {{
       const clean = '#/' + path.replace(/^#?\\/+/, '');
@@ -2020,6 +2031,7 @@ index_html = """<!DOCTYPE html>
         if (divName === 'bioacustica') renderBioCharts();
         if (divName === 'informacional') renderInfoCharts();
         if (divName === 'latente') renderExperimentCharts();
+        if (divName === 'estadistica') renderStatsCharts();
       }}, 60);
     }}
 
@@ -2284,6 +2296,7 @@ index_html = """<!DOCTYPE html>
     }}
 
     __LATENT_SCRIPTS_JS__
+    __STATS_SCRIPTS_JS__
 
     window.addEventListener('DOMContentLoaded', () => {{
       renderDetail(0);
@@ -2292,6 +2305,7 @@ index_html = """<!DOCTYPE html>
       renderBioCharts();
       renderInfoCharts();
       initLatentDashboard();
+      renderStatsCharts();
       applyHashRoute();
       if (window.renderMathInElement) {{
         renderMathInElement(document.body, {{
@@ -2312,6 +2326,7 @@ eras_js = json.dumps(HISTORICAL_ERAS, ensure_ascii=False).replace("</script>", "
 milestones_js = json.dumps(HISTORICAL_MILESTONES, ensure_ascii=False).replace("</script>", "<\\/script>")
 sims_js = json.dumps(SIMS, ensure_ascii=False).replace("</script>", "<\\/script>")
 latent_html, latent_js = get_latent_dynamics_assets()
+stats_html, stats_js = get_statistics_methods_assets()
 
 index_html = (
     index_html.replace("{{", "{")
@@ -2321,6 +2336,8 @@ index_html = (
     .replace("__SIMS_JSON__", sims_js)
     .replace("__LATENT_SECTION_HTML__", latent_html)
     .replace("__LATENT_SCRIPTS_JS__", latent_js)
+    .replace("__STATS_SECTION_HTML__", stats_html)
+    .replace("__STATS_SCRIPTS_JS__", stats_js)
 )
 Path("index.html").write_text(index_html, encoding="utf-8")
 Path(".nojekyll").write_text("", encoding="utf-8")
