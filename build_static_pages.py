@@ -218,14 +218,34 @@ index_html = """<!DOCTYPE html>
       align-items: center;
       flex-wrap: wrap;
       gap: 14px;
-      padding-bottom: 12px;
-      margin-bottom: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border-card);
+      position: relative;
+      z-index: 60;
+    }}
+    .top-left-cluster {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
     }}
     .brand {{
-      display: flex;
+      display: inline-flex;
       align-items: baseline;
       gap: 8px;
+      cursor: pointer;
+      padding: 6px 10px;
+      margin: -6px -10px;
+      border-radius: 10px;
+      transition: background 0.18s ease, transform 0.18s ease;
+      user-select: none;
+    }}
+    .brand:hover {{
+      background: var(--bg-pill-group);
+    }}
+    .brand:hover .brand-logo {{
+      color: var(--accent);
     }}
     .brand-logo {{
       font-size: 14px;
@@ -233,11 +253,170 @@ index_html = """<!DOCTYPE html>
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--text-primary);
+      transition: color 0.18s ease;
     }}
     .brand-sub {{
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       font-weight: 500;
+    }}
+    .breadcrumb-sep {{
+      color: var(--text-muted);
+      font-weight: 300;
+      font-size: 18px;
+      opacity: 0.55;
+      user-select: none;
+    }}
+
+    /* MENÚ HÍBRIDO (CARRUSEL + BREADCRUMB + DESPLEGABLE 2x3) */
+    .nav-hybrid-wrap {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }}
+    .nav-hybrid-pill {{
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-pill-group);
+      border: 1px solid var(--border-pill-group);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }}
+    .nav-carousel-arrow {{
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }}
+    .nav-carousel-arrow:hover {{
+      background: var(--bg-card);
+      color: var(--accent);
+    }}
+    .nav-dropdown-trigger {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-card);
+      border-radius: 9px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }}
+    .nav-dropdown-trigger:hover {{
+      border-color: var(--accent);
+      color: var(--accent);
+    }}
+    .nav-dropdown-trigger.in-division {{
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+    }}
+    .nav-dropdown-trigger.in-division:hover {{
+      color: var(--pill-active-text);
+      opacity: 0.92;
+    }}
+    .nav-chev {{
+      font-size: 11px;
+      opacity: 0.75;
+      transition: transform 0.2s ease;
+    }}
+    .nav-hybrid-wrap.open .nav-chev {{
+      transform: rotate(180deg);
+    }}
+    .nav-dropdown-menu {{
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      width: 560px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(18px);
+      z-index: 120;
+    }}
+    .nav-hybrid-wrap.open .nav-dropdown-menu {{
+      display: block;
+    }}
+    .nav-dropdown-head {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 2px 6px 10px 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border-card);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }}
+    .nav-dropdown-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }}
+    @media (max-width: 620px) {{
+      .nav-dropdown-grid {{ grid-template-columns: 1fr; }}
+    }}
+    .nav-drop-item {{
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }}
+    .nav-drop-item:hover {{
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }}
+    .nav-drop-item.active {{
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px var(--accent);
+    }}
+    .nav-drop-icon {{
+      font-size: 20px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }}
+    .nav-drop-title {{
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }}
+    .nav-drop-sub {{
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
     }}
 
     /* SEGMENTED CONTROLS */
@@ -367,24 +546,174 @@ index_html = """<!DOCTYPE html>
       scrollbar-width: none;
     }}
     .year-nodes-bar::-webkit-scrollbar {{ display: none; }}
-    .year-node {{
-      flex: 1 0 auto;
-      text-align: center;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 11.5px;
+    /* CHIPS DE ERAS ORDENADOS Y LÍNEA DEL TIEMPO NO LINEAL CON PUNTOS AZULES RESPLANDECIENTES */
+    .timeline-controls-top {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }}
+    .timeline-search-input {{
+      flex: 1 1 320px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }}
+    .timeline-search-input:focus {{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    }}
+    .era-chips-row {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }}
+    .era-chip {{
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-card);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
       font-weight: 600;
-      color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: all 0.18s ease;
       white-space: nowrap;
+    }}
+    .era-chip:hover {{
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }}
+    .era-chip.active {{
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }}
+
+    .nl-timeline-shell {{
+      position: relative;
+      background: linear-gradient(180deg, rgba(2, 132, 199, 0.05) 0%, var(--bg-track) 100%);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 30px 26px 34px 26px;
+      margin-bottom: 16px;
       user-select: none;
     }}
-    .year-node:hover {{ color: var(--text-primary); background: var(--bg-card); }}
-    .year-node.active {{
-      background: var(--accent);
-      color: #FFFFFF;
+    .nl-timeline-header {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }}
+    .nl-active-readout {{
+      color: var(--accent);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }}
+    .nl-axis-wrap {{
+      position: relative;
+      height: 44px;
+      display: flex;
+      align-items: center;
+    }}
+    .nl-axis-line {{
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 3px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(14, 165, 233, 0.35) 0%, rgba(56, 189, 248, 0.9) 55%, rgba(59, 130, 246, 0.95) 100%);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+    }}
+    .nl-tick {{
+      position: absolute;
+      top: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }}
+    .nl-tick-mark {{
+      width: 1px;
+      height: 12px;
+      background: var(--text-muted);
+      opacity: 0.45;
+      margin: 6px auto 3px auto;
+    }}
+    .nl-tick-label {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }}
+    @keyframes blue-dot-pulse {{
+      0%, 100% {{ box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35), 0 0 16px #38BDF8, 0 0 28px rgba(37, 99, 235, 0.85); }}
+      50% {{ box-shadow: 0 0 0 7px rgba(56, 189, 248, 0.16), 0 0 22px #7DD3FC, 0 0 36px rgba(56, 189, 248, 1); }}
+    }}
+    .tl-dot {{
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #E0F2FE 0%, #38BDF8 55%, #0284C7 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85), 0 0 16px rgba(2, 132, 199, 0.55);
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      z-index: 3;
+    }}
+    .tl-dot:hover {{
+      transform: translate(-50%, -50%) scale(1.65);
+      box-shadow: 0 0 14px #7DD3FC, 0 0 24px rgba(56, 189, 248, 0.95);
+      z-index: 15;
+    }}
+    .tl-dot.active {{
+      width: 14px;
+      height: 14px;
+      background: radial-gradient(circle at 35% 35%, #FFFFFF 0%, #7DD3FC 45%, #0284C7 100%);
+      border: 2px solid #FFFFFF;
+      animation: blue-dot-pulse 2.2s infinite ease-in-out;
+      z-index: 12;
+    }}
+    .tl-dot-tooltip {{
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #F8FAFC;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      z-index: 30;
+    }}
+    .tl-dot:hover .tl-dot-tooltip {{
+      opacity: 1;
     }}
 
     .carousel-viewport-wrap {{
@@ -921,11 +1250,74 @@ index_html = """<!DOCTYPE html>
 <body>
   <canvas id="starry-fluid-canvas"></canvas>
   <div class="container">
-    <!-- CABECERA SUPERIOR + SELECTOR DE TEMA -->
+    <!-- CABECERA SUPERIOR + MENÚ HÍBRIDO (BREADCRUMB + CARRUSEL + DESPLEGABLE) + TEMA -->
     <header class="top-header">
-      <div class="brand">
-        <span class="brand-logo">KNOWLEDGE LAB</span>
-        <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
+      <div class="top-left-cluster">
+        <div class="brand" onclick="switchDivision('timeline')" title="Volver al Inicio (Cronología)">
+          <span class="brand-logo">KNOWLEDGE LAB</span>
+          <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
+        </div>
+        <span class="breadcrumb-sep">/</span>
+        <div class="nav-hybrid-wrap" id="nav-hybrid-wrap">
+          <div class="nav-hybrid-pill">
+            <button class="nav-carousel-arrow" onclick="cycleDivision(-1)" title="Sección anterior">‹</button>
+            <button class="nav-dropdown-trigger" id="nav-dropdown-trigger" onclick="toggleNavDropdown(event)">
+              <span id="nav-current-label">🧭 Explorar Secciones</span>
+              <span class="nav-chev">▾</span>
+            </button>
+            <button class="nav-carousel-arrow" onclick="cycleDivision(1)" title="Siguiente sección">›</button>
+          </div>
+          <div class="nav-dropdown-menu" id="nav-dropdown-menu">
+            <div class="nav-dropdown-head">
+              <span>Divisiones de Investigación</span>
+              <span>Clic para abrir · ‹ › para rotar</span>
+            </div>
+            <div class="nav-dropdown-grid">
+              <button class="nav-drop-item" data-div="optica" onclick="switchDivision('optica')">
+                <span class="nav-drop-icon">🌿</span>
+                <div>
+                  <div class="nav-drop-title">Ecología y Luz</div>
+                  <div class="nav-drop-sub">Gemelo SPAC, PROSPECT-SAIL, SIF y Weibull</div>
+                </div>
+              </button>
+              <button class="nav-drop-item" data-div="bioacustica" onclick="switchDivision('bioacustica')">
+                <span class="nav-drop-icon">🔊</span>
+                <div>
+                  <div class="nav-drop-title">Bioacústica</div>
+                  <div class="nav-drop-sub">Cavitación xilemática UAE, Wavelets y fonones</div>
+                </div>
+              </button>
+              <button class="nav-drop-item" data-div="informacional" onclick="switchDivision('informacional')">
+                <span class="nav-drop-icon">🌐</span>
+                <div>
+                  <div class="nav-drop-title">Campos Informacionales</div>
+                  <div class="nav-drop-sub">Prigogine σ, Transfer Entropy y Energía Libre</div>
+                </div>
+              </button>
+              <button class="nav-drop-item" data-div="fundamental" onclick="switchDivision('fundamental')">
+                <span class="nav-drop-icon">⚛️</span>
+                <div>
+                  <div class="nav-drop-title">Física Fundamental</div>
+                  <div class="nav-drop-sub">Wheeler, Planck GUP, Dirac y propagador Feynman</div>
+                </div>
+              </button>
+              <button class="nav-drop-item" data-div="latente" onclick="switchDivision('latente')">
+                <span class="nav-drop-icon">🧠</span>
+                <div>
+                  <div class="nav-drop-title">Dinámica Latente</div>
+                  <div class="nav-drop-sub">Langevin SDE, Madelung y métricas en Transformers</div>
+                </div>
+              </button>
+              <button class="nav-drop-item" data-div="estadistica" onclick="switchDivision('estadistica')">
+                <span class="nav-drop-icon">📊</span>
+                <div>
+                  <div class="nav-drop-title">Estadística & Métodos</div>
+                  <div class="nav-drop-sub">Atlas de R, teoría de errores, muestreo y variedades</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
       <div style="display:flex; align-items:center; gap:8px;">
         <div class="segmented-group" id="theme-switcher">
@@ -935,19 +1327,6 @@ index_html = """<!DOCTYPE html>
         <button id="starry-square-btn" class="starry-square-btn" onclick="toggleStarryTheme()" title="Activar / Desactivar Fondo Surrealista (La Noche Estrellada)" aria-label="Fondo Surrealista"></button>
       </div>
     </header>
-
-    <!-- NAVEGACIÓN PRINCIPAL DE DIVISIONES -->
-    <div style="margin-bottom: 18px;">
-      <div class="segmented-group" id="main-nav">
-        <button class="seg-btn active" data-div="timeline" onclick="switchDivision('timeline')">📜 Cronología (Inicio)</button>
-        <button class="seg-btn" data-div="optica" onclick="switchDivision('optica')">🌿 1. Ecología y Luz</button>
-        <button class="seg-btn" data-div="bioacustica" onclick="switchDivision('bioacustica')">🔊 2. Bioacústica</button>
-        <button class="seg-btn" data-div="informacional" onclick="switchDivision('informacional')">🌐 3. Campos Informacionales</button>
-        <button class="seg-btn" data-div="fundamental" onclick="switchDivision('fundamental')">⚛️ 4. Física Fundamental</button>
-        <button class="seg-btn" data-div="latente" onclick="switchDivision('latente')">🧠 5. Dinámica Latente</button>
-        <button class="seg-btn" data-div="estadistica" onclick="switchDivision('estadistica')">📊 6. Estadística & Métodos</button>
-      </div>
-    </div>
 
     <!-- =====================================================================
          VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN 2 SECCIONES + 5 ERAS
@@ -981,27 +1360,39 @@ index_html = """<!DOCTYPE html>
       </div>
 
       <div class="carousel-shell" id="carousel-shell">
-        <!-- Selector de las 5 Eras Históricas + Buscador Instantáneo -->
-        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom: 12px;">
-          <div class="segmented-group" id="era-filter-bar" style="flex:1; justify-content:space-between;"></div>
-          <input type="search" id="milestone-search-input" placeholder="🔍 Buscar entre los 67 hitos (autor, año, ecuación, concepto)..." oninput="onSearchMilestones(this.value)" style="background:var(--bg-subtle); color:var(--text-primary); border:1px solid var(--border-card); border-radius:10px; padding:8px 14px; font-size:12.5px; min-width:300px; outline:none;">
+        <!-- Fila 1: Buscador Amplio + Contador + Pista de Trackpad -->
+        <div class="timeline-controls-top">
+          <input type="search" id="milestone-search-input" class="timeline-search-input" placeholder="🔍 Buscar entre los 67 hitos (autor, año, ecuación, concepto)..." oninput="onSearchMilestones(this.value)">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span class="carousel-counter" id="slide-counter">01 / 67</span>
+            <div class="pad-hint">⟷ Desliza con dos dedos en el pad</div>
+          </div>
         </div>
+
+        <!-- Fila 2: Chips Ordenados de las 5 Eras Históricas -->
+        <div class="era-chips-row" id="era-filter-bar"></div>
 
         <!-- Resumen de la Era Activa -->
         <div class="era-overview-box" id="era-overview-box">
           <div style="flex:1; min-width:260px;">
-            <div class="paper-pretitle" id="era-box-span" style="margin-bottom:3px;">1638 – 2015 · 25 HITOS FUNDAMENTALES</div>
-            <div style="font-size:15.5px; font-weight:800; color:var(--text-primary); margin-bottom:4px;" id="era-box-title">Panorama Completo · De Galileo a las Ondas Gravitacionales</div>
+            <div class="paper-pretitle" id="era-box-span" style="margin-bottom:3px;">250 A.C. – 2019 · 67 HITOS FUNDAMENTALES</div>
+            <div style="font-size:15.5px; font-weight:800; color:var(--text-primary); margin-bottom:4px;" id="era-box-title">Panorama Completo · De Arquímedes al Horizonte de Sucesos M87*</div>
             <div style="font-size:13px; color:var(--text-secondary); line-height:1.55;" id="era-box-desc"></div>
-          </div>
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
-            <span class="carousel-counter" id="slide-counter">01 / 25</span>
-            <div class="pad-hint">⟷ Desliza con dos dedos en el pad para cambiar de hito</div>
           </div>
         </div>
 
-        <!-- Barra de nodos de año -->
-        <div class="year-nodes-bar" id="year-nodes"></div>
+        <!-- Línea del Tiempo No Lineal (250 a.C. -> Contemporaneidad) con Puntos Azules Resplandecientes -->
+        <div class="nl-timeline-shell">
+          <div class="nl-timeline-header">
+            <span>Línea Temporal No Lineal · 250 a.C. → Contemporaneidad (clic en cualquier punto azul)</span>
+            <span class="nl-active-readout" id="nl-active-readout">250 a.C. · Arquímedes</span>
+          </div>
+          <div class="nl-axis-wrap" id="nl-axis-wrap">
+            <div class="nl-axis-line"></div>
+            <div id="nl-ticks-layer"></div>
+            <div id="year-nodes"></div>
+          </div>
+        </div>
 
         <!-- Pista deslizable con Trackpad -->
         <div class="carousel-viewport-wrap">
@@ -1567,7 +1958,7 @@ index_html = """<!DOCTYPE html>
       eraFilterBar.innerHTML = '';
       ERAS.forEach(era => {{
         const btn = document.createElement('button');
-        btn.className = 'seg-btn' + (era.id === currentEraId ? ' active' : '');
+        btn.className = 'era-chip' + (era.id === currentEraId ? ' active' : '');
         btn.textContent = era.short;
         btn.addEventListener('click', () => selectEra(era.id));
         eraFilterBar.appendChild(btn);
@@ -1581,13 +1972,73 @@ index_html = """<!DOCTYPE html>
       document.getElementById('era-box-desc').textContent = era.desc;
     }}
 
+    // Escala temporal no lineal por tramos: 250 a.C. (-250) -> Contemporaneidad (2025)
+    const NL_ANCHORS = [
+      [-250, 2],
+      [1500, 14],
+      [1800, 32],
+      [1900, 54],
+      [1945, 76],
+      [2025, 98]
+    ];
+
+    function yearToPercent(y) {{
+      const val = (typeof y === 'number' && !isNaN(y)) ? y : 1900;
+      if (val <= NL_ANCHORS[0][0]) return NL_ANCHORS[0][1];
+      for (let i = 0; i < NL_ANCHORS.length - 1; i++) {{
+        const [y0, p0] = NL_ANCHORS[i];
+        const [y1, p1] = NL_ANCHORS[i + 1];
+        if (val <= y1) {{
+          return p0 + ((val - y0) / (y1 - y0)) * (p1 - p0);
+        }}
+      }}
+      return NL_ANCHORS[NL_ANCHORS.length - 1][1];
+    }}
+
+    function initNonlinearTicks() {{
+      const ticksLayer = document.getElementById('nl-ticks-layer');
+      if (!ticksLayer) return;
+      ticksLayer.innerHTML = '';
+      const ticks = [
+        {{ y: -250, label: '250 a.C.' }},
+        {{ y: 1500, label: '1500' }},
+        {{ y: 1800, label: '1800' }},
+        {{ y: 1900, label: '1900' }},
+        {{ y: 1945, label: '1945' }},
+        {{ y: 2025, label: 'Contemporaneidad' }}
+      ];
+      ticks.forEach(tk => {{
+        const el = document.createElement('div');
+        el.className = 'nl-tick';
+        el.style.left = yearToPercent(tk.y) + '%';
+        el.innerHTML = `<div class="nl-tick-mark"></div><div class="nl-tick-label">${{tk.label}}</div>`;
+        ticksLayer.appendChild(el);
+      }});
+    }}
+    initNonlinearTicks();
+
     function buildCarouselDom() {{
       track.innerHTML = '';
       yearNodesContainer.innerHTML = '';
+      let prevPct = -999;
+      let staggerStep = 0;
+      const staggerOffsets = [0, -9, 9, -15, 15];
+
       MILESTONES.forEach((m, idx) => {{
+        const pct = yearToPercent(m.sort_year);
+        if (Math.abs(pct - prevPct) < 1.35) {{
+          staggerStep = (staggerStep + 1) % staggerOffsets.length;
+        }} else {{
+          staggerStep = 0;
+        }}
+        prevPct = pct;
+        const yOff = staggerOffsets[staggerStep];
+
         const node = document.createElement('div');
-        node.className = 'year-node' + (idx === 0 ? ' active' : '');
-        node.textContent = m.short_title;
+        node.className = 'tl-dot' + (idx === 0 ? ' active' : '');
+        node.style.left = pct.toFixed(3) + '%';
+        node.style.top = `calc(50% + ${{yOff}}px)`;
+        node.innerHTML = `<div class="tl-dot-tooltip">${{m.year}} · ${{m.author}}</div>`;
         node.addEventListener('click', () => scrollToSlide(idx));
         yearNodesContainer.appendChild(node);
 
@@ -1610,7 +2061,7 @@ index_html = """<!DOCTYPE html>
         track.appendChild(card);
       }});
       cards = Array.from(track.querySelectorAll('.carousel-card'));
-      yearNodes = Array.from(yearNodesContainer.querySelectorAll('.year-node'));
+      yearNodes = Array.from(yearNodesContainer.querySelectorAll('.tl-dot'));
     }}
 
     let currentSearchQuery = '';
@@ -1730,6 +2181,11 @@ index_html = """<!DOCTYPE html>
       activeIndex = idx;
       cards.forEach((c, i) => c.classList.toggle('active', i === idx));
       yearNodes.forEach((n, i) => n.classList.toggle('active', i === idx));
+      const m = MILESTONES[idx];
+      const readoutEl = document.getElementById('nl-active-readout');
+      if (readoutEl && m) {{
+        readoutEl.textContent = m.year + ' · ' + m.author;
+      }}
       renderDetail(idx);
     }}
 
@@ -1919,14 +2375,68 @@ index_html = """<!DOCTYPE html>
       }}
     }}
 
+    const NAV_DIVISIONS = [
+      {{ id: 'optica', label: '🌿 Ecología y Luz' }},
+      {{ id: 'bioacustica', label: '🔊 Bioacústica' }},
+      {{ id: 'informacional', label: '🌐 Campos Informacionales' }},
+      {{ id: 'fundamental', label: '⚛️ Física Fundamental' }},
+      {{ id: 'latente', label: '🧠 Dinámica Latente' }},
+      {{ id: 'estadistica', label: '📊 Estadística & Métodos' }}
+    ];
+    let currentDivisionName = 'timeline';
+
+    function toggleNavDropdown(ev) {{
+      if (ev) ev.stopPropagation();
+      const wrap = document.getElementById('nav-hybrid-wrap');
+      if (wrap) wrap.classList.toggle('open');
+    }}
+
+    function closeNavDropdown() {{
+      const wrap = document.getElementById('nav-hybrid-wrap');
+      if (wrap) wrap.classList.remove('open');
+    }}
+
+    function cycleDivision(delta) {{
+      closeNavDropdown();
+      const idx = NAV_DIVISIONS.findIndex(d => d.id === currentDivisionName);
+      let nextIdx;
+      if (idx === -1) {{
+        nextIdx = delta > 0 ? 0 : NAV_DIVISIONS.length - 1;
+      }} else {{
+        nextIdx = (idx + delta + NAV_DIVISIONS.length) % NAV_DIVISIONS.length;
+      }}
+      switchDivision(NAV_DIVISIONS[nextIdx].id);
+    }}
+
+    document.addEventListener('click', (e) => {{
+      const wrap = document.getElementById('nav-hybrid-wrap');
+      if (wrap && !wrap.contains(e.target)) closeNavDropdown();
+    }});
+    document.addEventListener('keydown', (e) => {{
+      if (e.key === 'Escape') closeNavDropdown();
+    }});
+
     function switchDivision(divName, skipHash) {{
+      closeNavDropdown();
       document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
       const target = document.getElementById('view-' + divName);
       if (!target) return;
       target.classList.add('active');
-      document.querySelectorAll('#main-nav .seg-btn').forEach(btn => {{
+      currentDivisionName = divName;
+
+      const trigger = document.getElementById('nav-dropdown-trigger');
+      const labelEl = document.getElementById('nav-current-label');
+      const foundDiv = NAV_DIVISIONS.find(d => d.id === divName);
+      if (labelEl) {{
+        labelEl.textContent = foundDiv ? foundDiv.label : '🧭 Explorar Secciones';
+      }}
+      if (trigger) {{
+        trigger.classList.toggle('in-division', Boolean(foundDiv));
+      }}
+      document.querySelectorAll('.nav-drop-item').forEach(btn => {{
         btn.classList.toggle('active', btn.getAttribute('data-div') === divName);
       }});
+
       if (!skipHash) {{
         const divSlug = DIV_SLUGS[divName] || 'cronologia';
         const prefix = DIV_TO_PREFIX[divName];
