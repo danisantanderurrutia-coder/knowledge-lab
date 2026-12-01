@@ -2102,13 +2102,13 @@
           <b>Puente:</b> Conecta con <i>Física Fundamental</i> y <i>Dinámica Latente</i>
         </div>
         <div class="paper-abstract">
-          <b>Propósito del Módulo:</b> Reunir en un solo lugar figuras estadísticas reproducibles en <b>R</b> (con enlaces directos a repositorios y galerías en GitHub), simuladores interactivos para entender <b>errores e incertidumbre</b> sin engañarse con promedios, laboratorio de <b>búsqueda, muestreo e imputación (gap-filling)</b>, y una introducción visual a las <b>variedades multidimensionales</b> (<i>manifold learning</i>) como puente entre geometría, estadística y espacios latentes.
+          <b>Propósito del Módulo:</b> Reunir en un solo lugar las <b>8 familias de figuras estadísticas en R</b> (inspiradas en <i>The R Graph Gallery</i> y <i>From Data to Viz</i>, con enlaces directos a sus repositorios en GitHub), simuladores interactivos para entender <b>errores e incertidumbre</b> sin engañarse con promedios, laboratorio de <b>búsqueda, muestreo e imputación (gap-filling)</b>, y una introducción visual a las <b>variedades multidimensionales</b> (<i>manifold learning</i>).
         </div>
       </div>
 
-      <!-- Navegación interna de 4 sub-secciones -->
+      <!-- Navegación interna de 4 sub-secciones (usa .sub-view como el resto del Knowledge Lab) -->
       <div class="segmented-group" id="estadistica-nav" style="margin-bottom: 18px; flex-wrap: wrap;">
-        <button class="seg-btn active" onclick="switchSub('est', 0, this)">1. Atlas en R &amp; GitHub</button>
+        <button class="seg-btn active" onclick="switchSub('est', 0, this)">1. Atlas en R &amp; GitHub (8 Familias)</button>
         <button class="seg-btn" onclick="switchSub('est', 1, this)">2. Errores e Incertidumbre</button>
         <button class="seg-btn" onclick="switchSub('est', 2, this)">3. Muestreo &amp; Gap-Filling</button>
         <button class="seg-btn" onclick="switchSub('est', 3, this)">4. Variedades Multidimensionales</button>
@@ -2117,59 +2117,60 @@
       <!-- =================================================================
            SUB 0: ATLAS VISUAL DE ESTADÍSTICA EN R & REPOSITORIOS GITHUB
            ================================================================= -->
-      <div id="est-sub-0" class="sub-panel active">
-        <div class="lab-card" style="margin-bottom: 16px;">
-          <div class="lab-badge">DIRECTORIO CURADO · PÁGINAS WEB &amp; REPOSITORIOS EN GITHUB PARA R</div>
-          <h3 class="lab-title">Bibliotecas Vivas de Figuras en R (con código y datos dentro)</h3>
-          <p style="font-size: 13.5px; color: var(--text-secondary); margin-bottom: 12px;">
-            Estos repositorios y páginas web funcionan como catálogos visuales completos: ves la figura primero, entiendes qué pregunta responde y copias el script en <code>ggplot2</code> o R base.
+      <div id="est-sub-0" class="sub-view active">
+        <div class="paper-prose-card">
+          <div class="paper-pretitle">DIRECTORIO CURADO · PÁGINAS WEB &amp; REPOSITORIOS EN GITHUB PARA R</div>
+          <h3>Bibliotecas Vivas de Figuras en R (con código y datos reproducibles)</h3>
+          <p>
+            Estos repositorios contienen cientos de gráficos completos en <b>R</b>. En lugar de duplicar sus cientos de páginas aquí, este módulo organiza su <b>taxonomía completa en 8 familias</b> y enlaza directamente a las fuentes originales:
           </p>
-          <div class="grid-2" style="gap: 12px;">
-            <div class="note-box" style="margin:0;">
+          <div class="grid-2" style="gap: 14px; margin-top: 12px;">
+            <div class="paper-note" style="margin:0;">
               <b>1. The R Graph Gallery</b> (<a href="https://r-graph-gallery.com/" target="_blank" rel="noopener">web</a> · <a href="https://github.com/holtzy/R-graph-gallery" target="_blank" rel="noopener">GitHub: holtzy/R-graph-gallery</a>)<br>
-              <span style="font-size:12.5px; color:var(--text-secondary);">Cientos de gráficos clasificados por familia (distribución, correlación, ranking, evolución, mapas, redes) con código reproducible en <code>ggplot2</code>.</span>
+              Catálogo maestro con cientos de figuras clasificadas por familia y su script en <code>ggplot2</code>.
             </div>
-            <div class="note-box" style="margin:0;">
+            <div class="paper-note" style="margin:0;">
               <b>2. From Data to Viz</b> (<a href="https://www.data-to-viz.com/" target="_blank" rel="noopener">web</a> · <a href="https://github.com/holtzy/data-to-viz" target="_blank" rel="noopener">GitHub: holtzy/data-to-viz</a>)<br>
-              <span style="font-size:12.5px; color:var(--text-secondary);">Árbol de decisión visual: partes del tipo de dato que tienes y te guía al gráfico correcto (y te advierte de trampas comunes).</span>
+              Árbol de decisión visual: partes del tipo de dato que tienes y te advierte qué trampas evitar.
             </div>
-            <div class="note-box" style="margin:0;">
+            <div class="paper-note" style="margin:0;">
               <b>3. ggplot2 Extensions Gallery</b> (<a href="https://exts.ggplot2.tidyverse.org/gallery/" target="_blank" rel="noopener">web oficial</a>)<br>
-              <span style="font-size:12.5px; color:var(--text-secondary);">Más de 100 paquetes que extienden <code>ggplot2</code>: <code>ggdist</code> (incertidumbre), <code>ggridges</code> (densidades apiladas), <code>ggrepel</code>, <code>patchwork</code>.</span>
+              Más de 100 paquetes que extienden <code>ggplot2</code>: <code>ggdist</code>, <code>ggridges</code>, <code>ggalluvial</code>, <code>patchwork</code>.
             </div>
-            <div class="note-box" style="margin:0;">
+            <div class="paper-note" style="margin:0;">
               <b>4. Awesome ggplot2 &amp; #TidyTuesday</b> (<a href="https://github.com/erikgahner/awesome-ggplot2" target="_blank" rel="noopener">awesome-ggplot2</a> · <a href="https://github.com/rfordatascience/tidytuesday" target="_blank" rel="noopener">tidytuesday</a>)<br>
-              <span style="font-size:12.5px; color:var(--text-secondary);">Lista curada de temas/paletas científicas y retos semanales con datasets reales y visualizaciones editoriales de código abierto.</span>
+              Lista curada de temas/paletas científicas y visualizaciones semanales con datasets reales.
             </div>
           </div>
         </div>
 
-        <div class="lab-card">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <div>
-              <div class="lab-badge">EXPLORADOR INTERACTIVO POR INTENCIÓN VISUAL</div>
-              <h3 class="lab-title" style="margin-bottom:0;">¿Qué quieres evaluar en tus datos?</h3>
-            </div>
-            <div class="segmented-group" id="r-atlas-filter">
-              <button class="seg-btn active" onclick="selectRChart('ridgeline', this)">Distribución (Ridgeline / Raincloud)</button>
-              <button class="seg-btn" onclick="selectRChart('hexbin', this)">Relación Densa (2D / Contornos)</button>
-              <button class="seg-btn" onclick="selectRChart('fan', this)">Evolución + Incertidumbre (Fan Plot)</button>
-              <button class="seg-btn" onclick="selectRChart('heatmap', this)">Matrices &amp; Correlación</button>
-            </div>
+        <div class="paper-prose-card">
+          <div class="paper-pretitle">TAXONOMÍA COMPLETA (8 FAMILIAS DE DATA-TO-VIZ &amp; R GRAPH GALLERY)</div>
+          <h3>¿Qué quieres evaluar o descubrir en tus datos?</h3>
+          <div class="segmented-group" id="r-atlas-filter" style="flex-wrap:wrap; margin: 12px 0 18px 0;">
+            <button class="seg-btn active" onclick="selectRChart('distribution', this)">1. Distribución</button>
+            <button class="seg-btn" onclick="selectRChart('correlation', this)">2. Correlación</button>
+            <button class="seg-btn" onclick="selectRChart('ranking', this)">3. Ranking</button>
+            <button class="seg-btn" onclick="selectRChart('part', this)">4. Parte de un Todo</button>
+            <button class="seg-btn" onclick="selectRChart('evolution', this)">5. Evolución</button>
+            <button class="seg-btn" onclick="selectRChart('flow', this)">6. Flujos &amp; Redes</button>
+            <button class="seg-btn" onclick="selectRChart('spatial', this)">7. Espacial / Mapas</button>
+            <button class="seg-btn" onclick="selectRChart('missing', this)">8. NAs &amp; Diagnóstico</button>
           </div>
 
           <div class="grid-2" style="align-items: start;">
             <div>
               <div id="plot-est-atlas" style="width:100%; height:360px;"></div>
-              <div id="r-atlas-explain" class="quote-box" style="margin-top:10px; font-size:13px;"></div>
+              <div id="r-atlas-explain" class="paper-quote" style="margin-top:12px; font-style:normal; font-size:13.5px;"></div>
+              <div id="r-atlas-pitfall" class="paper-note" style="margin-top:10px; font-size:13px;"></div>
             </div>
             <div>
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Receta equivalente en R (<code>ggplot2</code>)</span>
-                <button class="seg-btn" style="font-size:11px; padding:3px 10px; border:1px solid var(--border-card);" onclick="copyRCode()">Copiar código R</button>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                <span style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Receta en R (<code>ggplot2</code> + extensiones)</span>
+                <button class="seg-btn" style="font-size:11px; padding:4px 10px; border:1px solid var(--border-card);" onclick="copyRCode()">Copiar código R</button>
               </div>
-              <pre style="margin:0; padding:14px; border-radius:10px; background:var(--bg-track); border:1px solid var(--border-card); overflow-x:auto; font-size:12.5px; line-height:1.45; color:var(--text-primary);"><code id="r-atlas-code"></code></pre>
-              <div id="r-atlas-when" class="note-box" style="margin-top:10px; font-size:12.5px;"></div>
+              <pre style="margin:0; padding:14px; border-radius:10px; background:var(--bg-track); border:1px solid var(--border-card); overflow-x:auto; font-size:12.5px; line-height:1.5; color:var(--text-primary);"><code id="r-atlas-code"></code></pre>
+              <div id="r-atlas-links" class="paper-note" style="margin-top:12px; font-size:13px;"></div>
             </div>
           </div>
         </div>
@@ -2178,54 +2179,54 @@
       <!-- =================================================================
            SUB 1: LABORATORIO DE ERRORES E INCERTIDUMBRE
            ================================================================= -->
-      <div id="est-sub-1" class="sub-panel">
-        <div class="grid-2" style="margin-bottom: 16px;">
+      <div id="est-sub-1" class="sub-view">
+        <div class="grid-2">
           <!-- Simulador 1: Sesgo vs Varianza -->
-          <div class="lab-card">
-            <div class="lab-badge">SIMULADOR 1 · ERROR SISTEMÁTICO VS. ALEATORIO</div>
-            <h3 class="lab-title">Sesgo (Bias) vs. Varianza: La Intuición de la Diana</h3>
-            <p style="font-size:13px; color:var(--text-secondary);">
-              El error total de una medición o modelo se descompone en \(\text{MSE} = \text{Sesgo}^2 + \text{Varianza} + \sigma_\epsilon^2\). Un instrumento muy preciso (baja varianza) puede estar sistemáticamente equivocado (alto sesgo).
+          <div class="paper-prose-card">
+            <div class="paper-pretitle">SIMULADOR 1 · ERROR SISTEMÁTICO VS. ALEATORIO</div>
+            <h3>Sesgo (Bias) vs. Varianza: La Diana</h3>
+            <p>
+              El error total se descompone en \(\text{MSE} = \text{Sesgo}^2 + \text{Varianza} + \sigma_\epsilon^2\). Un instrumento muy preciso (baja varianza) puede estar sistemáticamente equivocado (alto sesgo).
             </p>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0;">
               <div>
-                <label style="font-size:12px; font-weight:600;">Sesgo sistemático (\(\text{Bias}\)): <span id="val-bias">0.60</span></label>
+                <label style="font-size:12px; font-weight:600;">Sesgo (\(\text{Bias}\)): <span id="val-bias">0.60</span></label>
                 <input type="range" id="sl-bias" min="0" max="2.2" step="0.1" value="0.6" oninput="updateBiasVarPlot()" style="width:100%;">
               </div>
               <div>
-                <label style="font-size:12px; font-weight:600;">Dispersión / Varianza (\(\sigma\)): <span id="val-var">0.45</span></label>
+                <label style="font-size:12px; font-weight:600;">Dispersión (\(\sigma\)): <span id="val-var">0.45</span></label>
                 <input type="range" id="sl-var" min="0.1" max="1.6" step="0.05" value="0.45" oninput="updateBiasVarPlot()" style="width:100%;">
               </div>
             </div>
             <div id="plot-est-biasvar" style="width:100%; height:310px;"></div>
-            <div id="biasvar-metrics" class="note-box" style="margin-top:8px; font-size:12.5px;"></div>
+            <div id="biasvar-metrics" class="paper-note" style="margin-top:10px; font-size:13px;"></div>
           </div>
 
           <!-- Simulador 2: Por qué las barras de error engañan -->
-          <div class="lab-card">
-            <div class="lab-badge">SIMULADOR 2 · TRAMPA VISUAL EN PUBLICACIONES</div>
-            <h3 class="lab-title">Por qué las Barras de Error Engañan (vs. Violin / Raincloud)</h3>
-            <p style="font-size:13px; color:var(--text-secondary);">
-              Tres conjuntos de datos con <b>exactamente la misma media y la misma desviación estándar</b> pueden tener estructuras opuestas (normal, bimodal o asimétrica con valores atípicos). En R, usa <code>ggdist::stat_halfeye()</code>.
+          <div class="paper-prose-card">
+            <div class="paper-pretitle">SIMULADOR 2 · TRAMPA VISUAL EN PUBLICACIONES</div>
+            <h3>Por qué las Barras de Error Engañan</h3>
+            <p>
+              Tres muestras con <b>exactamente la misma media y desviación estándar</b> pueden tener formas opuestas (normal, bimodal o con <i>outliers</i>). En R, usa <code>ggdist::stat_halfeye()</code>.
             </p>
-            <div style="margin: 10px 0;">
+            <div style="margin: 12px 0;">
               <button class="seg-btn" style="border:1px solid var(--border-card); font-size:12px;" onclick="toggleErrorBarMode()">Alternar: Ver solo Barras de Error vs. Distribución Real</button>
             </div>
             <div id="plot-est-errtrap" style="width:100%; height:310px;"></div>
-            <div class="quote-box" style="margin-top:8px; font-size:12.5px;">
+            <div class="paper-quote" style="margin-top:10px; font-style:normal; font-size:13px;">
               <b>Regla práctica:</b> Nunca publiques solo <i>media ± error estándar</i> si puedes mostrar los puntos crudos + densidad (<i>raincloud plot</i>).
             </div>
           </div>
         </div>
 
         <!-- Simulador 3: Error Tipo I vs Tipo II -->
-        <div class="lab-card">
-          <div class="lab-badge">SIMULADOR 3 · TEORÍA DE DECISIÓN ESTADÍSTICA</div>
-          <h3 class="lab-title">Error Tipo I (\(\alpha\), Falso Positivo) vs. Error Tipo II (\(\beta\), Falso Negativo)</h3>
+        <div class="paper-prose-card">
+          <div class="paper-pretitle">SIMULADOR 3 · TEORÍA DE DECISIÓN ESTADÍSTICA</div>
+          <h3>Error Tipo I (\(\alpha\), Falso Positivo) vs. Error Tipo II (\(\beta\), Falso Negativo)</h3>
           <div class="grid-2" style="align-items:center;">
             <div>
-              <p style="font-size:13px; color:var(--text-secondary);">
-                Cuando decides un umbral de detección \(x_c\) entre ruido (\(H_0\)) y señal real (\(H_1\)), reducir falsos positivos (\(\alpha\)) inevitablemente aumenta los falsos negativos (\(\beta\)), salvo que separes más las distribuciones (mayor tamaño de muestra o mejor sensor).
+              <p>
+                Al fijar un umbral de detección \(x_c\) entre ruido (\(H_0\)) y señal real (\(H_1\)), reducir falsos positivos (\(\alpha\)) aumenta los falsos negativos (\(\beta\)), salvo que aumentes la separación \(\Delta\mu\) (mejor sensor o mayor \(N\)).
               </p>
               <div style="margin:12px 0;">
                 <label style="font-size:12.5px; font-weight:600;">Umbral de decisión \(x_c\): <span id="val-xc">1.65</span></label>
@@ -2235,7 +2236,7 @@
                 <label style="font-size:12.5px; font-weight:600;">Separación Señal-Ruido (\(\Delta\mu\)): <span id="val-dmu">2.40</span></label>
                 <input type="range" id="sl-dmu" min="0.8" max="4.5" step="0.1" value="2.4" oninput="updateTypeErrorsPlot()" style="width:100%;">
               </div>
-              <div id="type-err-summary" class="note-box" style="font-size:12.5px;"></div>
+              <div id="type-err-summary" class="paper-note" style="font-size:13px;"></div>
             </div>
             <div id="plot-est-typeerr" style="width:100%; height:310px;"></div>
           </div>
@@ -2245,33 +2246,33 @@
       <!-- =================================================================
            SUB 2: BÚSQUEDA, MUESTREO Y GAP-FILLING (IMPUTACIÓN DE DATOS)
            ================================================================= -->
-      <div id="est-sub-2" class="sub-panel">
-        <div class="grid-2" style="margin-bottom: 16px;">
+      <div id="est-sub-2" class="sub-view">
+        <div class="grid-2">
           <!-- Muestreo 2D -->
-          <div class="lab-card">
-            <div class="lab-badge">BÚSQUEDA &amp; MUESTREO ESPACIAL</div>
-            <h3 class="lab-title">Cómo Muestreas Determina lo que Crees que Existe</h3>
-            <p style="font-size:13px; color:var(--text-secondary);">
-              Compara 4 estrategias para estimar el promedio de un campo espacial oculto con \(N=36\) muestras. Observa cómo el <b>muestreo sesgado</b> (solo medir donde es fácil o donde ya hubo señal) destruye la estimación.
+          <div class="paper-prose-card">
+            <div class="paper-pretitle">BÚSQUEDA &amp; MUESTREO ESPACIAL</div>
+            <h3>Cómo Muestreas Determina lo que Crees que Existe</h3>
+            <p>
+              Compara 4 estrategias para estimar el promedio de un campo oculto con \(N=36\) muestras. El <b>muestreo sesgado</b> (medir solo donde es fácil o ya hubo señal) distorsiona la estimación.
             </p>
-            <div class="segmented-group" id="sampling-mode-group" style="margin:10px 0; flex-wrap:wrap;">
+            <div class="segmented-group" id="sampling-mode-group" style="margin:12px 0; flex-wrap:wrap;">
               <button class="seg-btn active" onclick="setSamplingMode('random', this)">Aleatorio Simple</button>
               <button class="seg-btn" onclick="setSamplingMode('grid', this)">Sistemático (Grilla)</button>
               <button class="seg-btn" onclick="setSamplingMode('lhs', this)">Latin Hypercube</button>
               <button class="seg-btn" onclick="setSamplingMode('biased', this)">Sesgado (Supervivencia)</button>
             </div>
             <div id="plot-est-sampling" style="width:100%; height:320px;"></div>
-            <div id="sampling-stats" class="note-box" style="margin-top:8px; font-size:12.5px;"></div>
+            <div id="sampling-stats" class="paper-note" style="margin-top:10px; font-size:13px;"></div>
           </div>
 
           <!-- Gap-filling / Imputación -->
-          <div class="lab-card">
-            <div class="lab-badge">GAP-FILLING &amp; IMPUTACIÓN DE DATOS</div>
-            <h3 class="lab-title">Rellenar Huecos sin Inventar Certeza (Incertidumbre en el Gap)</h3>
-            <p style="font-size:13px; color:var(--text-secondary);">
-              Un error grave al hacer <i>gap-filling</i> es rellenar un hueco con una línea recta y tratarla como dato observado. Métodos como <b>Kriging / Procesos Gaussianos</b> o <b>MICE</b> (imputación múltiple) hacen crecer la banda de incertidumbre dentro del hueco.
+          <div class="paper-prose-card">
+            <div class="paper-pretitle">GAP-FILLING &amp; IMPUTACIÓN DE DATOS</div>
+            <h3>Rellenar Huecos sin Inventar Certeza</h3>
+            <p>
+              Rellenar un hueco con una línea recta oculta nuestra ignorancia. Con <b>Kriging / Procesos Gaussianos</b> o <b>MICE</b>, la banda de incertidumbre crece dentro del hueco.
             </p>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0;">
               <div>
                 <label style="font-size:12px; font-weight:600;">Tamaño del hueco (Gap): <span id="val-gap">26</span> pts</label>
                 <input type="range" id="sl-gap" min="8" max="45" step="2" value="26" oninput="updateGapFillPlot()" style="width:100%;">
@@ -2279,15 +2280,15 @@
               <div>
                 <label style="font-size:12px; font-weight:600;">Método:</label>
                 <select id="sel-gap-method" onchange="updateGapFillPlot()" style="width:100%; padding:5px; border-radius:6px; border:1px solid var(--border-card); background:var(--bg-card); color:var(--text-primary);">
-                  <option value="gp">Proceso Gaussiano / Kriging (con banda 95%)</option>
-                  <option value="linear">Interpolación Lineal (oculta incertidumbre)</option>
+                  <option value="gp">Proceso Gaussiano / Kriging (banda 95%)</option>
+                  <option value="linear">Interpolación Lineal (oculta error)</option>
                   <option value="mean">Imputación por Media (sesga varianza)</option>
                 </select>
               </div>
             </div>
             <div id="plot-est-gapfill" style="width:100%; height:320px;"></div>
-            <div class="quote-box" style="margin-top:8px; font-size:12.5px;">
-              <b>En R:</b> Diagnostica primero si la pérdida es <b>MCAR</b>, <b>MAR</b> o <b>MNAR</b> con <code>naniar::vis_miss()</code>, luego imputa con <code>mice</code> (múltiple), <code>missForest</code> o <code>DiceKriging</code>.
+            <div class="paper-quote" style="margin-top:10px; font-style:normal; font-size:13px;">
+              <b>En R:</b> Audita si la pérdida es <b>MCAR</b>, <b>MAR</b> o <b>MNAR</b> con <code>naniar::vis_miss()</code>; luego imputa con <code>mice</code>, <code>missForest</code> o <code>DiceKriging</code>.
             </div>
           </div>
         </div>
@@ -2296,33 +2297,33 @@
       <!-- =================================================================
            SUB 3: VARIEDADES MULTIDIMENSIONALES & MANIFOLD LEARNING
            ================================================================= -->
-      <div id="est-sub-3" class="sub-panel">
-        <div class="lab-card" style="margin-bottom: 16px;">
-          <div class="lab-badge">PUENTE CONCEPTUAL · MATEMÁTICAS ↔ ESTADÍSTICA ↔ FÍSICA</div>
-          <h3 class="lab-title">¿Dónde encaja la Variedad Multidimensional (Manifold)?</h3>
-          <div class="grid-3" style="gap: 12px; margin-top: 10px;">
-            <div class="note-box" style="margin:0;">
+      <div id="est-sub-3" class="sub-view">
+        <div class="paper-prose-card">
+          <div class="paper-pretitle">PUENTE CONCEPTUAL · MATEMÁTICAS ↔ ESTADÍSTICA ↔ FÍSICA</div>
+          <h3>¿Dónde corresponde hablar de Variedad Multidimensional (Manifold)?</h3>
+          <div class="grid-3" style="margin-top: 12px;">
+            <div class="paper-note" style="margin:0;">
               <b>1. En Matemáticas (Geometría)</b><br>
-              <span style="font-size:12.5px; color:var(--text-secondary);">Un espacio topológico \(\mathcal{M}\) que localmente parece plano (\(\mathbb{R}^d\)), aunque globalmente tenga curvatura o topología compleja (ej. esfera, toro).</span>
+              Espacio topológico \(\mathcal{M}\) que localmente parece plano (\(\mathbb{R}^d\)), aunque globalmente tenga curvatura o topología compleja (esfera, toro).
             </div>
-            <div class="note-box" style="margin:0;">
+            <div class="paper-note" style="margin:0;">
               <b>2. En Estadística (Manifold Learning)</b><br>
-              <span style="font-size:12.5px; color:var(--text-secondary);"><b>Hipótesis de la Variedad:</b> datos en 1000 dimensiones suelen vivir sobre una superficie de baja dimensión doblada. <b>UMAP / t-SNE / Isomap</b> buscan desdoblarla sin romper vecindades.</span>
+              <b>Hipótesis de la Variedad:</b> datos en 1000 variables suelen vivir sobre una superficie de baja dimensión doblada. <b>UMAP / t-SNE / Isomap</b> la desdoblan.
             </div>
-            <div class="note-box" style="margin:0;">
+            <div class="paper-note" style="margin:0;">
               <b>3. En Física (Dinámica Latente)</b><br>
-              <span style="font-size:12.5px; color:var(--text-secondary);">Espacio-tiempo curvo, espacios de fase y la variedad latente \(\mathcal{Z} \subset \mathbb{R}^d\) que ya analizas en la <b>División 5 (Dinámica Latente)</b>.</span>
+              Espacio-tiempo curvo, espacios de fases y la variedad latente \(\mathcal{Z} \subset \mathbb{R}^d\) explorada en la <b>División 5 (Dinámica Latente)</b>.
             </div>
           </div>
         </div>
 
-        <div class="lab-card">
-          <div class="lab-badge">SIMULADOR 3D → 2D · EL ROLLO SUIZO (SWISS ROLL)</div>
-          <h3 class="lab-title">Proyección Lineal (PCA) vs. Desdoblamiento Geodésico de la Variedad</h3>
-          <p style="font-size:13px; color:var(--text-secondary);">
-            Imagina una hoja 2D enrollada en 3D. Si usas <b>PCA</b> (proyección lineal rígida), aplastas las capas unas encima de otras y mezclas colores lejanos. Si mides distancias <i>caminando sobre la variedad</i> (distancia geodésica, como en <b>Isomap / UMAP</b>), recuperas la hoja plana intacta.
+        <div class="paper-prose-card">
+          <div class="paper-pretitle">SIMULADOR 3D → 2D · EL ROLLO SUIZO (SWISS ROLL)</div>
+          <h3>Proyección Lineal (PCA) vs. Desdoblamiento Geodésico</h3>
+          <p>
+            Si proyectas una variedad curvada con <b>PCA</b> (lineal), aplastas capas distintas unas sobre otras. Si mides distancias <i>caminando sobre la superficie</i> (geodésica, como <b>Isomap / UMAP</b>), recuperas la estructura plana intacta.
           </p>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:10px 0;">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0;">
             <div>
               <label style="font-size:12.5px; font-weight:600;">Vueltas de la variedad: <span id="val-turns">1.5</span></label>
               <input type="range" id="sl-turns" min="0.8" max="2.5" step="0.1" value="1.5" oninput="updateManifoldPlots()" style="width:100%;">
@@ -2341,8 +2342,8 @@
               <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                 <span style="font-size:12px; font-weight:700; color:var(--text-muted);">Representación 2D:</span>
                 <div class="segmented-group" id="manifold-proj-group">
-                  <button class="seg-btn active" style="font-size:11px; padding:3px 8px;" onclick="setManifoldMode('pca', this)">PCA (Lineal: aplasta capas)</button>
-                  <button class="seg-btn" style="font-size:11px; padding:3px 8px;" onclick="setManifoldMode('unroll', this)">Geodésica (Desdobla variedad)</button>
+                  <button class="seg-btn active" style="font-size:11px; padding:3px 8px;" onclick="setManifoldMode('pca', this)">PCA (Aplasta capas)</button>
+                  <button class="seg-btn" style="font-size:11px; padding:3px 8px;" onclick="setManifoldMode('unroll', this)">Geodésica (Desdobla)</button>
                 </div>
               </div>
               <div id="plot-est-manifold2d" style="width:100%; height:340px;"></div>
@@ -4103,41 +4104,68 @@ ${glossaryTex}
     /* =========================================================================
        DIVISIÓN 6: ESTADÍSTICA & MÉTODOS (ATLAS R, ERRORES, MUESTREO, MANIFOLDS)
        ========================================================================= */
-    let currentRChart = 'ridgeline';
+    let currentRChart = 'distribution';
     let showErrorBarsOnly = false;
     let currentSamplingMode = 'random';
     let currentManifoldMode = 'pca';
 
     const R_RECIPES = {
-      ridgeline: {
-        title: 'Distribución por grupos (Ridgeline / Raincloud)',
-        explain: '<b>Por qué importa:</b> Muestra la forma completa de cada distribución (colas, bimodalidad, asimetría) sin esconderla tras un promedio.',
-        when: '<b>Cuándo usarla:</b> Al comparar mediciones entre condiciones, sensores o épocas. Paquetes clave en R: <code>ggridges</code> y <code>ggdist</code>.',
+      distribution: {
+        explain: '<b>Familia 1 · Distribución (Histograma, Densidad, Ridgeline, Violin / Raincloud):</b> Muestra dónde se concentran los datos, sus colas, asimetría y si hay múltiples picos (bimodalidad).',
+        pitfall: '<b>Trampa común:</b> Usar un simple boxplot o barras con media±DE oculta distribuciones bimodales. Combina violín + puntos crudos (<i>raincloud</i>).',
+        links: '<b>Ver familia completa:</b> <a href="https://r-graph-gallery.com/ridgeline-plot.html" target="_blank" rel="noopener">R Graph Gallery (Ridgeline &amp; Violin)</a> · <a href="https://www.data-to-viz.com/caveat/boxplot.html" target="_blank" rel="noopener">Data-to-Viz (Trampa del Boxplot)</a>',
         code: `library(ggplot2)
 library(ggridges)
+# También: ggdist::stat_halfeye() para raincloud plots
 
-ggplot(datos, aes(x = valor, y = grupo, fill = stat(x))) +
+ggplot(datos, aes(x = valor, y = grupo, fill = after_stat(x))) +
   geom_density_ridges_gradient(scale = 2.2, rel_min_height = 0.01) +
   scale_fill_viridis_c(option = "C") +
   theme_minimal() +
   labs(title = "Distribuciones comparadas (Ridgeline)")`
       },
-      hexbin: {
-        title: 'Relación densa en 2D (Hexbin + Contornos de densidad)',
-        explain: '<b>Por qué importa:</b> Cuando tienes miles de puntos, un scatter normal se satura (<i>overplotting</i>). Los hexágonos y contornos revelan dónde vive realmente la densidad.',
-        when: '<b>Cuándo usarla:</b> Datasets grandes (&gt; 2,000 observaciones), correlaciones no lineales o residuos masivos. Paquete: <code>ggplot2::geom_hex()</code>.',
+      correlation: {
+        explain: '<b>Familia 2 · Correlación (Scatter, Hexbin, Contornos 2D, Correlograma):</b> Evalúa relación lineal o no lineal entre variables numéricas.',
+        pitfall: '<b>Trampa común:</b> Con >2,000 puntos, un scatter normal se satura (<i>overplotting</i>) y oculta dónde está la verdadera densidad. Usa <code>geom_hex()</code> o contornos 2D.',
+        links: '<b>Ver familia completa:</b> <a href="https://r-graph-gallery.com/2d-density-plot-with-ggplot2.html" target="_blank" rel="noopener">R Graph Gallery (2D Density / Hexbin)</a> · <a href="https://r-graph-gallery.com/correlogram.html" target="_blank" rel="noopener">Correlogramas</a>',
         code: `library(ggplot2)
+# Para matrices de pares: GGally::ggpairs(df)
 
 ggplot(datos, aes(x = var_x, y = var_y)) +
-  geom_hex(bins = 30) +
-  geom_density_2d(color = "white", alpha = 0.6) +
+  geom_hex(bins = 28) +
+  geom_density_2d(color = "white", alpha = 0.65) +
   scale_fill_viridis_c(trans = "log10") +
   theme_minimal()`
       },
-      fan: {
-        title: 'Evolución temporal con bandas de cuantiles (Fan Plot)',
-        explain: '<b>Por qué importa:</b> Comunica trayectoria central e intervalos de predicción (50%, 80%, 95%) de un vistazo, evitando que el lector confunda proyección con certeza.',
-        when: '<b>Cuándo usarla:</b> Series temporales, pronósticos, simulaciones Monte Carlo o curvas de calibración. Paquete: <code>ggdist::stat_lineribbon()</code>.',
+      ranking: {
+        explain: '<b>Familia 3 · Ranking &amp; Comparación (Lollipop, Dumbbell, Barras ordenadas):</b> Compara magnitudes entre categorías con mucho menos ruido visual que las barras gruesas.',
+        pitfall: '<b>Trampa común:</b> Dejar las categorías en orden alfabético o no empezar el eje de barras en cero. Ordena siempre por valor y usa <i>Lollipop</i> o <i>Dumbbell</i> (antes vs. después).',
+        links: '<b>Ver familia completa:</b> <a href="https://r-graph-gallery.com/lollipop-plot.html" target="_blank" rel="noopener">R Graph Gallery (Lollipop)</a> · <a href="https://www.data-to-viz.com/graph/lollipop.html" target="_blank" rel="noopener">Data-to-Viz (Ranking)</a>',
+        code: `library(ggplot2)
+library(forcats)
+
+ggplot(datos, aes(x = fct_reorder(categoria, valor), y = valor)) +
+  geom_segment(aes(xend = categoria, y = 0, yend = valor), color = "grey60") +
+  geom_point(size = 4, color = "#0284C7") +
+  coord_flip() +
+  theme_minimal()`
+      },
+      part: {
+        explain: '<b>Familia 4 · Parte de un Todo (Treemap, Waffle, Barras 100%):</b> Muestra proporciones jerárquicas o composición de un total.',
+        pitfall: '<b>Trampa común:</b> Los gráficos de pastel (<i>pie charts</i>) dificultan comparar ángulos parecidos. Un <b>Treemap</b> o barras apiladas ordenadas se leen mucho más rápido.',
+        links: '<b>Ver familia completa:</b> <a href="https://r-graph-gallery.com/treemap.html" target="_blank" rel="noopener">R Graph Gallery (Treemap)</a> · <a href="https://www.data-to-viz.com/caveat/pie.html" target="_blank" rel="noopener">Por qué evitar Pie Charts</a>',
+        code: `library(ggplot2)
+library(treemapify)
+
+ggplot(datos, aes(area = valor, fill = grupo, label = categoria)) +
+  geom_treemap() +
+  geom_treemap_text(colour = "white", place = "centre") +
+  theme(legend.position = "none")`
+      },
+      evolution: {
+        explain: '<b>Familia 5 · Evolución &amp; Bandas de Incertidumbre (Fan Plot / Lineribbon):</b> Muestra cambio temporal junto con intervalos de predicción (50%, 80%, 95%).',
+        pitfall: '<b>Trampa común:</b> Dibujar solo la línea media de un pronóstico o simulación hace que el lector confunda proyección con certeza.',
+        links: '<b>Ver familia completa:</b> <a href="https://r-graph-gallery.com/line-plot.html" target="_blank" rel="noopener">R Graph Gallery (Line &amp; Area)</a> · <a href="https://mjskay.github.io/ggdist/" target="_blank" rel="noopener">ggdist (Lineribbon)</a>',
         code: `library(ggplot2)
 library(ggdist)
 
@@ -4146,17 +4174,41 @@ ggplot(trayectorias, aes(x = tiempo, y = valor)) +
   scale_fill_brewer(palette = "Blues") +
   theme_minimal()`
       },
-      heatmap: {
-        title: 'Matriz de correlación / valores faltantes',
-        explain: '<b>Por qué importa:</b> Convierte tablas numéricas imposibles de leer en patrones espaciales inmediatos (bloques, simetrías, huecos sistemáticos).',
-        when: '<b>Cuándo usarla:</b> Matrices de correlación, flujos de entropía o auditoría de datos faltantes (<code>naniar::vis_miss()</code>).',
+      flow: {
+        explain: '<b>Familia 6 · Flujos, Transiciones &amp; Redes (Sankey / Alluvial, Chord, Grafos):</b> Visualiza cómo se redistribuye una cantidad entre estados o cómo se conectan nodos.',
+        pitfall: '<b>Trampa común:</b> Incluir demasiados nodos/enlaces crea un "spaghetti plot" ilegible. Agrupa categorías menores en "Otros".',
+        links: '<b>Ver familia completa:</b> <a href="https://r-graph-gallery.com/sankey-diagram.html" target="_blank" rel="noopener">R Graph Gallery (Sankey &amp; Alluvial)</a> · <a href="https://r-graph-gallery.com/network.html" target="_blank" rel="noopener">Redes (ggraph)</a>',
         code: `library(ggplot2)
-library(reshape2)
+library(ggalluvial)
 
-ggplot(melt(cor(matriz)), aes(Var1, Var2, fill = value)) +
-  geom_tile(color = "white") +
-  scale_fill_gradient2(low = "#E11D48", mid = "white", high = "#0284C7") +
+ggplot(flujos, aes(axis1 = origen, axis2 = destino, y = peso)) +
+  geom_alluvium(aes(fill = origen), width = 1/12) +
+  geom_stratum(width = 1/12, fill = "grey20", color = "white") +
+  geom_text(stat = "stratum", aes(label = after_stat(stratum))) +
   theme_minimal()`
+      },
+      spatial: {
+        explain: '<b>Familia 7 · Espacial &amp; Mapas (Coroplético, Hexbin espacial, Campos 2D):</b> Representa variación geográfica o sobre un dominio físico 2D.',
+        pitfall: '<b>Trampa común:</b> Los mapas coropléticos sin normalizar por población solo muestran dónde vive más gente. Usa tasas/densidades o hexágonos de igual área.',
+        links: '<b>Ver familia completa:</b> <a href="https://r-graph-gallery.com/choropleth-map.html" target="_blank" rel="noopener">R Graph Gallery (Mapas sf)</a> · <a href="https://www.data-to-viz.com/graph/choropleth.html" target="_blank" rel="noopener">Data-to-Viz (Mapas)</a>',
+        code: `library(ggplot2)
+library(sf)
+
+ggplot(mapa_sf) +
+  geom_sf(aes(fill = tasa_normalizada), color = "white", size = 0.2) +
+  scale_fill_viridis_c(option = "plasma") +
+  theme_void()`
+      },
+      missing: {
+        explain: '<b>Familia 8 · Auditoría de Datos Faltantes &amp; Diagnóstico (vis_miss, Heatmaps de NA):</b> Antes de modelar o imputar, visualiza dónde faltan datos y si los huecos son aleatorios o sistemáticos.',
+        pitfall: '<b>Trampa común:</b> Aplicar <code>na.omit()</code> a ciegas elimina filas valiosas e introduce sesgo si la ausencia es MNAR (no aleatoria).',
+        links: '<b>Ver familia completa:</b> <a href="https://naniar.njtierney.com/" target="_blank" rel="noopener">Paquete naniar (R)</a> · <a href="https://r-graph-gallery.com/heatmap.html" target="_blank" rel="noopener">R Graph Gallery (Heatmaps)</a>',
+        code: `library(naniar)
+library(ggplot2)
+
+vis_miss(dataset) +
+  labs(title = "Mapa de valores faltantes (MCAR vs MAR/MNAR)")
+# También: gg_miss_upset(dataset) para ver combinaciones de NAs`
       }
     };
 
@@ -4180,25 +4232,26 @@ ggplot(melt(cor(matriz)), aes(Var1, Var2, fill = value)) +
       const spec = R_RECIPES[currentRChart];
       document.getElementById('r-atlas-code').textContent = spec.code;
       document.getElementById('r-atlas-explain').innerHTML = spec.explain;
-      document.getElementById('r-atlas-when').innerHTML = spec.when;
+      document.getElementById('r-atlas-pitfall').innerHTML = spec.pitfall;
+      document.getElementById('r-atlas-links').innerHTML = spec.links;
 
       const isLight = (typeof currentTheme !== 'undefined' ? currentTheme : 'light') === 'light';
       const accent = isLight ? '#0284C7' : '#38BDF8';
 
-      if (currentRChart === 'ridgeline') {
-        const groups = ['Sensor A', 'Sensor B', 'Sensor C', 'Control'];
+      if (currentRChart === 'distribution') {
+        const groups = ['Sensor A', 'Sensor B (Bimodal)', 'Sensor C', 'Control'];
         const colors = ['#0284C7', '#0D9488', '#7C3AED', '#E11D48'];
         const traces = groups.map((g, gi) => {
           const vals = [];
           for (let i = 0; i < 120; i++) {
             const u = (Math.random() + Math.random() + Math.random() - 1.5) * 1.1;
             const bimodal = (gi === 1 && i % 2 === 0) ? 2.2 : 0;
-            vals.push(gi * 1.1 + u + bimodal);
+            vals.push(gi * 0.9 + u + bimodal);
           }
-          return { y: vals, type: 'violin', name: g, box: { visible: true }, meanline: { visible: true }, line: { color: colors[gi] }, orientation: 'v' };
+          return { y: vals, type: 'violin', name: g, box: { visible: true }, meanline: { visible: true }, line: { color: colors[gi] } };
         });
         Plotly.react(el, traces, getPlotlyLayout('Grupo / Condición', 'Valor Medido'), { responsive: true });
-      } else if (currentRChart === 'hexbin') {
+      } else if (currentRChart === 'correlation') {
         const x = [], y = [];
         for (let i = 0; i < 650; i++) {
           const t = (Math.random() - 0.5) * 5;
@@ -4207,9 +4260,29 @@ ggplot(melt(cor(matriz)), aes(Var1, Var2, fill = value)) +
         }
         Plotly.react(el, [
           { x, y, type: 'histogram2dcontour', colorscale: isLight ? 'Blues' : 'YlGnBu', showscale: false },
-          { x: x.slice(0, 180), y: y.slice(0, 180), mode: 'markers', type: 'scatter', marker: { size: 4, opacity: 0.45, color: accent }, name: 'Muestra' }
+          { x: x.slice(0, 160), y: y.slice(0, 160), mode: 'markers', type: 'scatter', marker: { size: 4, opacity: 0.45, color: accent }, name: 'Muestra' }
         ], getPlotlyLayout('Variable X', 'Variable Y'), { responsive: true });
-      } else if (currentRChart === 'fan') {
+      } else if (currentRChart === 'ranking') {
+        const cats = ['Método E', 'Método D', 'Método C', 'Método B', 'Método A'];
+        const vals = [42, 58, 71, 84, 93];
+        const shapes = cats.map((c, idx) => ({
+          type: 'line', x0: 0, x1: vals[idx], y0: c, y1: c, line: { color: '#94A3B8', width: 2 }
+        }));
+        const layout = getPlotlyLayout('Puntuación (%)', 'Categoría');
+        layout.shapes = shapes;
+        Plotly.react(el, [{
+          x: vals, y: cats, mode: 'markers', type: 'scatter',
+          marker: { size: 13, color: accent }, name: 'Lollipop'
+        }], layout, { responsive: true });
+      } else if (currentRChart === 'part') {
+        Plotly.react(el, [{
+          type: 'treemap',
+          labels: ['Total', 'Física', 'Estadística', 'Datos', 'Cuántica', 'Relatividad', 'Errores', 'Muestreo', 'Imputación'],
+          parents: ['', 'Total', 'Total', 'Total', 'Física', 'Física', 'Estadística', 'Datos', 'Datos'],
+          values: [100, 38, 32, 30, 22, 16, 32, 16, 14],
+          textinfo: 'label+value+percent parent'
+        }], { margin: { t: 10, b: 10, l: 10, r: 10 }, paper_bgcolor: 'rgba(0,0,0,0)' }, { responsive: true });
+      } else if (currentRChart === 'evolution') {
         const t = [], med = [], hi95 = [], lo95 = [], hi50 = [], lo50 = [];
         for (let i = 0; i <= 40; i++) {
           t.push(i);
@@ -4222,16 +4295,29 @@ ggplot(melt(cor(matriz)), aes(Var1, Var2, fill = value)) +
           { x: t.concat([...t].reverse()), y: hi50.concat([...lo50].reverse()), fill: 'toself', fillcolor: 'rgba(2,132,199,0.32)', line: { color: 'transparent' }, name: 'IC 50%' },
           { x: t, y: med, mode: 'lines', line: { color: accent, width: 3 }, name: 'Mediana' }
         ], getPlotlyLayout('Tiempo (t)', 'Trayectoria'), { responsive: true });
+      } else if (currentRChart === 'flow') {
+        Plotly.react(el, [{
+          type: 'sankey',
+          node: { label: ['Datos Crudos', 'Limpios', 'Con Huecos (NA)', 'Modelo Directo', 'MICE / Kriging', 'Análisis Final'], color: ['#0284C7', '#0D9488', '#F59E0B', '#64748B', '#7C3AED', '#10B981'] },
+          link: { source: [0, 0, 1, 2, 3, 4], target: [1, 2, 3, 4, 5, 5], value: [68, 32, 68, 32, 68, 32] }
+        }], { margin: { t: 16, b: 16, l: 16, r: 16 }, paper_bgcolor: 'rgba(0,0,0,0)', font: { color: isLight ? '#0F172A' : '#F8FAFC' } }, { responsive: true });
+      } else if (currentRChart === 'spatial') {
+        const gx = [], gy = [], gz = [];
+        for (let i = 0; i <= 24; i++) { gx.push(i); gy.push(i); }
+        for (let j = 0; j <= 24; j++) {
+          const row = [];
+          for (let i = 0; i <= 24; i++) row.push(Math.sin(i * 0.25) * Math.cos(j * 0.25) + 1.8 * Math.exp(-((i - 16) ** 2 + (j - 14) ** 2) / 28));
+          gz.push(row);
+        }
+        Plotly.react(el, [{ x: gx, y: gy, z: gz, type: 'contour', colorscale: 'Viridis' }], getPlotlyLayout('Longitud / X', 'Latitud / Y'), { responsive: true });
       } else {
-        const vars = ['X1', 'X2', 'X3', 'X4', 'X5'];
-        const z = [
-          [1.0, 0.85, 0.42, -0.20, -0.71],
-          [0.85, 1.0, 0.51, -0.15, -0.64],
-          [0.42, 0.51, 1.0, 0.68, -0.10],
-          [-0.20, -0.15, 0.68, 1.0, 0.35],
-          [-0.71, -0.64, -0.10, 0.35, 1.0]
-        ];
-        Plotly.react(el, [{ z, x: vars, y: vars, type: 'heatmap', colorscale: 'RdBu', zmin: -1, zmax: 1 }], getPlotlyLayout('Variable', 'Variable'), { responsive: true });
+        const vars = ['Temp', 'Presión', 'Flujo', 'Sensor_Z', 'Etiqueta'];
+        const rows = Array.from({ length: 24 }, (_, i) => `Obs_${i + 1}`);
+        const z = rows.map((_, r) => vars.map((__, c) => ((c === 3 && r > 14) || (c === 1 && r % 7 === 0)) ? 1 : 0));
+        Plotly.react(el, [{
+          x: vars, y: rows, z, type: 'heatmap', showscale: false,
+          colorscale: [[0, isLight ? '#E2E8F0' : '#1E293B'], [1, '#E11D48']]
+        }], getPlotlyLayout('Variable (Rojo = Dato Faltante NA)', 'Observación'), { responsive: true });
       }
     }
 
@@ -4475,12 +4561,12 @@ ggplot(melt(cor(matriz)), aes(Var1, Var2, fill = value)) +
       document.getElementById('val-mnoise').textContent = noise.toFixed(2);
 
       const N = 320;
-      const x = [], y = [], z = [], tArr = [], wArr = [];
+      const x = [], y = [], z = [], tArr = [];
       for (let i = 0; i < N; i++) {
         const t = 1.5 * Math.PI * (0.3 + turns * (i / N));
         const w = (Math.sin(i * 12.9898) * 43758.5453 % 1) * 10;
         const eps = ((i * 7 % 11) / 11 - 0.5) * noise;
-        tArr.push(t); wArr.push(w);
+        tArr.push(t);
         x.push(t * Math.cos(t) + eps);
         y.push(w);
         z.push(t * Math.sin(t) + eps);
