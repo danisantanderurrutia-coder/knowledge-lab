@@ -533,42 +533,12 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
     }
-    .era-chips-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-    .era-chip {
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-card);
-      border-radius: 999px;
-      padding: 6px 13px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
-      white-space: nowrap;
-    }
-    .era-chip:hover {
-      border-color: var(--accent);
-      color: var(--text-primary);
-    }
-    .era-chip.active {
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
-      border-color: transparent;
-      font-weight: 700;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    }
-
     .nl-timeline-shell {
       position: relative;
       background: linear-gradient(180deg, rgba(2, 132, 199, 0.05) 0%, var(--bg-track) 100%);
       border: 1px solid var(--border-card);
       border-radius: 14px;
-      padding: 30px 26px 34px 26px;
+      padding: 18px 24px 32px 24px;
       margin-bottom: 16px;
       user-select: none;
     }
@@ -576,12 +546,103 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-muted);
+    }
+    .nl-header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nl-all-btn {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-card);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: none;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nl-all-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .nl-all-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+    }
+    .nl-era-bands {
+      position: relative;
+      height: 44px;
+      margin-bottom: 10px;
+    }
+    .nl-era-band {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      padding: 4px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .nl-era-band:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+      background: var(--accent-soft);
+    }
+    .nl-era-band.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.14);
+    }
+    .nl-era-band-title {
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }
+    .nl-era-band-span {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      opacity: 0.78;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 760px) {
+      .nl-era-bands {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        height: auto;
+      }
+      .nl-era-band {
+        position: static;
+        width: 100% !important;
+      }
     }
     .nl-active-readout {
       color: var(--accent);
@@ -1329,8 +1390,22 @@
           </div>
         </div>
 
-        <!-- Fila 2: Chips Ordenados de las 5 Eras Históricas -->
-        <div class="era-chips-row" id="era-filter-bar"></div>
+        <!-- Línea del Tiempo No Lineal (250 a.C. -> Contemporaneidad) con Bandas de Era Integradas + Puntos Azules -->
+        <div class="nl-timeline-shell">
+          <div class="nl-timeline-header">
+            <span>Línea Temporal No Lineal · 250 a.C. → Contemporaneidad (clic en banda de era o punto azul)</span>
+            <div class="nl-header-right">
+              <span class="nl-active-readout" id="nl-active-readout">250 a.C. · Arquímedes</span>
+              <button id="era-all-btn" class="nl-all-btn active" onclick="selectEra('all')">Todas (67)</button>
+            </div>
+          </div>
+          <div class="nl-era-bands" id="era-filter-bar"></div>
+          <div class="nl-axis-wrap" id="nl-axis-wrap">
+            <div class="nl-axis-line"></div>
+            <div id="nl-ticks-layer"></div>
+            <div id="year-nodes"></div>
+          </div>
+        </div>
 
         <!-- Resumen de la Era Activa -->
         <div class="era-overview-box" id="era-overview-box">
@@ -1338,19 +1413,6 @@
             <div class="paper-pretitle" id="era-box-span" style="margin-bottom:3px;">250 A.C. – 2019 · 67 HITOS FUNDAMENTALES</div>
             <div style="font-size:15.5px; font-weight:800; color:var(--text-primary); margin-bottom:4px;" id="era-box-title">Panorama Completo · De Arquímedes al Horizonte de Sucesos M87*</div>
             <div style="font-size:13px; color:var(--text-secondary); line-height:1.55;" id="era-box-desc"></div>
-          </div>
-        </div>
-
-        <!-- Línea del Tiempo No Lineal (250 a.C. -> Contemporaneidad) con Puntos Azules Resplandecientes -->
-        <div class="nl-timeline-shell">
-          <div class="nl-timeline-header">
-            <span>Línea Temporal No Lineal · 250 a.C. → Contemporaneidad (clic en cualquier punto azul)</span>
-            <span class="nl-active-readout" id="nl-active-readout">250 a.C. · Arquímedes</span>
-          </div>
-          <div class="nl-axis-wrap" id="nl-axis-wrap">
-            <div class="nl-axis-line"></div>
-            <div id="nl-ticks-layer"></div>
-            <div id="year-nodes"></div>
           </div>
         </div>
 
@@ -2672,15 +2734,30 @@
     let cards = [];
     let yearNodes = [];
 
+    const ERA_BAND_META = [
+      { id: 'era1', label: 'I · Clásica & Óptica', span: '250 a.C.–1831', left: 2, width: 31.6 },
+      { id: 'era2', label: 'II · Termodinámica', span: '1824–1898', left: 34.0, width: 17.6 },
+      { id: 'era3', label: 'III · Cuántica & Rel.', span: '1900–1929', left: 52.0, width: 15.6 },
+      { id: 'era4', label: 'IV · Nuclear & QFT', span: '1931–1973', left: 68.0, width: 15.6 },
+      { id: 'era5', label: 'V · Frontera', span: '1974–2019', left: 84.0, width: 14.0 }
+    ];
+
     function initEraButtons() {
       eraFilterBar.innerHTML = '';
-      ERAS.forEach(era => {
+      ERA_BAND_META.forEach(eb => {
         const btn = document.createElement('button');
-        btn.className = 'era-chip' + (era.id === currentEraId ? ' active' : '');
-        btn.textContent = era.short;
-        btn.addEventListener('click', () => selectEra(era.id));
+        btn.className = 'nl-era-band' + (eb.id === currentEraId ? ' active' : '');
+        btn.style.left = eb.left + '%';
+        btn.style.width = eb.width + '%';
+        btn.innerHTML = `<span class="nl-era-band-title">${eb.label}</span><span class="nl-era-band-span">${eb.span}</span>`;
+        btn.addEventListener('click', () => selectEra(currentEraId === eb.id ? 'all' : eb.id));
         eraFilterBar.appendChild(btn);
       });
+      const allBtn = document.getElementById('era-all-btn');
+      if (allBtn) {
+        allBtn.classList.toggle('active', currentEraId === 'all');
+        allBtn.textContent = 'Todas (' + ALL_MILESTONES.length + ')';
+      }
     }
 
     function updateEraBanner(eraId) {
@@ -2690,13 +2767,13 @@
       document.getElementById('era-box-desc').textContent = era.desc;
     }
 
-    // Escala temporal no lineal por tramos: 250 a.C. (-250) -> Contemporaneidad (2025)
+    // Escala temporal no lineal alineada 1:1 con las 5 bandas de Era: 250 a.C. -> Contemporaneidad
     const NL_ANCHORS = [
       [-250, 2],
-      [1500, 14],
-      [1800, 32],
-      [1900, 54],
-      [1945, 76],
+      [1831, 34],
+      [1900, 52],
+      [1930, 68],
+      [1974, 84],
       [2025, 98]
     ];
 
@@ -2719,10 +2796,10 @@
       ticksLayer.innerHTML = '';
       const ticks = [
         { y: -250, label: '250 a.C.' },
-        { y: 1500, label: '1500' },
-        { y: 1800, label: '1800' },
+        { y: 1831, label: '1831' },
         { y: 1900, label: '1900' },
-        { y: 1945, label: '1945' },
+        { y: 1930, label: '1930' },
+        { y: 1974, label: '1974' },
         { y: 2025, label: 'Contemporaneidad' }
       ];
       ticks.forEach(tk => {
@@ -2820,6 +2897,8 @@
     function renderDetail(idx) {
       const m = MILESTONES[idx];
       if (!m) return;
+      const readoutEl = document.getElementById('nl-active-readout');
+      if (readoutEl) readoutEl.textContent = m.year + ' · ' + m.author;
       counterEl.textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(MILESTONES.length).padStart(2, '0');
       splitLabelEl.textContent = 'Expediente Documental: ' + m.year + ' · ' + m.author;
       splitEraBadgeEl.textContent = m.era_name || m.category;
