@@ -115,10 +115,9 @@ index_html = """<!DOCTYPE html>
     :root[data-theme="starry"] {{
       --bg-app: #060d19;
       --bg-gradient:
-        radial-gradient(circle at 85% 15%, rgba(254, 240, 138, 0.25) 0%, transparent 38%),
-        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
-        linear-gradient(180deg, rgba(6, 13, 25, 0.64) 0%, rgba(13, 27, 42, 0.74) 50%, rgba(5, 10, 20, 0.84) 100%),
-        url("starry_night.jpg");
+        radial-gradient(circle at 85% 15%, rgba(254, 240, 138, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.16) 0%, transparent 48%),
+        linear-gradient(180deg, #060d19 0%, #0d1b2a 50%, #050a14 100%);
       --bg-card: rgba(8, 16, 30, 0.68);
       --bg-subtle: rgba(13, 25, 44, 0.62);
       --bg-track: rgba(5, 11, 22, 0.66);
