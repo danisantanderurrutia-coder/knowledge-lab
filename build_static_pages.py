@@ -38,6 +38,7 @@ index_html = """<!DOCTYPE html>
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>KNOWLEDGE LAB · Física Teórica, Estadística & Métodos</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='11' transform='rotate(-28 32 32)' stroke='%2338BDF8' stroke-width='2.8'/%3E%3Cpath d='M10 40 C19 40 23 17 32 17 C41 17 45 40 54 40' stroke='%23F8FAFC' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='17' r='3.2' fill='%2338BDF8'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
@@ -1306,9 +1307,18 @@ index_html = """<!DOCTYPE html>
   <div class="container">
     <!-- CABECERA SUPERIOR + MENÚ A+B (CARRUSEL + MEGA-MENÚ DESPLEGABLE) + TEMA -->
     <header class="top-header">
-      <div class="brand" onclick="switchDivision('timeline')" title="Volver al Inicio (Cronología)">
-        <span class="brand-logo">KNOWLEDGE LAB</span>
-        <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
+      <div class="brand" onclick="switchDivision('timeline')" title="Volver al Inicio (Cronología)" style="display:flex; align-items:center; gap:10px; cursor:pointer;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" fill="none" aria-label="Knowledge Lab Logo" style="flex-shrink:0;">
+          <ellipse cx="32" cy="32" rx="26" ry="12" transform="rotate(-28 32 32)" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>
+          <ellipse cx="32" cy="32" rx="26" ry="12" transform="rotate(28 32 32)" stroke="var(--accent)" stroke-width="1.6" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+          <path d="M10 40 C19 40, 23 17, 32 17 C41 17, 45 40, 54 40" stroke="var(--text-primary)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="32" cy="17" r="3.4" fill="var(--accent)"/>
+          <circle cx="51" cy="22" r="2.6" fill="var(--accent)"/>
+        </svg>
+        <div>
+          <span class="brand-logo">KNOWLEDGE LAB</span>
+          <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
+        </div>
       </div>
       <div class="top-right-cluster">
         <div class="nav-hybrid-wrap" id="nav-hybrid-wrap">

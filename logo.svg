@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
+  <defs>
+    <linearGradient id="kl-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <!-- Órbita elíptica inclinada (Física / Espacio-tiempo) -->
+  <ellipse cx="32" cy="32" rx="26" ry="12" transform="rotate(-28 32 32)" stroke="url(#kl-grad)" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="32" cy="32" rx="26" ry="12" transform="rotate(28 32 32)" stroke="url(#kl-grad)" stroke-width="1.6" stroke-opacity="0.45" stroke-dasharray="3 3"/>
+  <!-- Curva Gaussiana minimalista (Estadística & Datos) -->
+  <path d="M10 40 C19 40, 23 17, 32 17 C41 17, 45 40, 54 40" stroke="#0F172A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Núcleo / Nodo orbital -->
+  <circle cx="32" cy="17" r="3.2" fill="#0284C7"/>
+  <circle cx="51" cy="22" r="2.6" fill="#38BDF8"/>
+</svg>
