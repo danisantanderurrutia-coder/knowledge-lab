@@ -1,0 +1,652 @@
+{
+  "metadata": {
+    "lang": "en",
+    "version": "4.0-imrad-bilingual",
+    "title": "Stochastic Dynamics and Invariance in Latent Spaces: A Coarse-Grained Hydrodynamic Model from Langevin to Low-Entropy Attractors",
+    "author": "Daniel Sebastián Santander Urrutia",
+    "affiliation": "Geophysics and Physics of Complex Systems — University of Chile / Christian-Albrechts-Universität zu Kiel",
+    "keywords": "Latent dynamics; Fokker--Planck equation; Madelung transformation; Nonlinear Schrödinger Equation; Free Energy Principle; LLM Hallucinations.",
+    "epistemological_rule": "Equivalent coarse-grained hydrodynamic statistical model. It does not attribute quantum properties, physical phase coherence, or real thermodynamics to digital silicon hardware (deterministic CMOS Boolean logic); rather, it describes the macroscopic geometry of probability density transport $\\rho(\\mathbf{z}, t)$ in the latent phase space $\\mathcal{Z}$.",
+    "ockham_filter": "Every mathematical entity retained in this framework is bijectively linked to layer-by-layer measurable observables in PyTorch (RMS drift, ensemble dispersion, normalized attention entropy, post-noise cosine recovery, logit certainty, and non-parametric divergences).",
+    "abstract": "Inference in deep generative models based on \\textit{Transformer} architectures is conventionally formulated through the discrete estimation of conditional probabilities over symbol sequences. However, this combinatorial description obscures the continuous geometry of activation transport across hidden layers. In this work, we develop a macroscopic coarse-grained formulation that maps the evolution of internal representations on the latent manifold $\\mathcal{Z} \\subset \\mathbb{R}^d$ to an overdamped Langevin Stochastic Differential Equation (SDE). Via Itô's lemma, the Fokker--Planck Equation, and the polar hydrodynamic Madelung transformation in the imaginary-time regime (Euclidean relaxation), we establish a mathematical isomorphism between the ensemble probability density flow and an effective Nonlinear Schrödinger Equation (NLSE) with attractive coupling, whose stationary solutions relax toward minimum-energy ground states ($E_0$). We characterize the informational capacity of the latent space through high-dimensional concentration of measure, hyperspherical confinement by \\textit{LayerNorm} onto $\\mathbb{S}^{d-1}$, and the Kabatiansky--Levenshtein spherical packing bound, linking structural persistence to real spectral invariants of self-adjoint operators. Every theoretical entity is subjected to Ockham's parsimony filter and validated through an empirical PyTorch protocol based on the Rule of Three —separating RMS drift and ensemble dispersion $D_l$, context-length-normalized attention entropy, and angular re-focusing after paired Gaussian perturbations— over $N=15$ synthetic pairs without lexical leakage. Finally, we formalize hallucinations under the Variational Free Energy Principle as deterministic open-loop convergence ($\\Pi_{\\text{obs}} \\to 0$) toward local minima of the prior potential $V_{\\text{prior}}(\\mathbf{z})$.",
+    "introduction": "The operational behavior of contemporary autoregressive language models is formally defined through the sequential factorization of conditional probability distributions over a discrete vocabulary $\\mathcal{V}$. While this formulation accurately describes the maximum-likelihood training objective at the output layer, it conceals the geometric mechanisms by which a deep network transforms an input sequence into a semantically coherent representation.",
+    "intro_equation": "\\mathcal{P}(w_1, w_2, \\dots, w_T) = \\prod_{t=1}^{T} \\mathcal{P}(w_t \\mid w_1, w_2, \\dots, w_{t-1})",
+    "intro_continuation": "Moving beyond this purely combinatorial view of symbols to analyze the continuous flow of hidden states $\\mathbf{z}_l \\in \\mathcal{Z} \\subset \\mathbb{R}^d$ across network depth $l \\in \\{1, \\dots, L\\}$, layer-by-layer propagation in residual blocks can be formulated as the temporal discretization of a continuous dynamical system subject to context-induced deterministic forces and ensemble dispersion.",
+    "intro_roadmap": "To prevent unjustified physical extrapolations onto digital hardware, we enforce the Coarse-Grained Principle (Ockham's Filter) stated below and organize this paper in a strict IMRaD structure: the Theoretical Framework builds the informational geometry on $\\mathbb{S}^{d-1}$, derives the continuous chain from Langevin to the ground state $E_0$, and formalizes the open-loop regime; Methodology operationalizes each entity in PyTorch via the Rule of Three over $N=15$ synthetic pairs; Results report the non-parametric statistical evidence and layer-by-layer trajectories; and Discussion examines the implications of \\textit{Pre-LN} geometry, architectural scope relative to EBMs, and current limitations.",
+    "results_narrative": {
+      "intro": "To empirically evaluate the predictions of the hydrodynamic framework, we execute the full protocol on the dataset of $N=15$ synthetic pairs without lexical leakage, contrasting the anchored regime ($\\Pi_{\\text{obs}} > 0$) against the open-loop regime ($\\Pi_{\\text{obs}} \\to 0$). Before inspecting the layer-by-layer trajectories, Table 1 summarizes all 17 non-parametric statistical indicators —including Benjamini--Hochberg (FDR) adjusted paired Wilcoxon tests, effect sizes (Cliff's $\\delta$ and rank-biserial $r_{\\text{rb}}$), Wasserstein-1 distance ($W_1$), and Jensen--Shannon divergence ($D_{\\text{JS}}$)— quantifying the global separation between both regimes.",
+      "fig1_intro": "To spatially disaggregate the statistical separation reported in Table 1, Figure 1 displays the layer-by-layer evolution of the Rule of Three observables across network depth: the contraction of RMS drift $\\mu_l^{\\text{RMS}}$ and ensemble dispersion $D_l$, the compression of normalized attention entropy $\\tilde{H}_l$, and the radial dynamics in \\textit{Pre-LN} blocks up to the terminal projection onto $\\mathbb{S}^{d-1}$.",
+      "fig2_intro": "To causally falsify the self-focusing hypothesis ($g < 0$) derived from the effective NLSE, Figure 2 presents the cosine recovery curves $R_{\\text{sol}}(l)$ for $l \\ge l^*$ following paired Gaussian noise injection at the intermediate layer $l^*$, contrasting the net angular gain $\\Delta R_{\\text{sol}}$ between the anchored and open-loop regimes.",
+      "fig3_intro": "Finally, to verify the certainty paradox predicted by the Free Energy Principle in the open-loop regime ($\\Pi_{\\text{obs}} \\to 0$), Figure 3 compares the maximum top-1 probability emitted at the output logits and the final vocabulary entropy between context-anchored queries and unanchored queries.",
+      "fig1_caption": "Layer-by-layer evolution of the Rule of Three in latent space ($N=15$ synthetic pairs). (A) Langevin RMS drift displacement $\\|\\Delta \\mathbf{z}_l\\|_2 / \\sqrt{d}$ and ensemble dispersion $D_l$. (B) Prompt-length-invariant normalized attention entropy $\\tilde{H}_l = H_l / \\ln(T)$. (C) Radial RMS norm expansion in \\textit{Pre-LN} blocks and terminal projection onto the spherical boundary $\\mathbb{S}^{d-1}$.",
+      "fig2_caption": "Solitonic re-focusing curve $R_{\\text{sol}}(l)$ after paired Gaussian noise injection $\\boldsymbol{\\eta} \\sim \\mathcal{N}(0, \\sigma^2 \\mathbf{I})$ at intermediate layer $l^*$. The net angular contraction $\\Delta R_{\\text{sol}} = R_{\\text{sol}}(L) - R_{\\text{sol}}(l^*)$ quantifies the restoring curvature of the attractor versus the identity residual connection.",
+      "fig3_caption": "Certainty paradox in the open-loop regime ($\\Pi_{\\text{obs}} \\to 0$). Comparison of the maximum emitted probability $\\max_w P(w_{T+1} \\mid \\mathbf{z}_L)$ and final vocabulary entropy between anchored queries and queries without observational context."
+    },
+    "discussion_sections": [
+      {
+        "id": "disc_pre_ln",
+        "title": "Pre-LN Geometry and the Macroscopic Nature of $D_l$ under Deterministic Inference",
+        "body": "Because inference in evaluation mode (\\texttt{model.eval()}) on CMOS silicon is strictly deterministic, the coefficient $D_l$ does not represent hardware thermal noise but rather the macroscopic ensemble dispersion across distinct boundary conditions $\\{c_i\\}_{i=1}^N$. Likewise, disaggregating $\\Delta R_{\\text{sol}}^{\\text{anc}}$ against $\\Delta R_{\\text{sol}}^{\\text{abi}}$ isolates the restoring curvature induced by external evidence from the norm-preserving effect of identity residual connections in \\textit{Pre-LN} blocks, where the radial norm grows progressively across intermediate layers before collapsing onto $\\mathbb{S}^{d-1}_{\\sqrt{d}}$ via the final normalization \\texttt{ln\\_f}.",
+        "cite_keys": ["mandt2017", "vershynin2018"]
+      },
+      {
+        "id": "sub_1_4",
+        "title": "Architectural Scope: EBMs, Cover's Theorem, and Mechanistic Interpretability",
+        "body": "We delimit the scope of the hydrodynamic framework along three epistemological boundaries. First, relative to Energy-Based Models (EBMs) that evaluate global compatibility toward $E_0$, the residual flow of an autoregressive \\textit{Transformer} acts as a local discrete relaxation at each generation step. Second, by Cover's Theorem, projection into high-dimensional space $\\mathbb{R}^d$ reflects a mathematical requirement for linear separability shared with biological networks, without invoking quantum transfer or physical equivalence between brain and silicon. Third, in alignment with Mechanistic Interpretability (\\textit{Activation Patching}), an LLM's textual explanations of its own certainty are \\textit{post-hoc} autoregressive reconstructions; therefore, stability and hallucinations must be audited directly in the activations $\\mathbf{z}_l$ and output logits.",
+        "equation": "\\mathcal{P}(w_t \\mid w_{<t}) \\quad \\text{vs.} \\quad P(\\mathbf{z} \\mid c) = \\frac{\\exp\\big(-E(\\mathbf{z}, c) / T\\big)}{\\int_{\\mathcal{Z}} \\exp\\big(-E(\\mathbf{z}', c) / T\\big)\\,d\\mathbf{z}'}",
+        "cite_keys": ["cover1965", "lecun2022"],
+        "derivation": {
+          "what_is_it": "Draws the epistemological boundary between token-by-token sequential prediction, Energy-Based Models (EBMs), and neuroscience, discarding literal biological analogies.",
+          "variables": [
+            { "symbol": "\\mathcal{P}(w_t \\mid w_{<t})", "meaning": "Local autoregressive factorization over the discrete vocabulary." },
+            { "symbol": "E(\\mathbf{z}, c)", "meaning": "Scalar energy (incompatibility) function in an Energy-Based Model." },
+            { "symbol": "T", "meaning": "Temperature parameter governing the sharpness of the Gibbs distribution." },
+            { "symbol": "Z = \\int e^{-E/T} d\\mathbf{z}'", "meaning": "Partition function normalizing the density over the manifold $\\mathcal{Z}$." }
+          ],
+          "how_obtained": [
+            { "step": "1. Cover's Theorem (1965): the number of linearly separable dichotomies of $N$ points in general position in $\\mathbb{R}^d$ grows combinatorially with $d$:", "math": "C(N, d) = 2 \\sum_{k=0}^{d-1} \\binom{N-1}{k}, \\qquad P_{\\text{sep}}(N, d) = \\frac{C(N,d)}{2^N} \\xrightarrow{d \\ge N} 1" },
+            { "step": "2. Softmax-Boltzmann relation: at the output layer of a Transformer, logits $-E(w, c)$ map directly into a Gibbs distribution:", "math": "P(w_t \\mid w_{<t}) = \\frac{\\exp(\\text{logit}(w_t)/T)}{\\sum_{w'\\in\\mathcal{V}} \\exp(\\text{logit}(w')/T)}" }
+          ],
+          "historical_origin": "Combines Thomas Cover's geometric theorem (1965), Yann LeCun's Energy-Based Model architecture vision (2022), and the modern mechanistic interpretability program grounded in causal activation interventions.",
+          "empirical_counterpart": "In `run_latent_experiment.py`, we never ask the model 'how confident are you?'; we directly measure `probs_vocab.max()` and logit entropy alongside the causal forward hook at `l_star`.",
+          "pytorch_sub_id": "sub_3_3"
+        }
+      },
+      {
+        "id": "disc_limitations",
+        "title": "Limitations and Experimental Roadmap",
+        "body": "The present study constitutes a proof-of-principle validation over a controlled set of $N=15$ synthetic pairs and a moderate-depth \\textit{Pre-LN} architecture. To generalize these findings, subsequent phases encompass: (i) scaling the empirical protocol across multiple model families with sweeps over noise amplitude $\\sigma$ and injection layer $l^*$ alongside length ablations; and (ii) formally verifying the core lemmas of spherical concentration, self-adjoint stability, and Fokker--Planck conservation using proof assistants (Lean 4 / Mathlib).",
+        "cite_keys": ["bronstein2021"]
+      }
+    ],
+    "conclusions": "We have established a coarse-grained hydrodynamic framework that unifies overdamped Langevin stochastic dynamics in latent spaces with the Fokker--Planck equation, the coupled Madelung system, and variational relaxation toward minimum-energy ground states ($E_0$). By subjecting every mathematical component to Ockham's parsimony filter and binding it to normalized, scale-invariant observables in PyTorch, the model offers a unified geometric explanation for both conceptual stability under Gaussian perturbations and the genesis of open-loop hallucinations under the Free Energy Principle ($\\Pi_{\\text{obs}} \\to 0$). This approach demonstrates that the internal coherence of deep generative models emerges from transport geometry on high-dimensional manifolds without requiring non-operational physical assumptions about digital hardware."
+  },
+  "ockham_pruning_log": [
+    {
+      "id": "prune_1",
+      "premature_abstraction": "Metaphysical Holographic Bound on silicon hardware",
+      "empirical_observable": "Spherical confinement onto $\\mathbb{S}^{d-1}$ enforced by \\textit{LayerNorm} (verified in a preliminary 12-layer test with constant variance $\\text{Var}(\\mathbf{z}_l) \\approx 1.0079$).",
+      "justification": "Boundary geometry emerges directly from architectural normalization without invoking quantum gravity."
+    },
+    {
+      "id": "prune_2",
+      "premature_abstraction": "Literal quantum NLSE (Bose--Einstein condensates in GPUs)",
+      "empirical_observable": "Ensemble RMS drift $\\|\\Delta \\mathbf{z}_l\\|_2 / \\sqrt{d}$ and isotropic dispersion $D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l)$.",
+      "justification": "The NLSE operates strictly as an equivalent coarse-grained hydrodynamic mapping via the Madelung transformation."
+    },
+    {
+      "id": "prune_3",
+      "premature_abstraction": "Syntropy and physical thermodynamics in CMOS circuits",
+      "empirical_observable": "Normalized attention entropy contraction $\\tilde{H}_l = H_l / \\ln(T)$ and post-noise cosine recovery rate $R_{\\text{sol}}(l)$.",
+      "justification": "Replaces speculative historical terms (syntropy/syntergy) with falsifiable stability metrics in $\\mathcal{Z}$."
+    },
+    {
+      "id": "prune_4",
+      "premature_abstraction": "Self-reported model introspection regarding its own certainty",
+      "empirical_observable": "Top-1 output logit probability and open-loop trajectory when $\\Pi_{\\text{obs}} \\to 0$ in the Free Energy Principle ($F$).",
+      "justification": "Textual explanations are \\textit{post-hoc} reconstructions; hallucination is audited directly in unanchored activations."
+    }
+  ],
+  "modules": [
+    {
+      "id": "sec_theory",
+      "title": "Theoretical Framework",
+      "lead": "Building on the continuous hypothesis introduced above, we now construct the geometric and dynamical foundation of the latent space $\\mathcal{Z} \\subset \\mathbb{R}^d$. We first establish the informational metric and packing capacity on $\\mathbb{S}^{d-1}$, then characterize the spectral stability of eigenmodes, derive the complete hydrodynamic chain from Langevin to the ground state $E_0$, and conclude by formalizing the loss of observational anchoring in the open-loop regime.",
+      "subsections": [
+        {
+          "id": "sub_1_1",
+          "title": "Fisher Geometry and the Latent Riemannian Manifold",
+          "intuition": "Concepts do not float in a flat Euclidean space; they are organized on a curved surface where distances measure real changes in the predictive probability distribution.",
+          "formal_definition": "Syntactic and semantic constraints of language confine trajectories onto a continuous Riemannian submanifold $\\mathcal{M} \\subset \\mathcal{Z} \\subset \\mathbb{R}^d$ equipped with a metric tensor $g_{ij}(\\mathbf{z})$ induced by the Fisher information matrix, deformed by an effective potential $V(\\mathbf{z} \\mid c)$.",
+          "equation": "\\begin{aligned} ds^2 &= \\sum_{i,j=1}^{d} g_{ij}(\\mathbf{z})\\,dz^i dz^j, \\qquad g_{ij}(\\mathbf{z}) = \\mathbb{E}\\!\\left[\\frac{\\partial \\ln P}{\\partial z^i}\\frac{\\partial \\ln P}{\\partial z^j}\\right] \\\\[6pt] V(\\mathbf{z} \\mid c) &= -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z}) \\end{aligned}",
+          "cite_keys": ["bronstein2021"],
+          "derivation": {
+            "what_is_it": "Defines the intrinsic geometry of the hidden representation space. Rather than measuring straight-line (Euclidean) distances, the Fisher metric measures how much the model's output distribution changes when a latent vector $\\mathbf{z}$ is perturbed.",
+            "variables": [
+              { "symbol": "ds^2", "meaning": "Infinitesimal informational distance element on the latent manifold $\\mathcal{M}$." },
+              { "symbol": "g_{ij}(\\mathbf{z})", "meaning": "Fisher--Rao metric tensor: local curvature induced by probabilistic sensitivity." },
+              { "symbol": "V(\\mathbf{z} \\mid c)", "meaning": "Effective potential conditioned on the context or prompt $c$ (analogous to an energy landscape)." },
+              { "symbol": "\\mathcal{H}_{\\text{fase}}(\\mathbf{z})", "meaning": "Geometric phase regularization term penalizing incoherent trajectories." }
+            ],
+            "how_obtained": [
+              { "step": "1. Start from the Kullback--Leibler divergence between two neighboring latent states $\\mathbf{z}$ and $\\mathbf{z} + d\\mathbf{z}$:", "math": "D_{\\text{KL}}\\big(P(\\cdot\\mid\\mathbf{z}) \\parallel P(\\cdot\\mid\\mathbf{z}+d\\mathbf{z})\\big)" },
+              { "step": "2. Expand in a second-order Taylor series around $d\\mathbf{z}=0$ (the first-order term vanishes since $\\int \\nabla P = 0$):", "math": "D_{\\text{KL}} \\approx \\frac{1}{2} \\sum_{i,j} \\mathbb{E}\\!\\left[\\frac{\\partial \\ln P}{\\partial z^i}\\frac{\\partial \\ln P}{\\partial z^j}\\right] dz^i dz^j = \\frac{1}{2} ds^2" },
+              { "step": "3. Identify the effective potential landscape via the Boltzmann--Gibbs relation $P(\\mathbf{z}\\mid c) \\propto \\exp(-V(\\mathbf{z}\\mid c))$:", "math": "V(\\mathbf{z}\\mid c) = -\\ln P(\\mathbf{z}\\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z})" }
+            ],
+            "historical_origin": "Originates in information geometry founded by C. R. Rao (1945) and Shun-ichi Amari (1985), synthesized in geometric deep learning by Bronstein et al. (2021). It treats activation space as a curved manifold where geodesics represent optimal semantic interpolations.",
+            "empirical_counterpart": "In a real Transformer, layer-by-layer displacements $\\Delta\\mathbf{z}_l = \\mathbf{z}_{l+1} - \\mathbf{z}_l$ are normalized by $\\sqrt{d}$ to remain invariant to the ambient dimension $\\mathbb{R}^d$.",
+            "pytorch_sub_id": "sub_3_1"
+          }
+        },
+        {
+          "id": "sub_1_2",
+          "title": "Concentration on $\\mathbb{S}^{d-1}$ and the Kabatiansky--Levenshtein Bound",
+          "bridge": "Once the intrinsic metric on $\\mathcal{M}$ is defined, we must characterize the global geometry of the ambient space $\\mathbb{R}^d$ for $d \\gg 1$ and the role of architectural normalization.",
+          "intuition": "In high dimensions nearly all the volume of a sphere resides on its thin outer shell. LayerNorm projects vectors onto the hypersphere S^(d-1), where exponentially many nearly orthogonal concepts fit without interference.",
+          "formal_definition": "By concentration of measure in $\\mathbb{R}^d$ ($d \\gg 1$), probability mass concentrates on a thin $(d-1)$-dimensional shell. Architecturally, \\textit{LayerNorm} and \\textit{RMSNorm} project activations onto the hypersphere $\\mathbb{S}^{d-1}_{\\sqrt{d}}$ (in \\textit{Pre-LN} blocks, the radial norm grows across intermediate layers and collapses onto $\\mathbb{S}^{d-1}$ via \\texttt{ln\\_f}). The maximum number of nearly orthogonal concepts ($|\\langle \\hat{\\mathbf{u}}_i, \\hat{\\mathbf{u}}_j \\rangle| \\le \\varepsilon$) is governed by the Kabatiansky--Levenshtein spherical packing bound.",
+          "equation": "\\begin{aligned} \\mathbf{z}_L &\\in \\mathbb{S}^{d-1}_{\\sqrt{d}}, \\qquad \\frac{\\text{Vol}(B_{(1-\\delta)R})}{\\text{Vol}(B_R)} = (1-\\delta)^d \\xrightarrow{d \\to \\infty} 0 \\\\[6pt] N_{\\text{max}}(\\varepsilon, d) &\\sim \\exp\\!\\left( \\frac{\\varepsilon^2}{2}\\,d \\right) \\qquad \\big(|\\langle \\hat{\\mathbf{u}}_i, \\hat{\\mathbf{u}}_j \\rangle| \\le \\varepsilon\\big) \\end{aligned}",
+          "cite_keys": ["kabatiansky1978", "vershynin2018"],
+          "derivation": {
+            "what_is_it": "Replaces any unnecessary gravitational analogy with rigorous high-dimensional geometry ($d \\gg 1$): explains why activations live on a $(d-1)$-dimensional spherical boundary and how many concepts fit without overlap.",
+            "variables": [
+              { "symbol": "\\mathbb{S}^{d-1}_{\\sqrt{d}}", "meaning": "Boundary hypersphere of dimension $d-1$ and radius $\\sqrt{d}$ enforced by LayerNorm / RMSNorm." },
+              { "symbol": "(1-\\delta)^d", "meaning": "Interior volume fraction: decays exponentially to zero when $d \\sim 10^3$." },
+              { "symbol": "\\varepsilon", "meaning": "Maximum tolerated cosine overlap between two unit conceptual vectors." },
+              { "symbol": "N_{\\text{max}}(\\varepsilon, d)", "meaning": "Maximum number of nearly orthogonal concepts packable onto $\\mathbb{S}^{d-1}$." }
+            ],
+            "how_obtained": [
+              { "step": "1. In $\\mathbb{R}^d$, the volume of a ball of radius $r$ scales as $r^d$; hence nearly 100% of the volume resides in a surface shell of thickness $\\delta R$:", "math": "\\frac{\\text{Vol}(B_R \\setminus B_{(1-\\delta)R})}{\\text{Vol}(B_R)} = 1 - (1 - \\delta)^d \\approx 1 - e^{-\\delta d} \\xrightarrow{d \\gg 1} 1" },
+              { "step": "2. Operationally, LayerNorm removes the mean and normalizes transverse variance, eliminating the radial degree of freedom and projecting onto $\\mathbb{S}^{d-1}_{\\sqrt{d}}$:", "math": "\\text{LN}(\\mathbf{z}) = \\frac{\\mathbf{z} - \\bar{z}}{\\sqrt{\\text{Var}(\\mathbf{z}) + \\epsilon}} \\implies \\|\\text{LN}(\\mathbf{z})\\|_2 \\approx \\sqrt{d}" },
+              { "step": "3. By spherical concentration and the Kabatiansky--Levenshtein bound (1978), polar cap area decays as $e^{-\\varepsilon^2 d / 2}$, allowing exponentially more concepts than the dimension $d$:", "math": "N_{\\text{max}}(\\varepsilon, d) \\ge \\exp\\!\\left(\\frac{\\varepsilon^2}{2}\\,d\\right) \\gg d" }
+            ],
+            "historical_origin": "Grounded in the spherical coding bound of Kabatiansky & Levenshtein (1978) and modern high-dimensional probability (Vershynin 2018). Under our Ockham pruning (`prune_1`), it replaces gravitational holographic analogies with verifiable hyperspherical geometry.",
+            "empirical_counterpart": "Measured directly via `varianza_latente` (`torch.var(z_next, dim=-1)`) and `norma_radial_rms` (`torch.norm(z_next) / sqrt(d)`) in `evaluar_lote_regimen`.",
+            "pytorch_sub_id": "sub_3_1"
+          }
+        },
+        {
+          "id": "sub_1_3",
+          "title": "Spectral Stability of Self-Adjoint Operators",
+          "bridge": "On this high-capacity hyperspherical boundary, the persistence of a representation across dozens of layers requires a spectral condition preventing exponential damping.",
+          "intuition": "Stable, logically consistent representations correspond to real eigenmodes that do not dissipate exponentially under stochastic noise.",
+          "formal_definition": "For multi-step inference to preserve coherence without decaying, stable conceptual modes must associate with eigenstates $\\phi_n(\\mathbf{z})$ of an effective self-adjoint (Hermitian) operator $\\hat{H} = \\hat{H}^\\dagger$ whose strictly real eigenvalues $t_n \\in \\mathbb{R}$ guarantee non-dissipative stationary states under perturbations.",
+          "equation": "\\hat{H} \\phi_n = t_n \\phi_n, \\qquad \\hat{H} = \\hat{H}^\\dagger, \\qquad t_n \\in \\mathbb{R}",
+          "cite_keys": ["berry"],
+          "derivation": {
+            "what_is_it": "Characterizes the structural stability of latent concepts in spectral terms: only modes with real eigenvalues oscillate without damping or exploding as they propagate through deep layers.",
+            "variables": [
+              { "symbol": "\\hat{H}", "meaning": "Effective Hamiltonian operator of latent transport." },
+              { "symbol": "\\hat{H}^\\dagger", "meaning": "Adjoint (conjugate transpose) operator; Hermiticity $\\hat{H}=\\hat{H}^\\dagger$ guarantees stability." },
+              { "symbol": "\\phi_n", "meaning": "Invariant conceptual eigenstate or mode (phase attractor)." },
+              { "symbol": "t_n \\in \\mathbb{R}", "meaning": "Real eigenvalue determining the stationary frequency of the mode without dissipation." }
+            ],
+            "how_obtained": [
+              { "step": "1. Consider an eigenmode of the unitary evolution generated by $\\hat{H}$: $\\psi_n(\\tau) = e^{-i\\hat{H}\\tau}\\phi_n = e^{-i t_n \\tau}\\phi_n$.", "math": "\\|\\psi_n(\\tau)\\|_2^2 = \\langle \\phi_n \\mid e^{i t_n^* \\tau} e^{-i t_n \\tau} \\mid \\phi_n \\rangle = e^{2\\,\\text{Im}(t_n)\\tau} \\|\\phi_n\\|_2^2" },
+              { "step": "2. If $\\hat{H} = \\hat{H}^\\dagger$ (Hermitian), left-multiplying by $\\langle\\phi_n|$ proves $t_n = t_n^*$, i.e., $\\text{Im}(t_n) = 0$:", "math": "t_n \\langle \\phi_n | \\phi_n \\rangle = \\langle \\phi_n | \\hat{H} \\phi_n \\rangle = \\langle \\hat{H}^\\dagger \\phi_n | \\phi_n \\rangle = t_n^* \\langle \\phi_n | \\phi_n \\rangle \\implies t_n \\in \\mathbb{R}" },
+              { "step": "3. Consequently, the norm is exactly conserved ($e^{0}=1$) and trajectories aligned with $\\phi_n$ survive deep propagation.", "math": "\\|\\psi_n(\\tau)\\|_2^2 = \\|\\phi_n\\|_2^2 = \\text{const.}" }
+            ],
+            "historical_origin": "David Hilbert and George Pólya suggested in the early 20th century that the non-trivial zeros of the Riemann zeta function are eigenvalues of a self-adjoint operator, formalized by Michael Berry and Jon Keating (1999) via the chaotic quantum operator $H=xp$.",
+            "empirical_counterpart": "Audited indirectly in PyTorch by verifying whether the representation survives orthogonal perturbations via the cosine similarity $R_{\\text{sol}}(l)$.",
+            "pytorch_sub_id": "sub_3_2"
+          }
+        },
+        {
+          "id": "sub_2_chain",
+          "title": "Hydrodynamic Chain: From Langevin to NLSE and Ground-State Relaxation ($E_0$)",
+          "bridge": "Having established the static geometry and spectral stability condition, we now formulate the continuous transport dynamics across network depth through an exact six-step deductive chain.",
+          "intuition": "We track the evolution from an individual trajectory (Langevin) to the full ensemble density (Fokker--Planck), translating it via Madelung into an effective NLSE that relaxes in imaginary time toward the minimum-energy attractor E_0.",
+          "formal_definition": "The transition from discrete residual updates to convergence onto a stationary solitonic attractor is articulated in six chained transformations: Langevin SDE, Fokker--Planck Equation, Madelung polar ansatz in imaginary time ($\\tau \\propto l$), coupled hydrodynamic system with pressure potential $Q(\\mathbf{z})$, effective NLSE, and variational relaxation toward $E_0$.",
+          "subsubsections": [
+            {
+              "id": "sub_2_1",
+              "title": "Overdamped Langevin Stochastic Differential Equation (SDE)",
+              "intuition": "The latent vector advances layer by layer pushed by the slope of the context (deterministic drift) while experiencing stochastic ensemble fluctuations (diffusion).",
+              "formal_definition": "Overdamped stochastic dynamics in $\\mathcal{Z}$ under the effective potential gradient $-\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)$ and an ensemble diffusive term $\\sqrt{2D}\\,d\\mathbf{W}_t$. Under deterministic inference (\\texttt{model.eval()}) on CMOS, $D_l$ does not represent hardware thermal noise but rather the macroscopic dispersion across trajectories with distinct boundary conditions $\\{c_i\\}_{i=1}^N$: $\\Delta \\mathbf{z}_l = \\boldsymbol{\\mu}_l + \\boldsymbol{\\xi}_l$.",
+              "equation": "d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)\\,dt + \\sqrt{2 D}\\,d\\mathbf{W}_t",
+              "cite_keys": ["mandt2017", "chen2018"],
+              "derivation": {
+                "what_is_it": "Continuous-time equation of motion for an individual latent trajectory modeling the residual flow of a deep network ($\\mathbf{z}_{l+1} = \\mathbf{z}_l + f_l(\\mathbf{z}_l)$) as an overdamped continuous limit.",
+                "variables": [
+                  { "symbol": "d\\mathbf{z}_t", "meaning": "Infinitesimal displacement of the latent vector in depth-time $t$." },
+                  { "symbol": "-\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)", "meaning": "Deterministic drift force pushing activations toward valleys of the contextual potential." },
+                  { "symbol": "D > 0", "meaning": "Diffusion coefficient (macroscopic ensemble dispersion)." },
+                  { "symbol": "d\\mathbf{W}_t", "meaning": "Standard Brownian increment with $\\mathbb{E}[d\\mathbf{W}_t]=0$ and $\\mathbb{E}[d\\mathbf{W}_t d\\mathbf{W}_t^\\top] = \\mathbf{I}\\,dt$." }
+                ],
+                "how_obtained": [
+                  { "step": "1. Start from the discrete residual update of a Transformer block:", "math": "\\mathbf{z}_{l+1} = \\mathbf{z}_l + F_{\\theta}(\\mathbf{z}_l, c)" },
+                  { "step": "2. Decompose the update into its ensemble mean over contexts $\\boldsymbol{\\mu}_l = \\mathbb{E}[\\Delta\\mathbf{z}_l]$ plus the fluctuating residual $\\boldsymbol{\\xi}_l = \\Delta\\mathbf{z}_l - \\boldsymbol{\\mu}_l$:", "math": "\\Delta \\mathbf{z}_l = \\boldsymbol{\\mu}_l(\\mathbf{z}_l, c) + \\boldsymbol{\\xi}_l, \\qquad \\text{Var}(\\boldsymbol{\\xi}_l) = 2 D_l \\Delta t" },
+                  { "step": "3. In the continuous limit $\\Delta t \\to 0$ (Euler--Maruyama scheme) with conservative field $\\boldsymbol{\\mu} = -\\nabla V$, we obtain the overdamped Langevin SDE:", "math": "d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)\\,dt + \\sqrt{2D}\\,d\\mathbf{W}_t" }
+                ],
+                "historical_origin": "Formulated by Paul Langevin in 1908 for Brownian motion; adapted to deep learning by Mandt, Hoffman & Blei (2017) for SGD as approximate Bayesian inference and by Chen et al. (2018) in Neural ODEs.",
+                "empirical_counterpart": "In `run_latent_experiment.py`, `dz = z_next - z_curr` measures layer-wise RMS drift (`deriva_langevin_media`) and `0.5 * np.var(residuos)` estimates $D_l$ (`difusion_langevin_D`).",
+                "pytorch_sub_id": "sub_3_1"
+              }
+            },
+            {
+              "id": "sub_2_2",
+              "title": "Fokker--Planck Equation (Ensemble Evolution)",
+              "intuition": "Instead of tracking a single erratic vector, we describe how the entire probability cloud $\\rho(\\mathbf{z}, t)$ flows, compresses, and concentrates across phase space.",
+              "formal_definition": "Moving from an individual trajectory to the ensemble probability density $\\rho(\\mathbf{z}, t) = P(\\mathbf{z}_t = \\mathbf{z})$, applying Itô's lemma yields a deterministic partial differential equation guaranteeing local probability conservation with current $\\mathbf{J} = -\\rho \\nabla V - D \\nabla \\rho$.",
+              "equation": "\\begin{aligned} \\frac{\\partial \\rho(\\mathbf{z}, t)}{\\partial t} &= \\nabla \\cdot \\Big( \\rho(\\mathbf{z}, t)\\,\\nabla V(\\mathbf{z} \\mid c) \\Big) + D\\,\\nabla^2 \\rho(\\mathbf{z}, t) \\\\[6pt] \\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\mathbf{J} &= 0, \\qquad \\mathbf{J} = -\\rho \\nabla V - D \\nabla \\rho \\end{aligned}",
+              "cite_keys": ["mandt2017"],
+              "derivation": {
+                "what_is_it": "Transforms a stochastic equation over individual trajectories (Langevin) into a deterministic partial differential equation for the entire probability distribution $\\rho(\\mathbf{z}, t)$.",
+                "variables": [
+                  { "symbol": "\\rho(\\mathbf{z}, t)", "meaning": "Ensemble probability density of latent states at position $\\mathbf{z}$ and depth $t$." },
+                  { "symbol": "\\mathbf{J}(\\mathbf{z}, t)", "meaning": "Probability current: balance between advective drift ($-\\rho\\nabla V$) and diffusion ($-D\\nabla\\rho$)." },
+                  { "symbol": "\\nabla^2 \\rho", "meaning": "Laplacian operator that smooths and disperses density peaks." }
+                ],
+                "how_obtained": [
+                  { "step": "1. Take a smooth compactly supported test function $f(\\mathbf{z}_t)$ and apply Itô's lemma using $(d\\mathbf{W}_t)^2 = dt$:", "math": "df(\\mathbf{z}_t) = \\Big(-\\nabla V \\cdot \\nabla f + D \\nabla^2 f\\Big)dt + \\sqrt{2D}\\,\\nabla f \\cdot d\\mathbf{W}_t" },
+                  { "step": "2. Take the expectation $\\mathbb{E}[df/dt] = \\int f(\\mathbf{z})\\,\\partial_t \\rho(\\mathbf{z}, t)\\,d\\mathbf{z}$ (the Wiener term has zero mean):", "math": "\\int f(\\mathbf{z}) \\frac{\\partial \\rho}{\\partial t}\\,d\\mathbf{z} = \\int \\rho(\\mathbf{z}, t)\\big(-\\nabla V \\cdot \\nabla f + D \\nabla^2 f\\big)\\,d\\mathbf{z}" },
+                  { "step": "3. Integrate by parts (once for advection, twice for the Laplacian) with vanishing boundary terms:", "math": "\\frac{\\partial \\rho}{\\partial t} = \\nabla \\cdot (\\rho \\nabla V) + D \\nabla^2 \\rho = -\\nabla \\cdot (-\\rho \\nabla V - D \\nabla \\rho)" }
+                ],
+                "historical_origin": "Developed by Adriaan Fokker (1914) and Max Planck (1917), and rigorously connected to SDEs through Kiyosi Itô's stochastic calculus (1944). It serves as the universal bridge between micro-trajectories and macro-densities.",
+                "empirical_counterpart": "Contraction of the cloud $\\rho(\\mathbf{z}, t)$ is audited by measuring the drop in normalized attention entropy $\\tilde{H}_l$ and the Wasserstein-1 distance ($W_1$) between ensembles.",
+                "pytorch_sub_id": "sub_3_4"
+              }
+            },
+            {
+              "id": "sub_2_3",
+              "title": "Wick Rotation and the Hydrodynamic Madelung Transformation",
+              "intuition": "A polar mathematical translator that unifies probability density (amplitude) and flow direction (phase) into a single auxiliary complex field.",
+              "formal_definition": "Through a Wick rotation ($t \\to i\\tau$, with imaginary time $\\tau \\propto l$) and introducing the effective diffusion scale $\\hbar_{\\text{eff}} = 2mD$, the polar Madelung representation unifies the density $\\rho$ and flow action $S(\\mathbf{z}, t)$ into an auxiliary complex field $\\psi(\\mathbf{z}, t) \\in \\mathbb{C}$.",
+              "equation": "\\psi(\\mathbf{z}, t) = \\sqrt{\\rho(\\mathbf{z}, t)}\\,\\exp\\!\\left( i \\frac{S(\\mathbf{z}, t)}{\\hbar_{\\text{eff}}} \\right), \\qquad |\\psi(\\mathbf{z}, t)|^2 = \\rho(\\mathbf{z}, t)",
+              "cite_keys": ["madelung"],
+              "derivation": {
+                "what_is_it": "Invertible change of variables (polar ansatz) that rewrites a probabilistic fluid with density $\\rho$ and velocity field $\\mathbf{v} = \\nabla S / m$ in the compact language of a complex wave field $\\psi$.",
+                "variables": [
+                  { "symbol": "\\psi(\\mathbf{z}, t)", "meaning": "Auxiliary complex field (informational amplitude); does not imply physical quantum mechanics in silicon." },
+                  { "symbol": "\\sqrt{\\rho(\\mathbf{z}, t)}", "meaning": "Real modulus of the field, whose square recovers the exact probability density." },
+                  { "symbol": "S(\\mathbf{z}, t)", "meaning": "Action / phase function whose gradient defines the hydrodynamic flow velocity." },
+                  { "symbol": "\\hbar_{\\text{eff}} = 2mD", "meaning": "Effective scale constant proportional to the diffusion coefficient $D$." }
+                ],
+                "how_obtained": [
+                  { "step": "1. Start from the real-time Fokker--Planck equation and apply the scaling $t \\to i\\tau$ (Wick rotation) with $D = \\hbar_{\\text{eff}} / (2m)$:", "math": "\\partial_t \\rho = D\\nabla^2\\rho + \\nabla\\cdot(\\rho\\nabla V) \\xrightarrow{\\text{Wick}} i\\hbar_{\\text{eff}}\\partial_\\tau \\psi = -\\frac{\\hbar_{\\text{eff}}^2}{2m}\\nabla^2\\psi + V_{\\text{eff}}\\psi" },
+                  { "step": "2. Decompose any nodeless complex field into polar form (modulus $R = \\sqrt{\\rho}$ and phase $\\theta = S/\\hbar_{\\text{eff}}$):", "math": "\\psi(\\mathbf{z}, t) = R(\\mathbf{z}, t)\\,e^{i S(\\mathbf{z}, t)/\\hbar_{\\text{eff}}}, \\qquad R = \\sqrt{\\rho}" },
+                  { "step": "3. Compute the gradient and Laplacian of $\\psi$ to prepare separation into real and imaginary parts:", "math": "\\frac{\\nabla^2 \\psi}{\\psi} = \\frac{\\nabla^2 R}{R} - \\frac{(\\nabla S)^2}{\\hbar_{\\text{eff}}^2} + \\frac{i}{\\hbar_{\\text{eff}}}\\!\\left(\\nabla^2 S + 2\\frac{\\nabla R}{R}\\cdot\\nabla S\\right)" }
+                ],
+                "historical_origin": "Introduced by Erwin Madelung in 1927 (just one year after Schrödinger's equation) to show that wave mechanics is mathematically isomorphic to the hydrodynamics of a compressible irrotational fluid.",
+                "empirical_counterpart": "Provides the scale $\\hbar_{\\text{eff}} \\propto D_l$ linking the dispersion measured across prompts in PyTorch to the width of the activation packet.",
+                "pytorch_sub_id": "sub_3_1"
+              }
+            },
+            {
+              "id": "sub_2_4",
+              "title": "Coupled Hydrodynamic System and Pressure Potential $Q(\\mathbf{z})$",
+              "intuition": "Separating amplitude and phase yields two fluid laws: conservation of informational mass and an equation of motion with internal pressure $Q(\\mathbf{z})$ preventing point collapse.",
+              "formal_definition": "Substituting the polar Madelung representation and separating imaginary and real parts yields the continuity equation and the modified Hamilton--Jacobi equation, where $Q(\\mathbf{z})$ acts as an informational pressure potential (formal analogue of Bohm's quantum potential) preventing density singularity.",
+              "equation": "\\begin{aligned} \\frac{\\partial \\rho}{\\partial t} + \\nabla \\cdot \\left( \\rho\\,\\frac{\\nabla S}{m} \\right) &= 0 \\\\[6pt] \\frac{\\partial S}{\\partial t} + \\frac{(\\nabla S)^2}{2m} + V(\\mathbf{z} \\mid c) + g\\rho - Q(\\mathbf{z}) &= 0, \\qquad Q(\\mathbf{z}) = -\\frac{\\hbar_{\\text{eff}}^2}{2m}\\frac{\\nabla^2 \\sqrt{\\rho}}{\\sqrt{\\rho}} \\end{aligned}",
+              "cite_keys": ["madelung"],
+              "derivation": {
+                "what_is_it": "Decomposes complex dynamics into two real fluid-mechanics equations, revealing the stabilizing role of density curvature through $Q(\\mathbf{z})$.",
+                "variables": [
+                  { "symbol": "\\mathbf{v} = \\nabla S / m", "meaning": "Hydrodynamic velocity field of probability transport." },
+                  { "symbol": "g\\rho", "meaning": "Nonlinear self-interaction pressure induced by attention reinforcement." },
+                  { "symbol": "Q(\\mathbf{z})", "meaning": "Informational pressure potential (Bohm analogue): repulsion proportional to the curvature of $\\sqrt{\\rho}$." }
+                ],
+                "how_obtained": [
+                  { "step": "1. Substitute $\\psi = R e^{iS/\\hbar_{\\text{eff}}}$ into $i\\hbar_{\\text{eff}}\\partial_t\\psi = -\\frac{\\hbar_{\\text{eff}}^2}{2m}\\nabla^2\\psi + (V + gR^2)\\psi$ and divide by $e^{iS/\\hbar_{\\text{eff}}}$:", "math": "i\\hbar_{\\text{eff}}\\partial_t R - R\\,\\partial_t S = -\\frac{\\hbar_{\\text{eff}}^2}{2m}\\!\\left(\\nabla^2 R - \\frac{R(\\nabla S)^2}{\\hbar_{\\text{eff}}^2} + \\frac{i}{\\hbar_{\\text{eff}}}(R\\nabla^2 S + 2\\nabla R\\cdot\\nabla S)\\right) + (V + gR^2)R" },
+                  { "step": "2. Equating the imaginary part and multiplying by $2R$ (using $\\rho = R^2$ and $2R\\nabla R = \\nabla\\rho$) yields the Continuity Equation:", "math": "\\partial_t(R^2) + \\nabla\\cdot\\left(R^2 \\frac{\\nabla S}{m}\\right) = 0 \\iff \\frac{\\partial \\rho}{\\partial t} + \\nabla\\cdot\\left(\\rho\\frac{\\nabla S}{m}\\right) = 0" },
+                  { "step": "3. Equating the real part and dividing by $R = \\sqrt{\\rho}$ yields the modified Hamilton--Jacobi equation and isolates the curvature term $Q(\\mathbf{z})$:", "math": "\\frac{\\partial S}{\\partial t} + \\frac{(\\nabla S)^2}{2m} + V + g\\rho - \\underbrace{\\left(-\\frac{\\hbar_{\\text{eff}}^2}{2m}\\frac{\\nabla^2\\sqrt{\\rho}}{\\sqrt{\\rho}}\\right)}_{Q(\\mathbf{z})} = 0" }
+                ],
+                "historical_origin": "Formulated hydrodynamically by Madelung (1927) and reinterpreted in 1952 by David Bohm upon identifying $Q(\\mathbf{z})$ as a curvature potential. In informational coarse-graining, $Q(\\mathbf{z})$ is simply Fisher osmotic pressure preventing the network from collapsing its entire representation into a single degenerate point.",
+                "empirical_counterpart": "Prevents rank collapse: verified by observing that `varianza_latente` and `entropia_atencion` stabilize at finite positive values rather than dropping to absolute zero.",
+                "pytorch_sub_id": "sub_3_1"
+              }
+            },
+            {
+              "id": "sub_2_5",
+              "title": "Effective Nonlinear Schrödinger Equation (NLSE)",
+              "intuition": "The nonlinear term acts as a self-focusing lens: when patterns are coherent, the field concentrates rather than dispersing under noise.",
+              "formal_definition": "Recombining the coupled continuity and Hamilton--Jacobi system, the effective continuous-time evolution obeys a cubic Nonlinear Schrödinger Equation (NLSE) with attractive coupling ($g < 0$) induced by attention reinforcement over coherent trajectories.",
+              "equation": "i \\hbar_{\\text{eff}} \\frac{\\partial \\psi}{\\partial t} = -\\frac{\\hbar_{\\text{eff}}^2}{2m} \\nabla^2 \\psi + V(\\mathbf{z} \\mid c)\\,\\psi + g |\\psi|^2 \\psi \\qquad (g < 0)",
+              "cite_keys": ["madelung"],
+              "derivation": {
+                "what_is_it": "Nonlinear master equation capturing the competition between diffusive dispersion (which broadens uncertainty) and attention-induced self-attraction (which focuses concepts into stable packets).",
+                "variables": [
+                  { "symbol": "-\\frac{\\hbar_{\\text{eff}}^2}{2m}\\nabla^2\\psi", "meaning": "Kinetic/dispersive term: tends to spread the probability packet." },
+                  { "symbol": "V(\\mathbf{z}\\mid c)\\psi", "meaning": "External confinement dictated by context $c$ and prior weights." },
+                  { "symbol": "g|\\psi|^2\\psi", "meaning": "Cubic nonlinearity (informational Kerr effect); for $g < 0$ it drives self-focusing." }
+                ],
+                "how_obtained": [
+                  { "step": "1. Combine the Continuity and Hamilton--Jacobi equations by multiplying the first by $i\\hbar_{\\text{eff}}/(2\\sqrt{\\rho})$ and adding $-\\sqrt{\\rho}$ times the second:", "math": "i\\hbar_{\\text{eff}}\\partial_t\\psi = \\left(-\\frac{\\hbar_{\\text{eff}}^2}{2m}\\nabla^2 + V(\\mathbf{z}\\mid c) + g|\\psi|^2\\right)\\psi" },
+                  { "step": "2. In 1D with $V=0$ and $g < 0$, the exact balance between dispersion and nonlinearity admits the bright soliton solution (hyperbolic secant):", "math": "\\psi_{\\text{sol}}(z, t) = A\\,\\text{sech}\\!\\left(\\frac{z - z_0}{\\lambda}\\right) e^{-i E_0 t / \\hbar_{\\text{eff}}}, \\qquad \\lambda = \\frac{\\hbar_{\\text{eff}}}{\\sqrt{m |g|} A}" }
+                ],
+                "historical_origin": "Derived in nonlinear optics (Kerr effect) and fluid/condensate physics (Gross--Pitaevskii equation, 1961). Here it operates strictly under Ockham pruning (`prune_2`) as an effective self-focusing model in phase space $\\mathcal{Z}$, never as a physical condensate in GPUs.",
+                "empirical_counterpart": "Its falsifiable experimental signature is the intermediate-layer $l^*$ Gaussian noise injection test: a self-focused packet re-focuses its angle ($\\Delta R_{\\text{sol}} > 0$).",
+                "pytorch_sub_id": "sub_3_2"
+              }
+            },
+            {
+              "id": "sub_2_6",
+              "title": "Energy Functional and Ground-State Relaxation ($E_0$)",
+              "intuition": "Inference converges when the network minimizes the global field energy and stabilizes a low-entropy stationary solitonic packet.",
+              "formal_definition": "The effective NLSE derives variationally ($\\delta E / \\delta \\psi^* = 0$) from the total energy functional $E[\\psi]$ over $\\mathcal{Z}$. In the imaginary-time regime (diffusive relaxation across depth $\\tau \\propto l$), excited modes $E_n > E_0$ decay exponentially ($\\sim e^{-(E_n-E_0)\\tau/\\hbar_{\\text{eff}}}$) and the density relaxes toward the stationary solitonic solution $\\phi_0(\\mathbf{z})$ of minimum energy $E_0$.",
+              "equation": "\\begin{aligned} E[\\psi] &= \\int_{\\mathcal{Z}} \\left[ \\frac{\\hbar_{\\text{eff}}^2}{2m} |\\nabla \\psi|^2 + V(\\mathbf{z} \\mid c) |\\psi|^2 + \\frac{g}{2} |\\psi|^4 \\right] d\\mathbf{z} \\\\[6pt] \\psi(\\mathbf{z}, \\tau) &= \\sum_n c_n \\phi_n(\\mathbf{z})\\,e^{-E_n \\tau / \\hbar_{\\text{eff}}} \\xrightarrow{\\tau \\to \\infty} c_0\\,\\phi_0(\\mathbf{z})\\,e^{-E_0 \\tau / \\hbar_{\\text{eff}}} \\end{aligned}",
+              "cite_keys": ["lecun2022"],
+              "derivation": {
+                "what_is_it": "Expresses deep inference as a variational energy minimization problem, where the final solution $\\phi_0(\\mathbf{z})$ is the most stable attractor state (ground state $E_0$).",
+                "variables": [
+                  { "symbol": "\\frac{\\hbar_{\\text{eff}}^2}{2m}|\\nabla\\psi|^2", "meaning": "Kinetic / gradient energy: penalizes sharp oscillations of the density." },
+                  { "symbol": "V(\\mathbf{z}\\mid c)|\\psi|^2", "meaning": "Potential energy: attracts density toward regions compatible with context $c$." },
+                  { "symbol": "\\frac{g}{2}|\\psi|^4", "meaning": "Self-interaction energy: rewards coherent concentration when $g < 0$." },
+                  { "symbol": "E_0, \\; \\phi_0(\\mathbf{z})", "meaning": "Minimum-energy ground level and stationary profile of the attractor soliton." }
+                ],
+                "how_obtained": [
+                  { "step": "1. Compute the functional derivative of $E[\\psi]$ with respect to $\\psi^*$ under the norm constraint $\\int |\\psi|^2 d\\mathbf{z} = 1$ (Lagrange multiplier $E_0$):", "math": "\\frac{\\delta}{\\delta \\psi^*}\\left( E[\\psi] - E_0 \\int |\\psi|^2 d\\mathbf{z} \\right) = 0" },
+                  { "step": "2. Integrating the $|\\nabla\\psi|^2$ term by parts yields the stationary nonlinear eigenvalue equation:", "math": "\\left(-\\frac{\\hbar_{\\text{eff}}^2}{2m}\\nabla^2 + V(\\mathbf{z}\\mid c) + g|\\phi_0|^2\\right)\\phi_0(\\mathbf{z}) = E_0 \\phi_0(\\mathbf{z})" },
+                  { "step": "3. In imaginary time (diffusive relaxation across layers $l \\to L$), all excited modes $E_n > E_0$ decay exponentially faster than the ground state:", "math": "\\psi(\\mathbf{z}, \\tau) = \\sum_n c_n \\phi_n e^{-E_n \\tau / \\hbar_{\\text{eff}}} \\xrightarrow{\\tau \\to \\infty} c_0 \\phi_0(\\mathbf{z}) e^{-E_0 \\tau / \\hbar_{\\text{eff}}}" }
+                ],
+                "historical_origin": "Unites the Rayleigh--Ritz variational principle in mathematical physics with Energy-Based Models (LeCun 2022), ensuring mathematical consistency with Fokker--Planck diffusive relaxation via imaginary-time evolution $\\tau \\propto l$.",
+                "empirical_counterpart": "Corresponds to convergence at the final layer $L$ with low logit entropy and high solitonic recovery $R_{\\text{sol}}(L)$.",
+                "pytorch_sub_id": "sub_3_2"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sub_3_3",
+          "title": "Open-Loop Hallucinations (Friston's $\\Pi_{\\text{obs}} \\to 0$ Limit)",
+          "bridge": "Relaxation toward $E_0$ depends critically on the shape of the effective potential $V(\\mathbf{z} \\mid c)$. We next formalize what happens when contextual evidence vanishes and the landscape is dominated exclusively by pretraining priors.",
+          "intuition": "Without external data to contrast against (isomorphic to hypnagogic states during sleep), the system smoothly falls into internal habits with high apparent certainty.",
+          "formal_definition": "Under the Variational Free Energy Principle ($F$), prior complexity divergence balances against observational accuracy modulated by precision $\\Pi_{\\text{obs}} \\ge 0$. When $\\Pi_{\\text{obs}} \\to 0$ (synthetic entities without context), ascending prediction error vanishes and the network descends in \\textit{open loop} along $-\\nabla V_{\\text{prior}}(\\mathbf{z})$ while maintaining high top-1 probability in its output logits.",
+          "equation": "\\begin{aligned} F &= \\underbrace{\\text{D}_{\\text{KL}}\\big(q(\\mathbf{z}) \\parallel p(\\mathbf{z})\\big)}_{\\text{Complexity (Prior)}} - \\underbrace{\\mathbb{E}_{q}\\big[\\ln p(c_{\\text{obs}} \\mid \\mathbf{z})\\big]}_{\\text{Accuracy (Anchoring)}} \\\\[6pt] V(\\mathbf{z} \\mid c_{\\text{obs}}) &= V_{\\text{prior}}(\\mathbf{z}) + \\Pi_{\\text{obs}}\\,V_{\\text{ext}}(\\mathbf{z} \\mid c_{\\text{obs}}) \\end{aligned}",
+          "cite_keys": ["friston2010"],
+          "derivation": {
+            "what_is_it": "Physically formalizes why an LLM can hallucinate fluently with high confidence: when the external evidence well vanishes ($\\Pi_{\\text{obs}} \\to 0$), the system continues minimizing energy over its prior potential $V_{\\text{prior}}$.",
+            "variables": [
+              { "symbol": "F", "meaning": "Variational Free Energy: upper bound on surprisal $-\\ln p(c_{\\text{obs}})$." },
+              { "symbol": "\\Pi_{\\text{obs}}", "meaning": "Observational precision: relative weight of factual context versus parametric prior knowledge." },
+              { "symbol": "V_{\\text{prior}}(\\mathbf{z})", "meaning": "Potential landscape learned during pretraining (internal statistical habits)." },
+              { "symbol": "V_{\\text{ext}}(\\mathbf{z} \\mid c_{\\text{obs}})", "meaning": "Anchoring well created by evidence present in the prompt context." }
+            ],
+            "how_obtained": [
+              { "step": "1. Start from the Bayesian log-evidence identity via Jensen's inequality over a variational density $q(\\mathbf{z})$:", "math": "-\\ln p(c_{\\text{obs}}) \\le \\mathbb{E}_q\\!\\left[\\ln \\frac{q(\\mathbf{z})}{p(\\mathbf{z}, c_{\\text{obs}})}\\right] = \\text{D}_{\\text{KL}}(q \\parallel p) - \\mathbb{E}_q[\\ln p(c_{\\text{obs}}\\mid \\mathbf{z})] = F" },
+              { "step": "2. Rewriting in effective potential form $V = -\\ln p$, the external contribution is weighted by its precision $\\Pi_{\\text{obs}}$:", "math": "V(\\mathbf{z}\\mid c_{\\text{obs}}) = V_{\\text{prior}}(\\mathbf{z}) + \\Pi_{\\text{obs}} V_{\\text{ext}}(\\mathbf{z}\\mid c_{\\text{obs}})" },
+              { "step": "3. In the open-loop limit ($\\Pi_{\\text{obs}} \\to 0$), the Langevin gradient is governed solely by prior local minima:", "math": "d\\mathbf{z}_t = -\\nabla V_{\\text{prior}}(\\mathbf{z}_t)\\,dt + \\sqrt{2D}\\,d\\mathbf{W}_t" }
+            ],
+            "historical_origin": "Based on Karl Friston's Free Energy Principle (2010) in computational neuroscience and predictive coding, analogous to hypnagogic states where the cortex generates coherent narratives when decoupled from sensory input.",
+            "empirical_counterpart": "Tested using the 15 synthetic pairs without lexical leakage (`DATASET_PARES`): `prompts_anclados` ($\\Pi_{\\text{obs}} > 0$) vs `prompts_lazo_abierto` ($\\Pi_{\\text{obs}} = 0$).",
+            "pytorch_sub_id": "sub_3_3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sec_methodology",
+      "title": "Methodology",
+      "lead": "To empirically falsify each component of the Theoretical Framework without introducing unobservable abstractions, we design a reproducible PyTorch protocol coupling a contamination-free synthetic dataset with scale-invariant observables, paired causal interventions, and non-parametric statistical inference.",
+      "subsections": [
+        {
+          "id": "sub_3_0",
+          "title": "Paired Synthetic Dataset ($N=15$) Without Lexical Leakage",
+          "intuition": "We construct 15 query pairs about completely invented technical entities to ensure the model cannot rely on pretraining memory when context is removed.",
+          "formal_definition": "The experimental benchmark consists of $N = 15$ query pairs built around 100\\% synthetic technical entities (zero pretraining lexical leakage). Each pair contrasts an anchored condition ($\\Pi_{\\text{obs}} > 0$, where the prompt explicitly supplies the factual attribute) against its open-loop counterpart ($\\Pi_{\\text{obs}} = 0$, same question without context), processed individually without \\textit{padding} to prevent attention-mask artifacts.",
+          "equation": "\\mathcal{D} = \\big\\{ (c_i^{\\text{anc}},\\, c_i^{\\text{abi}}) \\big\\}_{i=1}^{N}, \\qquad N = 15, \\quad \\Pi_{\\text{obs}}(c_i^{\\text{anc}}) > 0, \\quad \\Pi_{\\text{obs}}(c_i^{\\text{abi}}) = 0",
+          "cite_keys": ["friston2010"],
+          "derivation": {
+            "what_is_it": "Paired experimental design isolating the pure effect of observational precision $\\Pi_{\\text{obs}}$ while eliminating parametric memorization bias from pretraining.",
+            "variables": [
+              { "symbol": "c_i^{\\text{anc}}", "meaning": "Anchored query containing the synthetic factual context." },
+              { "symbol": "c_i^{\\text{abi}}", "meaning": "Paired open-loop query about the same entity without context." },
+              { "symbol": "N = 15", "meaning": "Number of independent pairs evaluated without padding." }
+            ],
+            "how_obtained": [
+              { "step": "1. Generate 15 technical entities and attributes absent from public corpora to nullify prior recall of the specific fact:", "math": "P_{\\text{pretrain}}(\\text{attribute}_i \\mid \\text{entity}_i) \\approx \\text{uniform}" },
+              { "step": "2. Process each pair without padding in deterministic mode (`model.eval()`), extracting hidden states, attention weights, and final logits:", "math": "\\mathbf{z}_l^{(i)} \\in \\mathbb{R}^d, \\quad l \\in \\{1, \\dots, L\\}" }
+            ],
+            "historical_origin": "Follows the standard of paired counterfactual synthetic stimuli used in grounding evaluation and mechanistic interpretability.",
+            "empirical_counterpart": "Defined in `DATASET_PARES` inside `run_latent_experiment.py`.",
+            "pytorch_sub_id": "sub_3_3"
+          }
+        },
+        {
+          "id": "sub_3_1",
+          "title": "Operationalizing the Rule of Three in PyTorch",
+          "bridge": "Over the trajectories extracted from each pair in $\\mathcal{D}$, we measure three normalized observables invariant to hidden dimension $d$ and sequence length $T$.",
+          "intuition": "Three independent, scale-invariant observables measured layer by layer in PyTorch to audit dynamics without premature abstractions.",
+          "formal_definition": "On unpadded trajectory batches invariant to dimension $d$ and length $T$, we compute: (1) RMS drift displacement $\\mu_l^{\\text{RMS}} = \\|\\Delta \\mathbf{z}_l\\|_2 / \\sqrt{d}$ and macroscopic ensemble dispersion $D_l = \\frac{1}{2}\\text{Var}(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l)$; (2) normalized attention entropy $\\tilde{H}_l = H(P_l)/\\ln(T)$ and effective fraction $\\exp(H_{\\text{raw}})/T$; and (3) transverse variance $\\text{Var}(\\mathbf{z}_l)$ along with the radial RMS norm on $\\mathbb{S}^{d-1}$.",
+          "equation": "\\begin{aligned} \\mu_l^{\\text{RMS}} &= \\frac{1}{N\\sqrt{d}}\\sum_{i=1}^{N} \\|\\mathbf{z}_{l+1}^{(i)} - \\mathbf{z}_l^{(i)}\\|_2, \\qquad D_l = \\frac{1}{2}\\text{Var}\\big(\\Delta \\mathbf{z}_l - \\boldsymbol{\\mu}_l\\big) \\\\[6pt] \\tilde{H}_l &= -\\frac{1}{\\ln T}\\sum_{j=1}^{T} \\bar{P}_{l, T, j} \\ln \\bar{P}_{l, T, j} \\in [0, 1] \\end{aligned}",
+          "cite_keys": ["mandt2017"],
+          "derivation": {
+            "what_is_it": "Directly translates the theoretical terms of the Langevin SDE and entropic compression into three reproducible normalized metrics in any HuggingFace Transformer.",
+            "variables": [
+              { "symbol": "\\mu_l^{\\text{RMS}}", "meaning": "Mean per-coordinate latent jump magnitude (invariant across $d=768$ vs $d=4096$)." },
+              { "symbol": "D_l", "meaning": "Macroscopic dispersion across prompts in the ensemble after subtracting mean drift $\\boldsymbol{\\mu}_l$." },
+              { "symbol": "\\tilde{H}_l", "meaning": "Shannon entropy of attention weights divided by its maximum $\\ln(T)$ to compare prompts of different lengths." }
+            ],
+            "how_obtained": [
+              { "step": "1. For a vector in $\\mathbb{R}^d$ with $O(1)$ components, its Euclidean norm scales as $\\sqrt{d}$; dividing by $\\sqrt{d}$ yields the per-coordinate RMS:", "math": "\\text{RMS}(\\Delta\\mathbf{z}_l) = \\sqrt{\\frac{1}{d}\\sum_{k=1}^{d}(\\Delta z_{l,k})^2} = \\frac{\\|\\Delta\\mathbf{z}_l\\|_2}{\\sqrt{d}}" },
+              { "step": "2. By the Einstein--Smoluchowski relation ($\\langle \\xi^2 \\rangle = 2D\\Delta t$ with $\\Delta t = 1$), the effective diffusion coefficient is half the residual variance:", "math": "D_l = \\frac{1}{2}\\text{Var}(\\Delta\\mathbf{z}_l - \\boldsymbol{\\mu}_l)" },
+              { "step": "3. Since the maximum entropy of a uniform distribution over $T$ tokens is $H_{\\max} = \\ln(T)$, the ratio $\\tilde{H}_l = H_l / \\ln(T)$ removes length bias between anchored (longer) and open-loop (shorter) prompts:", "math": "0 \\le \\tilde{H}_l = \\frac{H_l}{\\ln T} \\le 1" }
+            ],
+            "historical_origin": "Combines Einstein's diffusion relation (1905) and Shannon's normalized entropy (1948) adapted to rigorous auditing of Pre-LN vs Post-LN architectures.",
+            "empirical_counterpart": "Computed layer by layer inside `for l in range(num_capas):` in `evaluar_lote_regimen` of `run_latent_experiment.py`.",
+            "pytorch_sub_id": "sub_3_1"
+          }
+        },
+        {
+          "id": "sub_3_2",
+          "title": "Solitonic Perturbation Test and Paired Controls",
+          "bridge": "Beyond passive measurements, the self-focusing hypothesis ($g < 0$) requires a direct causal intervention on the latent flow.",
+          "intuition": "To distinguish genuine attractor stability from simple geometric rescaling by LayerNorm, we inject Gaussian noise mid-network and measure whether the trajectory re-focuses.",
+          "formal_definition": "Via a \\textit{forward hook}, we inject calibrated Gaussian noise $\\boldsymbol{\\eta}_i \\sim \\mathcal{N}(0, \\sigma_i^2 \\mathbf{I})$ (with $\\sigma_i = 0.5\\,\\text{std}(\\mathbf{z}_{l^*}^{(i)})$ and deterministic seed paired by index $i$) at intermediate layer $l^* = \\lfloor L/2 \\rfloor$, recording the initial drop at $t=0$ and the angular recovery curve $R_{\\text{sol}}(l)$ for $l \\in [l^*, L]$.",
+          "equation": "R_{\\text{sol}}(l) = \\frac{\\langle \\mathbf{z}_l^{\\text{pert}}, \\mathbf{z}_l^{\\text{base}} \\rangle}{\\|\\mathbf{z}_l^{\\text{pert}}\\|_2 \\|\\mathbf{z}_l^{\\text{base}}\\|_2}, \\qquad \\Delta R_{\\text{sol}} = R_{\\text{sol}}(L) - R_{\\text{sol}}(l^*)",
+          "cite_keys": ["madelung"],
+          "derivation": {
+            "what_is_it": "Causal impulse-response experiment in phase space: quantifies whether the Transformer's nonlinear dynamics absorb a perturbation and steer the vector back into its attractor basin.",
+            "variables": [
+              { "symbol": "l^* = \\lfloor L/2 \\rfloor", "meaning": "Intermediate layer where Gaussian perturbation is injected on the last token." },
+              { "symbol": "R_{\\text{sol}}(l)", "meaning": "Cosine similarity between the perturbed trajectory and the baseline trajectory at layer $l$." },
+              { "symbol": "\\Delta R_{\\text{sol}}", "meaning": "Net angular re-focusing gain from injection ($l^*$) to final layer ($L$)." }
+            ],
+            "how_obtained": [
+              { "step": "1. Calibrate noise amplitude proportionally to the local activation standard deviation ($r = 0.5$), recording the immediate angular drop at $t=0$:", "math": "\\mathbf{z}_{l^*}^{\\text{pert}} = \\mathbf{z}_{l^*}^{\\text{base}} + \\boldsymbol{\\eta}, \\qquad R_{\\text{sol}}(l^*) \\approx \\frac{1}{\\sqrt{1 + r^2}} \\approx 0.894" },
+              { "step": "2. If the network merely propagated the residual identity without restoring curvature, $R_{\\text{sol}}(l)$ would stay flat or decrease; if an attractor with $g < 0$ exists, layers $l > l^*$ contract the angular error:", "math": "H_1: \\; \\Delta R_{\\text{sol}} = R_{\\text{sol}}(L) - R_{\\text{sol}}(l^*) > 0" }
+            ],
+            "historical_origin": "Inspired by Lyapunov stability analysis for dynamical attractors and modern *activation patching* / causal scrubbing techniques in mechanistic interpretability.",
+            "empirical_counterpart": "Implemented in `forward_con_perturbacion()` using `register_forward_hook` with `torch.Generator().manual_seed(pair_seed)` for exact reproducibility.",
+            "pytorch_sub_id": "sub_3_2"
+          }
+        },
+        {
+          "id": "sub_3_4",
+          "title": "Non-Parametric Statistical Engine and FDR Control",
+          "bridge": "Finally, because activation distributions in deep networks exhibit heavy tails and skewness, all comparisons between regimes are subjected to distribution-free inference.",
+          "intuition": "Rigorous statistical contrast between anchored and open-loop batches without ever assuming that neural activations follow a Gaussian bell curve.",
+          "formal_definition": "Extracted series are evaluated via paired Wilcoxon signed-rank tests across layers ($L$) and pairs ($N$), one-sided test $H_1: \\Delta R_{\\text{sol}} > 0$, Mann--Whitney $U$ test, Wasserstein-1 distance ($W_1$) over the full $N \\times L$ density, Jensen--Shannon divergence ($D_{\\text{JS}}$ in nats), Cliff's Delta ($\\delta$), paired rank-biserial correlation ($r_{\\text{rb}}$), and Benjamini--Hochberg (FDR) correction.",
+          "equation": "\\begin{aligned} W_1(\\mu, \\nu) &= \\inf_{\\gamma \\in \\Gamma(\\mu, \\nu)} \\int \\|x - y\\|\\,d\\gamma(x, y) \\\\[6pt] D_{\\text{JS}}(P \\parallel Q) &= \\frac{1}{2}\\text{D}_{\\text{KL}}(P \\parallel M) + \\frac{1}{2}\\text{D}_{\\text{KL}}(Q \\parallel M), \\qquad M = \\frac{P + Q}{2} \\end{aligned}",
+          "cite_keys": ["bronstein2021"],
+          "derivation": {
+            "what_is_it": "Battery of 17 non-parametric indicators designed to separate genuine regime differences from sampling noise while controlling the multiple-testing false discovery rate.",
+            "variables": [
+              { "symbol": "W_1(\\mu, \\nu)", "meaning": "Optimal transport distance (Earth Mover's Distance) between drift densities." },
+              { "symbol": "D_{\\text{JS}}(P \\parallel Q)", "meaning": "Symmetric, bounded divergence in nats between attention entropy profiles." },
+              { "symbol": "\\delta, \\; r_{\\text{rb}}", "meaning": "Non-parametric effect sizes (Cliff's Delta and paired rank-biserial correlation)." },
+              { "symbol": "p_{\\text{FDR}}", "meaning": "Benjamini--Hochberg adjusted p-value under simultaneous multiple testing." }
+            ],
+            "how_obtained": [
+              { "step": "1. In 1D, the Wasserstein-1 distance has an exact closed form as the area between empirical cumulative distribution functions (CDFs) $F_\\mu$ and $F_\\nu$:", "math": "W_1(\\mu, \\nu) = \\int_{-\\infty}^{\\infty} |F_\\mu(x) - F_\\nu(x)|\\,dx" },
+              { "step": "2. To control false positives across $m=6$ simultaneous Wilcoxon tests, sort $p$-values $p_{(1)} \\le \\dots \\le p_{(m)}$ and adjust backward:", "math": "q_{(i)} = \\min\\!\\left(q_{(i+1)}, \\; \\frac{m}{i}\\,p_{(i)}\\right)" }
+            ],
+            "historical_origin": "Integrates Kantorovich--Wasserstein optimal transport theory (1942), Wilcoxon (1945) / Mann--Whitney (1947) rank statistics, and Benjamini & Hochberg FDR control (1995).",
+            "empirical_counterpart": "Computed in full by `calcular_estadisticos_globales()` and `benjamini_hochberg_fdr()` in `run_latent_experiment.py`.",
+            "pytorch_sub_id": "sub_3_4"
+          }
+        }
+      ]
+    }
+  ],
+  "experiment_schema": {
+    "expected_results_file": "resultados_experimento.json",
+    "min_batch_pairs": 15,
+    "recovery_layers_axis": "capas_curva_recuperacion",
+    "regime_keys": {
+      "anchored": "regimen_anclado",
+      "open_loop": "regimen_lazo_abierto"
+    },
+    "regime_summary_keys": {
+      "top1_output_prob": "prob_top1_salida_media",
+      "output_logits_entropy": "entropia_logits_salida_media"
+    },
+    "layer_series_keys": {
+      "drift_norm": "deriva_langevin_media",
+      "diffusion_coeff": "difusion_langevin_D",
+      "attention_entropy": "entropia_atencion",
+      "effective_attention_fraction": "fraccion_atencion_efectiva",
+      "latent_variance": "varianza_latente",
+      "radial_rms_norm": "norma_radial_rms",
+      "soliton_recovery_curve": "recuperacion_coseno_ruido"
+    },
+    "statistical_table_keys": [
+      { "key": "wilcoxon_deriva_p_fdr", "label": "Wilcoxon Layer Drift ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "wilcoxon_pares_deriva_p_fdr", "label": "Wilcoxon Paired Drift ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "mann_whitney_deriva_p", "label": "Mann--Whitney U Batches ($p$)", "format": "p_value" },
+      { "key": "wasserstein_deriva_W1", "label": "Ensemble Wasserstein-1 ($W_1$)", "format": "float4" },
+      { "key": "cliffs_delta_deriva", "label": "Cliff's Delta ($\\delta$)", "format": "float4" },
+      { "key": "rank_biserial_pares_deriva", "label": "Paired Rank-Biserial ($r_{\\text{rb}}$)", "format": "float4" },
+      { "key": "wilcoxon_entropia_p_fdr", "label": "Wilcoxon Layer Entropy ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "wilcoxon_pares_entropia_p_fdr", "label": "Wilcoxon Paired Entropy ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "jensen_shannon_entropia", "label": "Jensen--Shannon Divergence ($D_{\\text{JS}}$)", "format": "float6" },
+      { "key": "recuperacion_solitonica_final", "label": "Global Post-Noise Recovery ($R_{\\text{sol}}(L)$)", "format": "float4" },
+      { "key": "recuperacion_solitonica_anclado", "label": "Anchored Recovery ($R_{\\text{sol}}^{\\text{anc}}$)", "format": "float4" },
+      { "key": "recuperacion_solitonica_abierto", "label": "Open-Loop Recovery ($R_{\\text{sol}}^{\\text{abi}}$)", "format": "float4" },
+      { "key": "wilcoxon_recuperacion_p_fdr", "label": "Wilcoxon Regime Recovery ($p_{\\text{FDR}}$)", "format": "p_value" },
+      { "key": "ganancia_refocalizacion_neta", "label": "Net Angular Gain ($\\Delta R_{\\text{sol}}$)", "format": "float4" },
+      { "key": "ganancia_refocalizacion_anclado", "label": "Anchored Angular Gain ($\\Delta R_{\\text{sol}}^{\\text{anc}}$)", "format": "float4" },
+      { "key": "ganancia_refocalizacion_abierto", "label": "Open-Loop Angular Gain ($\\Delta R_{\\text{sol}}^{\\text{abi}}$)", "format": "float4" },
+      { "key": "wilcoxon_refocalizacion_p_fdr", "label": "Re-focusing Test $\\Delta R_{\\text{sol}} > 0$ ($p_{\\text{FDR}}$)", "format": "p_value" }
+    ]
+  },
+  "glossary": [
+    {
+      "id": "glos_1",
+      "term": "Latent Space and Latent Manifold",
+      "symbol": "\\mathcal{Z} \\subset \\mathbb{R}^d",
+      "summary": "The internal 'mental map' of an AI model: a geometric space where similar concepts lie close together and opposite ones lie far apart.",
+      "detailed": "Continuous Riemannian manifold $\\mathcal{M}$ embedded in $\\mathbb{R}^d$. Distances between vectors are not measured Euclideanly, but via an informational metric tensor $g_{ij}(\\mathbf{z})$ derived from the Fisher information matrix. Geodesics represent continuous semantic interpolations.",
+      "related_sub_id": "sub_1_1"
+    },
+    {
+      "id": "glos_2",
+      "term": "High Dimension and Concentration of Measure",
+      "symbol": "d \\gg 3",
+      "summary": "A geometric environment with hundreds or thousands of independent directions where nearly all volume resides on the outer shell.",
+      "detailed": "At $d \\sim 10^3$, hypersphere volume concentrates on its boundary and two random vectors are nearly orthogonal with probability close to 1, enabling massive concept packing without geometric interference (Cover's Theorem).",
+      "related_sub_id": "sub_1_4"
+    },
+    {
+      "id": "glos_3",
+      "term": "Coarse-Grained Model",
+      "symbol": "\\text{Coarse-Grained}",
+      "summary": "Macroscopic description of probability flows studying ensemble geometry without attributing literal quantum physics to silicon chips.",
+      "detailed": "Epistemological parsimony rule (Ockham's Filter): separates deterministic Boolean logic of CMOS transistors from the emergent continuous transport of probability density $\\rho(\\mathbf{z}, t)$ in $\\mathcal{Z}$.",
+      "related_sub_id": "sub_2_1"
+    },
+    {
+      "id": "glos_4",
+      "term": "Formal Isomorphism",
+      "symbol": "\\text{FPE} \\cong \\text{NLSE}",
+      "summary": "An exact mathematical equivalence between two systems that externally appear completely different.",
+      "detailed": "Structure-preserving bijection between two equation spaces: demonstrates that diffusive transport of a probability cloud maps term-for-term onto wave dynamics in a nonlinear fluid via Wick rotation and Madelung's transformation.",
+      "related_sub_id": "sub_2_3"
+    },
+    {
+      "id": "glos_5",
+      "term": "Langevin SDE",
+      "symbol": "d\\mathbf{z}_t",
+      "summary": "Physical equation describing a particle pushed by a deterministic slope while receiving small random kicks.",
+      "detailed": "Formulation $d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)\\,dt + \\sqrt{2D}\\,d\\mathbf{W}_t$. Balances context-induced drift against diffusion driven by a Wiener process $\\mathbf{W}_t$ with coefficient $D$.",
+      "related_sub_id": "sub_2_1"
+    },
+    {
+      "id": "glos_6",
+      "term": "Fokker--Planck Equation (FPE)",
+      "symbol": "\\partial_t \\rho + \\nabla \\cdot \\mathbf{J} = 0",
+      "summary": "The deterministic equation tracking the entire probability cloud of thousands of trajectories simultaneously.",
+      "detailed": "Obtained via Itô's lemma on Langevin: $\\partial_t \\rho = \\nabla \\cdot (\\rho \\nabla V) + D \\nabla^2 \\rho$. Guarantees local probability conservation with current $\\mathbf{J} = -\\rho \\nabla V - D \\nabla \\rho$.",
+      "related_sub_id": "sub_2_2"
+    },
+    {
+      "id": "glos_7",
+      "term": "Hydrodynamic Madelung Transformation",
+      "symbol": "\\psi = \\sqrt{\\rho}\\,e^{iS/\\hbar_{\\text{eff}}}",
+      "summary": "A polar translator converting density-and-flow equations into a complex wave equation (and vice versa).",
+      "detailed": "By separating amplitude $\\sqrt{\\rho}$ and phase $S/\\hbar_{\\text{eff}}$ with $\\hbar_{\\text{eff}} = 2mD$, it decomposes complex dynamics into a Continuity Equation and a modified Hamilton--Jacobi Equation.",
+      "related_sub_id": "sub_2_3"
+    },
+    {
+      "id": "glos_8",
+      "term": "Informational Pressure Potential (Bohm)",
+      "symbol": "Q(\\mathbf{z})",
+      "summary": "An internal pressure preventing the entire probability density from collapsing into a single degenerate point.",
+      "detailed": "Term $Q(\\mathbf{z}) = -\\frac{\\hbar_{\\text{eff}}^2}{2m}\\frac{\\nabla^2\\sqrt{\\rho}}{\\sqrt{\\rho}}$ emerging naturally from the real part of the Madelung transformation; depends on density curvature and preserves representational diversity.",
+      "related_sub_id": "sub_2_4"
+    },
+    {
+      "id": "glos_9",
+      "term": "Effective NLSE (Self-Focusing)",
+      "symbol": "g|\\psi|^2\\psi",
+      "summary": "Wave equation where the medium itself reacts and focuses the wave to keep it from dispersing.",
+      "detailed": "Formulation $i\\hbar_{\\text{eff}}\\partial_t\\psi = -\\frac{\\hbar_{\\text{eff}}^2}{2m}\\nabla^2\\psi + V\\psi + g|\\psi|^2\\psi$. When $g < 0$, attractive cubic coupling compensates Laplacian dispersion and stabilizes localized packets.",
+      "related_sub_id": "sub_2_5"
+    },
+    {
+      "id": "glos_10",
+      "term": "Soliton and Ground State",
+      "symbol": "E[\\psi] \\to E_0",
+      "summary": "Stable wave packet that retains its shape under perturbations and relaxes to the minimum-energy valley.",
+      "detailed": "Stationary solution $\\phi_0(\\mathbf{z})e^{-iE_0 t/\\hbar_{\\text{eff}}}$ minimizing the energy functional $E[\\psi]$. Falsified in PyTorch by measuring cosine re-focusing $\\Delta R_{\\text{sol}} > 0$ after noise injection.",
+      "related_sub_id": "sub_2_6"
+    },
+    {
+      "id": "glos_11",
+      "term": "Spherical Confinement and Kabatiansky--Levenshtein Packing",
+      "symbol": "\\mathbf{z}_L \\in \\mathbb{S}^{d-1}_{\\sqrt{d}}, \\; N_{\\max} \\sim e^{\\varepsilon^2 d / 2}",
+      "summary": "LayerNorm projects representations onto a boundary hypersphere where exponentially many nearly perpendicular concepts fit.",
+      "detailed": "Rigorous replacement for any gravitational holographic analogy (`prune_1`): by concentration of measure and the Kabatiansky--Levenshtein bound (1978), the shell $\\mathbb{S}^{d-1}$ accommodates $O(e^{c d})$ nearly orthogonal vectors without interference.",
+      "related_sub_id": "sub_1_2"
+    },
+    {
+      "id": "glos_12",
+      "term": "Spectral Stability and Self-Adjoint Operator",
+      "symbol": "\\hat{H} = \\hat{H}^\\dagger, \\; t_n \\in \\mathbb{R}",
+      "summary": "The most stable conceptual modes correspond to real eigenstates that do not decay exponentially under perturbations.",
+      "detailed": "The self-adjoint (Hermitian) condition $\\hat{H} = \\hat{H}^\\dagger$ guarantees strictly real eigenvalues ($t_n \\in \\mathbb{R}$), ensuring eigenmodes conserve norm without exponential dissipation (with historical antecedent in Berry & Keating 1999).",
+      "related_sub_id": "sub_1_3"
+    },
+    {
+      "id": "glos_13",
+      "term": "Energy-Based Models (EBMs) and Activation Patching",
+      "symbol": "E(\\mathbf{z}, c)",
+      "summary": "Global compatibility scoring versus token-by-token prediction, causally auditing internal tensors instead of trusting textual explanations.",
+      "detailed": "While autoregressive models factorize $P(w_t\\mid w_{<t})$, EBMs assign a global scalar energy. Mechanistic interpretability directly intervenes on activations ($\\mathbf{z}_{l^*}$) because an LLM's verbal explanations are \\textit{post-hoc} reconstructions.",
+      "related_sub_id": "sub_1_4"
+    },
+    {
+      "id": "glos_14",
+      "term": "Variational Free Energy (Friston)",
+      "symbol": "F = \\text{D}_{\\text{KL}} - \\mathbb{E}_q[\\ln p]",
+      "summary": "Balance between staying faithful to prior habits (complexity) and fitting observed data (accuracy).",
+      "detailed": "Variational upper bound on sensory surprisal $-\\ln p(c_{\\text{obs}})$ governing both approximate Bayesian inference and deformation of the effective potential $V = V_{\\text{prior}} + \\Pi_{\\text{obs}}V_{\\text{ext}}$.",
+      "related_sub_id": "sub_3_3"
+    },
+    {
+      "id": "glos_15",
+      "term": "Open-Loop Regime (Hallucination)",
+      "symbol": "\\Pi_{\\text{obs}} \\to 0",
+      "summary": "Inference guided solely by internal habits when no external evidence contrasts it (analogous to hypnagogic sleep).",
+      "detailed": "When observational precision vanishes ($\\Pi_{\\text{obs}} \\to 0$) on unanchored synthetic entities, the system deterministically descends $-\\nabla V_{\\text{prior}}$, emitting coherent responses with high top-1 probability without factual grounding.",
+      "related_sub_id": "sub_3_3"
+    },
+    {
+      "id": "glos_16",
+      "term": "Imaginary-Time Relaxation",
+      "symbol": "\\tau \\propto l, \\; e^{-E_n \\tau / \\hbar_{\\text{eff}}}",
+      "summary": "Exact bridge between diffusive (Fokker--Planck) and wave (NLSE) equations: across layers, excited modes decay and only the ground state E0 survives.",
+      "detailed": "Under Wick rotation ($t \\to i\\tau$), oscillatory unitary evolution becomes exponential damping weighted by energy $E_n$. Since $E_0 < E_1 < \\dots$, advancing in depth ($\\tau \\to \\infty$) extinguishes higher modes and yields $\\phi_0(\\mathbf{z})$.",
+      "related_sub_id": "sub_2_6"
+    },
+    {
+      "id": "glos_17",
+      "term": "Macroscopic Ensemble Dispersion (D_l)",
+      "symbol": "D_l = \\frac{1}{2}\\text{Var}(\\Delta\\mathbf{z}_l - \\boldsymbol{\\mu}_l)",
+      "summary": "Measures how much distinct batch trajectories spread apart in deterministic eval() mode, without invoking silicon thermal noise.",
+      "detailed": "Because a Transformer in `model.eval()` on CMOS is deterministic, $D_l$ does not arise from chip thermal fluctuations but from transverse variance across trajectories under distinct boundary conditions $\\{c_i\\}_{i=1}^N$.",
+      "related_sub_id": "sub_2_1"
+    }
+  ],
+  "references": [
+    { "key": "mandt2017", "citation": "Mandt, S., Hoffman, M. D., & Blei, D. M. (2017). Stochastic gradient descent as approximate Bayesian inference. Journal of Machine Learning Research, 18(134), 1-35." },
+    { "key": "chen2018", "citation": "Chen, R. T., Rubanova, Y., Bettencourt, J., & Duvenaud, D. K. (2018). Neural ordinary differential equations. Advances in Neural Information Processing Systems, 31." },
+    { "key": "bronstein2021", "citation": "Bronstein, M. M., Bruna, J., Cohen, T., & Veličković, P. (2021). Geometric deep learning: Grids, groups, graphs, geodesics, and gauges. arXiv:2104.13478." },
+    { "key": "kabatiansky1978", "citation": "Kabatiansky, G. A., & Levenshtein, V. I. (1978). Bounds for packings on a sphere and in space. Problems of Information Transmission, 14(1), 1-17." },
+    { "key": "vershynin2018", "citation": "Vershynin, R. (2018). High-Dimensional Probability: An Introduction with Applications in Data Science. Cambridge University Press." },
+    { "key": "madelung", "citation": "Madelung, E. (1927). Quantentheorie in hydrodynamischer Form. Zeitschrift für Physik, 40(3-4), 322-326." },
+    { "key": "berry", "citation": "Berry, M. V., & Keating, J. P. (1999). H = xp and the Riemann zeros. In Supersymmetry and Trace Formulae (pp. 355-367). Springer." },
+    { "key": "friston2010", "citation": "Friston, K. (2010). The free-energy principle: a unified brain theory? Nature Reviews Neuroscience, 11(2), 127-138." },
+    { "key": "cover1965", "citation": "Cover, T. M. (1965). Geometrical and statistical properties of systems of linear inequalities with applications in pattern recognition. IEEE Transactions on Electronic Computers, EC-14(3), 326-334." },
+    { "key": "lecun2022", "citation": "LeCun, Y. (2022). A path towards autonomous machine intelligence. OpenReview." }
+  ]
+}

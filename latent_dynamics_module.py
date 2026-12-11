@@ -34,14 +34,17 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     """Retorna (section_html, scripts_js) listos para inyectar en build_static_pages.py."""
     base_dir = Path(__file__).parent
     research_json_text = (base_dir / "latent_dynamics_research.json").read_text(encoding="utf-8")
+    research_en_json_text = (base_dir / "latent_dynamics_research_en.json").read_text(encoding="utf-8")
     experiment_py_text = (base_dir / "run_latent_experiment.py").read_text(encoding="utf-8")
     figures_py_text = (base_dir / "generate_paper_figures.py").read_text(encoding="utf-8")
     latex_ts_text = (base_dir / "latexAssembler.ts").read_text(encoding="utf-8")
 
     research_data = json.loads(research_json_text)
+    research_en_data = json.loads(research_en_json_text)
     snippets = _extract_pytorch_snippets(experiment_py_text)
 
     research_js = json.dumps(research_data, ensure_ascii=False).replace("</script>", "<\\/script>")
+    research_en_js = json.dumps(research_en_data, ensure_ascii=False).replace("</script>", "<\\/script>")
     experiment_js = json.dumps(experiment_py_text, ensure_ascii=False).replace("</script>", "<\\/script>")
     figures_py_js = json.dumps(figures_py_text, ensure_ascii=False).replace("</script>", "<\\/script>")
     latex_ts_js = json.dumps(latex_ts_text, ensure_ascii=False).replace("</script>", "<\\/script>")
@@ -183,9 +186,15 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
               <b>Haz clic en cualquier ecuación o ficha conceptual</b> para inspeccionar <i>qué es</i>, <i>cómo se obtiene paso a paso</i> y <i>cómo se llegó allí</i>.
             </p>
           </div>
-          <div class="segmented-group" id="lat-theory-mode">
-            <button class="seg-btn active" onclick="setTheoryMode('intuition', this)">💡 Intuición Geométrica</button>
-            <button class="seg-btn" onclick="setTheoryMode('formal', this)">📐 Definición Formal</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div class="segmented-group lat-lang-switch">
+              <button class="seg-btn active" data-lang="es" onclick="setLatentLang('es')">ES</button>
+              <button class="seg-btn" data-lang="en" onclick="setLatentLang('en')">EN</button>
+            </div>
+            <div class="segmented-group" id="lat-theory-mode">
+              <button class="seg-btn active" onclick="setTheoryMode('intuition', this)">💡 Intuición Geométrica</button>
+              <button class="seg-btn" onclick="setTheoryMode('formal', this)">📐 Definición Formal</button>
+            </div>
           </div>
         </div>
 
@@ -329,6 +338,10 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
               </p>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <div class="segmented-group lat-lang-switch">
+                <button class="seg-btn active" data-lang="es" onclick="setLatentLang('es')">ES</button>
+                <button class="seg-btn" data-lang="en" onclick="setLatentLang('en')">EN</button>
+              </div>
               <div class="segmented-group" id="lat-tex-format">
                 <button class="seg-btn active" onclick="setTexFormat('issra', this)">📑 ISSRA (12pt)</button>
                 <button class="seg-btn" onclick="setTexFormat('twocolumn', this)">📰 2 Columnas</button>
@@ -550,7 +563,14 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     /* =========================================================================
        DIVISIÓN 5: DINÁMICA ESTOCÁSTICA EN ESPACIOS LATENTES (v3.0 DEEP EXPLORER)
        ========================================================================= */
-    const LATENT_RESEARCH = __RESEARCH_JSON__;
+    const LATENT_RESEARCH_BY_LANG = {
+      es: __RESEARCH_JSON__,
+      en: __RESEARCH_EN_JSON__
+    };
+    let latLang = 'es';
+    function getLatentResearch() {
+      return LATENT_RESEARCH_BY_LANG[latLang] || LATENT_RESEARCH_BY_LANG.es;
+    }
     const LATENT_PY_CODE = __EXPERIMENT_PY_JSON__;
     const LATENT_FIGS_PY_CODE = __FIGURES_PY_JSON__;
     const LATENT_TS_CODE = __LATEX_TS_JSON__;
@@ -616,12 +636,45 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       }
     };
 
-    const SUBSECTION_INDEX = {};
-    (LATENT_RESEARCH.modules || []).forEach(mod => {
-      (mod.subsections || []).forEach(sub => {
-        SUBSECTION_INDEX[sub.id] = { sub, modTitle: mod.title };
+    function getSubsectionEntry(subId) {
+      const research = getLatentResearch();
+      for (const mod of (research.modules || [])) {
+        for (const sub of (mod.subsections || [])) {
+          if (sub.id === subId) return { sub, modTitle: mod.title };
+          for (const child of (sub.subsubsections || [])) {
+            if (child.id === subId) return { sub: child, modTitle: `${mod.title} · ${sub.title}` };
+          }
+        }
+      }
+      for (const disc of ((research.metadata && research.metadata.discussion_sections) || [])) {
+        if (disc.id === subId) {
+          return {
+            sub: {
+              id: disc.id,
+              title: disc.title,
+              intuition: disc.body,
+              formal_definition: disc.body,
+              equation: disc.equation || '',
+              derivation: disc.derivation
+            },
+            modTitle: latLang === 'en' ? 'Discussion' : 'Discusión'
+          };
+        }
+      }
+      return null;
+    }
+
+    function setLatentLang(lang) {
+      latLang = lang === 'en' ? 'en' : 'es';
+      document.querySelectorAll('.lat-lang-switch .seg-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-lang') === latLang);
       });
-    });
+      renderOckhamTable();
+      renderGlossaryChips();
+      renderTheoryModules();
+      renderExperimentCharts();
+      refreshLatexPreview();
+    }
 
     let latTheoryMode = 'intuition';
     let latExperimentData = null;
@@ -741,7 +794,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
 
     function renderOckhamTable() {
       const tbody = document.querySelector('#lat-ockham-table tbody');
-      tbody.innerHTML = LATENT_RESEARCH.ockham_pruning_log.map(item => `
+      tbody.innerHTML = getLatentResearch().ockham_pruning_log.map(item => `
         <tr>
           <td><b>${cleanLatexInline(item.premature_abstraction)}</b></td>
           <td>${cleanLatexInline(item.empirical_observable)}</td>
@@ -755,7 +808,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       const wrap = document.getElementById('lat-glossary-chips');
       if (!wrap) return;
       const q = (document.getElementById('lat-glossary-filter')?.value || '').trim().toLowerCase();
-      const list = (LATENT_RESEARCH.glossary || []).filter(g =>
+      const list = (getLatentResearch().glossary || []).filter(g =>
         !q || g.term.toLowerCase().includes(q) || (g.summary || '').toLowerCase().includes(q)
       );
       wrap.innerHTML = list.map(g => `
@@ -776,33 +829,50 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
 
     function renderTheoryModules() {
       const container = document.getElementById('lat-modules-container');
-      container.innerHTML = LATENT_RESEARCH.modules.map(mod => `
-        <div class="info-card">
-          <h3 style="margin-top:0; color:var(--accent-text);">${escapeHtml(mod.title)}</h3>
-          <div style="display:grid; gap:14px;">
-            ${mod.subsections.map(sub => {
-              const hasPyTorch = sub.id.startsWith('sub_3_');
-              const bodyText = latTheoryMode === 'intuition' ? sub.intuition : sub.formal_definition;
-              return `
-                <div style="padding:16px 18px; border-radius:12px; border:1px solid var(--border-card); background:var(--bg-subtle);">
-                  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
-                    <h4 style="margin:0; font-size:1rem;">${escapeHtml(sub.title)}</h4>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                      <button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openDerivationModal('${sub.id}')">🔍 ¿Cómo se obtiene?</button>
-                      ${hasPyTorch ? `<button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openPyTorchModal('${sub.id}', '${escapeHtml(sub.title).replace(/'/g, '')}')">🐍 Ver en PyTorch</button>` : ''}
-                    </div>
-                  </div>
-                  <p style="margin:9px 0 4px; font-size:0.92rem; line-height:1.6;">${linkGlossaryTerms(cleanLatexInline(bodyText))}</p>
-                  <div class="lat-eq-clickable" onclick="openDerivationModal('${sub.id}')" title="Clic para abrir explicación, tabla de variables y deducción paso a paso">
-                    <div class="lat-eq-math">$$${escapeHtml(sub.equation)}$$</div>
-                    <span class="lat-eq-badge">🔍 Clic para ver variables, deducción paso a paso e historia</span>
-                  </div>
-                </div>
-              `;
-            }).join('')}
+      const isEn = latLang === 'en';
+      const howLabel = isEn ? '🔍 How is it derived?' : '🔍 ¿Cómo se obtiene?';
+      const pyLabel = isEn ? '🐍 View in PyTorch' : '🐍 Ver en PyTorch';
+      const eqBadge = isEn ? '🔍 Click for variables, step-by-step derivation & history' : '🔍 Clic para ver variables, deducción paso a paso e historia';
+
+      const renderCard = (sub, numLabel, isChild) => {
+        const hasPyTorch = sub.id.startsWith('sub_3_');
+        const bodyText = latTheoryMode === 'intuition' ? sub.intuition : sub.formal_definition;
+        const eqHtml = sub.equation ? `
+          <div class="lat-eq-clickable" onclick="openDerivationModal('${sub.id}')" title="${eqBadge}">
+            <div class="lat-eq-math">$$${escapeHtml(sub.equation)}$$</div>
+            <span class="lat-eq-badge">${eqBadge}</span>
+          </div>` : '';
+        const childrenHtml = (sub.subsubsections || []).length
+          ? `<div style="display:grid; gap:12px; margin-top:12px; padding-left:14px; border-left:2px solid var(--border-card);">${sub.subsubsections.map((c, ci) => renderCard(c, `${numLabel}.${ci + 1}`, true)).join('')}</div>`
+          : '';
+        return `
+          <div style="padding:${isChild ? '13px 15px' : '16px 18px'}; border-radius:12px; border:1px solid var(--border-card); background:${isChild ? 'var(--bg-card)' : 'var(--bg-subtle)'};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+              <h4 style="margin:0; font-size:${isChild ? '0.95rem' : '1rem'};"><span style="color:var(--accent-text);">${numLabel}</span> ${cleanLatexInline(sub.title)}</h4>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                ${sub.derivation ? `<button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openDerivationModal('${sub.id}')">${howLabel}</button>` : ''}
+                ${hasPyTorch ? `<button class="btn-secondary" style="font-size:0.78rem; padding:5px 10px;" onclick="openPyTorchModal('${sub.id}', '${escapeHtml(sub.title).replace(/'/g, '')}')">${pyLabel}</button>` : ''}
+              </div>
+            </div>
+            <p style="margin:9px 0 4px; font-size:0.92rem; line-height:1.6;">${linkGlossaryTerms(cleanLatexInline(bodyText))}</p>
+            ${eqHtml}
+            ${childrenHtml}
           </div>
-        </div>
-      `).join('');
+        `;
+      };
+
+      container.innerHTML = getLatentResearch().modules.map((mod, mIdx) => {
+        const secNum = mIdx + 2;
+        return `
+          <div class="info-card">
+            <h3 style="margin-top:0; color:var(--accent-text);">${secNum}. ${escapeHtml(mod.title)}</h3>
+            ${mod.lead ? `<p style="font-size:0.9rem; color:var(--text-secondary); margin:0 0 14px; line-height:1.6;">${linkGlossaryTerms(cleanLatexInline(mod.lead))}</p>` : ''}
+            <div style="display:grid; gap:14px;">
+              ${mod.subsections.map((sub, sIdx) => renderCard(sub, `${secNum}.${sIdx + 1}`, false)).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
       renderLatexIn(container);
     }
 
@@ -817,7 +887,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     }
 
     function openDerivationModal(subId) {
-      const entry = SUBSECTION_INDEX[subId];
+      const entry = getSubsectionEntry(subId);
       if (!entry) return;
       const { sub, modTitle } = entry;
       const d = sub.derivation || {};
@@ -878,7 +948,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     }
 
     function openGlossaryModal(glosId) {
-      const g = (LATENT_RESEARCH.glossary || []).find(item => item.id === glosId);
+      const g = (getLatentResearch().glossary || []).find(item => item.id === glosId);
       if (!g) return;
       const modal = document.getElementById('lat-modal');
       document.getElementById('lat-modal-title').textContent = 'Concepto · ' + g.term;
@@ -1105,7 +1175,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
 
       const tbody = document.querySelector('#lat-stats-table tbody');
       const stats = data.estadisticos || {};
-      tbody.innerHTML = LATENT_RESEARCH.experiment_schema.statistical_table_keys.map(item => {
+      tbody.innerHTML = getLatentResearch().experiment_schema.statistical_table_keys.map(item => {
         const raw = stats[item.key];
         let formatted = '—';
         if (raw !== undefined && raw !== null) {
@@ -1261,9 +1331,51 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       setTimeout(() => btn.textContent = '📋 Copiar Código', 1500);
     }
 
-    /* === ENSAMBLADOR LATEX (.tex) — SINCRONIZADO CON latexAssembler.ts (ISSRA / 2 COL) === */
-    function buildFullLatexManuscript(research, results, figures, format = 'issra') {
-      const { metadata, ockham_pruning_log, experiment_schema, glossary, references } = research;
+    /* === ENSAMBLADOR LATEX (.tex) — SINCRONIZADO CON latexAssembler.ts (IMRaD + ES/EN) === */
+    function buildFullLatexManuscript(research, results, figures, format = 'issra', lang = 'es') {
+      const effectiveLang = lang || (research.metadata && research.metadata.lang) || 'es';
+      const isEn = effectiveLang === 'en';
+      const t = isEn ? {
+        babel: '\\usepackage[english]{babel}',
+        keywordsLabel: 'Keywords:',
+        secIntro: 'Introduction',
+        ockhamTitle: "Coarse-Grained Principle (Ockham's Filter):",
+        secResults: 'Results',
+        secDiscussion: 'Discussion',
+        secConclusions: 'Conclusions',
+        tableCaption: ml => `Non-parametric statistical contrasts between anchored ($\\Pi_{\\text{obs}} > 0$) and open-loop ($\\Pi_{\\text{obs}} \\to 0$) regimes (${ml}).`,
+        tableMetricCol: 'Metric / Statistical Contrast',
+        tableValCol: 'Empirical Value',
+        defaultModelLabel: '$N=15$ Synthetic Pairs',
+        figPending: (n, f) => `\\textbf{Figure ${n} pending:} Run \\texttt{generate\\_paper\\_figures.py} to insert \\texttt{${f}}`,
+        appendixA: "Appendix A: Parsimony Audit (Ockham's Pruning Log)",
+        ockhamCol1: 'Pruned Premature Abstraction',
+        ockhamCol2: 'Empirical Substitute Observable and Justification',
+        appendixB: 'Appendix B: Conceptual and Didactic Glossary of Informational Physics',
+        glossarySummary: 'Intuitive summary:',
+        glossaryDetail: 'Detailed explanation:'
+      } : {
+        babel: '\\usepackage[spanish,es-nodecimaldot]{babel}',
+        keywordsLabel: 'Palabras clave:',
+        secIntro: 'Introducción',
+        ockhamTitle: 'Principio de Grano Grueso (Filtro de Ockham):',
+        secResults: 'Resultados',
+        secDiscussion: 'Discusión',
+        secConclusions: 'Conclusiones',
+        tableCaption: ml => `Contrastes no paramétricos entre régimen anclado ($\\Pi_{\\text{obs}} > 0$) y lazo abierto ($\\Pi_{\\text{obs}} \\to 0$) (${ml}).`,
+        tableMetricCol: 'Métrica / Contraste Estadístico',
+        tableValCol: 'Valor Empírico',
+        defaultModelLabel: '$N=15$ Pares Sintéticos',
+        figPending: (n, f) => `\\textbf{Figura ${n} pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py} para insertar \\texttt{${f}}`,
+        appendixA: 'Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)',
+        ockhamCol1: 'Abstracción Prematura Podada',
+        ockhamCol2: 'Observable Empírico Sustituto y Justificación',
+        appendixB: 'Anexo B: Glosario Conceptual y Didáctico de Física Informacional',
+        glossarySummary: 'Resumen intuitivo:',
+        glossaryDetail: 'Explicación detallada:'
+      };
+
+      const { metadata, modules, ockham_pruning_log, experiment_schema, glossary, references } = research;
       const formatStatValue = (val, fmt) => {
         if (val === undefined || val === null) return '\\texttt{--}';
         const num = Number(val);
@@ -1274,45 +1386,60 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       };
 
       const hasResults = Boolean(results && results.estadisticos);
-      const modelLabel = hasResults ? `${results.modelo}, $N=${results.num_pares_evaluados || 15}$` : '$N=15$ Pares Sintéticos';
+      const modelLabel = hasResults ? `${results.modelo}, $N=${results.num_pares_evaluados || 15}$` : t.defaultModelLabel;
       const statRows = experiment_schema.statistical_table_keys.map(item => {
         const val = hasResults ? formatStatValue(results.estadisticos[item.key], item.format) : '\\texttt{--}';
         return `${item.label} & ${val} \\\\`;
       }).join('\n');
 
-      const fig1Caption = figures?.find(f => (f.filename || '').includes('fig1'))?.caption ||
-        'Evolución capa por capa de la Regla de Tres en el espacio latente ($N=15$ pares sintéticos). (A) Desplazamiento RMS de deriva de Langevin $\\|\\Delta \\mathbf{z}_l\\|_2 / \\sqrt{d}$. (B) Entropía de atención normalizada $\\tilde{H}_l = H_l / \\ln(T)$. (C) Expansión radial \\textit{Pre-LN} y confinamiento sobre $\\mathbb{S}^{d-1}$.';
-      const fig2Caption = figures?.find(f => (f.filename || '').includes('fig2'))?.caption ||
-        'Curva de re-focalización solitónica $R_{\\text{sol}}(l)$ tras inyección de ruido gaussiano pareado en capa intermedia $l^*$.';
-      const fig3Caption = figures?.find(f => (f.filename || '').includes('fig3'))?.caption ||
-        'Paradoja de certeza en régimen de lazo abierto ($\\Pi_{\\text{obs}} \\to 0$): probabilidad top-1 emitida y entropía final del vocabulario.';
+      const rn = metadata.results_narrative || {};
+      const fig1Caption = figures?.find(f => (f.filename || '').includes('fig1'))?.caption || rn.fig1_caption || '';
+      const fig2Caption = figures?.find(f => (f.filename || '').includes('fig2'))?.caption || rn.fig2_caption || '';
+      const fig3Caption = figures?.find(f => (f.filename || '').includes('fig3'))?.caption || rn.fig3_caption || '';
+
+      const renderCite = keys => (keys && keys.length ? ` \\cite{${keys.join(',')}}` : '');
+      const renderEq = (eq, id) => eq ? `\n\\begin{equation}\n${eq}${id ? `\n\\label{eq:${id}}` : ''}\n\\end{equation}` : '';
+      const renderSub = (sub, level) => {
+        const cmd = level === 'subsection' ? '\\subsection' : '\\subsubsection';
+        const bridge = sub.bridge ? `${sub.bridge}\n\n` : '';
+        const children = (sub.subsubsections || []).map(c => renderSub(c, 'subsubsection')).join('\n\n');
+        return `${cmd}{${sub.title}}\n\\label{sec:${sub.id}}\n${bridge}${sub.formal_definition}${renderCite(sub.cite_keys)}${renderEq(sub.equation, sub.id)}${children ? `\n\n${children}` : ''}`;
+      };
+
+      const modsTex = (modules || []).map(mod => {
+        const lead = mod.lead ? `${mod.lead}\n\n` : '';
+        const subs = (mod.subsections || []).map(sub => renderSub(sub, 'subsection')).join('\n\n');
+        return `\\section{${mod.title}}\n\\label{sec:${mod.id}}\n\n${lead}${subs}`;
+      }).join('\n\n');
+
+      const discTex = (metadata.discussion_sections || []).map(sec =>
+        `\\subsection{${sec.title}}\n\\label{sec:${sec.id}}\n${sec.body}${renderCite(sec.cite_keys)}${renderEq(sec.equation, sec.id)}`
+      ).join('\n\n');
 
       const ockhamRows = ockham_pruning_log.map(item =>
         `${item.premature_abstraction} & ${item.empirical_observable} ${item.justification} \\\\`
       ).join('\n\\addlinespace[0.45em]\n');
 
       const glossaryTex = (glossary || []).map((g, idx) =>
-        `\\subsection*{${idx + 1}. ${g.term} ($${g.symbol}$)}\n\\begin{itemize}\n    \\item \\textbf{Resumen intuitivo:} ${g.summary}\n    \\item \\textbf{Explicación detallada:} ${g.detailed || g.summary}\n\\end{itemize}`
+        `\\subsection*{${idx + 1}. ${g.term} ($${g.symbol}$)}\n\\begin{itemize}\n    \\item \\textbf{${t.glossarySummary}} ${g.summary}\n    \\item \\textbf{${t.glossaryDetail}} ${g.detailed || g.summary}\n\\end{itemize}`
       ).join('\n\n');
 
       const bibTex = (references || []).map(r => `\\bibitem{${r.key}} ${r.citation}`).join('\n');
 
       const isIssra = format === 'issra';
       const preamble = isIssra
-        ? `\\documentclass[12pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[spanish,es-nodecimaldot]{babel}\n\\usepackage{mathptmx}\n\\usepackage{setspace}\n\\onehalfspacing\n\\usepackage{amsmath,amssymb,amsfonts,bm}\n\\usepackage{geometry}\n\\geometry{top=2.54cm,bottom=2.54cm,left=2.54cm,right=2.54cm}`
-        : `\\documentclass[10pt,twocolumn,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[spanish,es-nodecimaldot]{babel}\n\\usepackage{amsmath,amssymb,amsfonts,bm}\n\\usepackage{geometry}\n\\geometry{top=2.0cm,bottom=2.0cm,left=1.8cm,right=1.8cm,columnsep=0.65cm}`;
+        ? `\\documentclass[12pt,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n${t.babel}\n\\usepackage{mathptmx}\n\\usepackage{setspace}\n\\onehalfspacing\n\\usepackage{amsmath,amssymb,amsfonts,bm}\n\\usepackage{geometry}\n\\geometry{top=2.54cm,bottom=2.54cm,left=2.54cm,right=2.54cm}`
+        : `\\documentclass[10pt,twocolumn,a4paper]{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n${t.babel}\n\\usepackage{amsmath,amssymb,amsfonts,bm}\n\\usepackage{geometry}\n\\geometry{top=2.0cm,bottom=2.0cm,left=1.8cm,right=1.8cm,columnsep=0.65cm}`;
 
       const titleBlock = isIssra
-        ? `\\maketitle\n\\begin{abstract}\n\\noindent ${metadata.abstract}\n\\end{abstract}\n\\vspace{0.8em}\n\\noindent\\textbf{Palabras clave:} ${metadata.keywords || ''}\n\\vspace{1.2em}`
+        ? `\\maketitle\n\\begin{abstract}\n\\noindent ${metadata.abstract}\n\\end{abstract}\n\\vspace{0.8em}\n\\noindent\\textbf{${t.keywordsLabel}} ${metadata.keywords || ''}\n\\vspace{1.2em}`
         : `\\twocolumn[\n  \\begin{@twocolumnfalse}\n    \\maketitle\n    \\begin{abstract}\n    \\noindent ${metadata.abstract}\n    \\end{abstract}\n    \\vspace{1.2em}\n  \\end{@twocolumnfalse}\n]`;
 
       const figEnv = isIssra ? 'figure' : 'figure*';
-      const modsTex = research.modules.map(mod =>
-        `\\section{${mod.title}}\n\n` + mod.subsections.map(sub => {
-          const cites = sub.cite_keys && sub.cite_keys.length ? ` \\cite{${sub.cite_keys.join(',')}}` : '';
-          return `\\subsection{${sub.title}}\n${sub.formal_definition}${cites}\n\\begin{equation}\n${sub.equation}\n\\end{equation}`;
-        }).join('\n\n')
-      ).join('\n\n');
+      const tableRefIntro = (rn.intro || '').replace(/Tabla 1/g, 'Tabla~\\ref{tab:resultados}').replace(/Table 1/g, 'Table~\\ref{tab:resultados}');
+      const fig1RefIntro = (rn.fig1_intro || '').replace(/Tabla 1/g, 'Tabla~\\ref{tab:resultados}').replace(/Table 1/g, 'Table~\\ref{tab:resultados}').replace(/Figura 1/g, 'Figura~\\ref{fig:regla_tres}').replace(/Figure 1/g, 'Figure~\\ref{fig:regla_tres}');
+      const fig2RefIntro = (rn.fig2_intro || '').replace(/Figura 2/g, 'Figura~\\ref{fig:soliton}').replace(/Figure 2/g, 'Figure~\\ref{fig:soliton}');
+      const fig3RefIntro = (rn.fig3_intro || '').replace(/Figura 3/g, 'Figura~\\ref{fig:certeza}').replace(/Figure 3/g, 'Figure~\\ref{fig:certeza}');
 
       return `${preamble}
 \\usepackage{graphicx}
@@ -1329,52 +1456,78 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
 
 ${titleBlock}
 
-\\section{Introducción, Motivación y Marco Epistemológico}
+\\section{${t.secIntro}}
+\\label{sec:intro}
+
 ${metadata.introduction}
 \\begin{equation}
-${metadata.intro_equation || ''}
+${metadata.intro_equation || ''}.
+\\label{eq:autoregressive}
 \\end{equation}
+
+${metadata.intro_continuation || ''} \\cite{chen2018,mandt2017}
+
 \\begin{quote}
-\\noindent \\textbf{Principio de Grano Grueso (Filtro de Ockham):} ${metadata.epistemological_rule} ${metadata.ockham_filter}
+\\noindent \\textbf{${t.ockhamTitle}} ${metadata.epistemological_rule} ${metadata.ockham_filter}
 \\end{quote}
+
+${metadata.intro_roadmap || ''}
 
 ${modsTex}
 
-\\section{Resultados Empíricos y Discusión Metodológica}
+\\section{${t.secResults}}
+\\label{sec:resultados}
+
+${tableRefIntro}
+
 \\begin{table}[htbp]
 \\centering
-\\caption{Contrastes no paramétricos entre régimen anclado ($\\Pi_{\\text{obs}} > 0$) y lazo abierto ($\\Pi_{\\text{obs}} \\to 0$) (${modelLabel}).}
+\\caption{${t.tableCaption(modelLabel)}}
+\\label{tab:resultados}
 \\begin{tabular}{lc}
 \\toprule
-\\textbf{Métrica / Contraste Estadístico} & \\textbf{Valor Empírico} \\\\
+\\textbf{${t.tableMetricCol}} & \\textbf{${t.tableValCol}} \\\\
 \\midrule
 ${statRows}
 \\bottomrule
 \\end{tabular}
 \\end{table}
 
+${fig1RefIntro}
+
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig1_regla_de_tres.png}{\\includegraphics[width=0.92\\textwidth]{paper_figures/fig1_regla_de_tres.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}\\textbf{Figura 1 pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py}\\vspace{1.4em}}}}
+\\IfFileExists{paper_figures/fig1_regla_de_tres.png}{\\includegraphics[width=0.92\\textwidth]{paper_figures/fig1_regla_de_tres.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(1, 'fig1\\_regla\\_de\\_tres.png')}\\vspace{1.4em}}}}
 \\caption{${fig1Caption}}
+\\label{fig:regla_tres}
 \\end{${figEnv}}
+
+${fig2RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig2_perturbacion_solitonica.png}{\\includegraphics[width=0.84\\textwidth]{paper_figures/fig2_perturbacion_solitonica.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}\\textbf{Figura 2 pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py}\\vspace{1.4em}}}}
+\\IfFileExists{paper_figures/fig2_perturbacion_solitonica.png}{\\includegraphics[width=0.84\\textwidth]{paper_figures/fig2_perturbacion_solitonica.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(2, 'fig2\\_perturbacion\\_solitonica.png')}\\vspace{1.4em}}}}
 \\caption{${fig2Caption}}
+\\label{fig:soliton}
 \\end{${figEnv}}
+
+${fig3RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig3_certeza_lazo_abierto.png}{\\includegraphics[width=0.88\\textwidth]{paper_figures/fig3_certeza_lazo_abierto.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}\\textbf{Figura 3 pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py}\\vspace{1.4em}}}}
+\\IfFileExists{paper_figures/fig3_certeza_lazo_abierto.png}{\\includegraphics[width=0.88\\textwidth]{paper_figures/fig3_certeza_lazo_abierto.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(3, 'fig3\\_certeza\\_lazo\\_abierto.png')}\\vspace{1.4em}}}}
 \\caption{${fig3Caption}}
+\\label{fig:certeza}
 \\end{${figEnv}}
 
-\\subsection{Implicaciones de la Geometría Pre-LN y Parsimonia Operativa}
-${metadata.pre_ln_discussion || ''}
+\\section{${t.secDiscussion}}
+\\label{sec:discusion}
 
-\\section{Conclusiones}
+${discTex}
+
+\\section{${t.secConclusions}}
+\\label{sec:conclusiones}
+
 ${metadata.conclusions}
 
 \\begin{thebibliography}{99}
@@ -1384,17 +1537,17 @@ ${bibTex}
 \\clearpage
 \\onecolumn
 \\begin{appendices}
-\\section*{Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)}
+\\section*{${t.appendixA}}
 \\begin{tabularx}{\\textwidth}{p{0.35\\textwidth}X}
 \\toprule
-\\textbf{Abstracción Prematura Podada} & \\textbf{Observable Empírico Sustituto y Justificación} \\\\
+\\textbf{${t.ockhamCol1}} & \\textbf{${t.ockhamCol2}} \\\\
 \\midrule
 ${ockhamRows}
 \\bottomrule
 \\end{tabularx}
 
 \\vspace{1.5em}
-\\section*{Anexo B: Glosario Conceptual y Didáctico de Física Informacional}
+\\section*{${t.appendixB}}
 ${glossaryTex}
 \\end{appendices}
 
@@ -1433,31 +1586,112 @@ ${glossaryTex}
       el.classList.toggle('issra-mode', latTexFormat === 'issra');
       el.classList.toggle('preprint-mode', latTexFormat !== 'issra');
 
-      const { metadata, modules, ockham_pruning_log, experiment_schema, glossary, references } = LATENT_RESEARCH;
+      const research = getLatentResearch();
+      const isEn = latLang === 'en';
+      const ui = isEn ? {
+        abstractLabel: 'Abstract — ',
+        keywordsLabel: 'Keywords:',
+        secIntro: '1. Introduction',
+        ockhamTitle: "Coarse-Grained Principle (Ockham's Filter):",
+        secResults: '4. Results',
+        secDiscussion: '5. Discussion',
+        secConclusions: '6. Conclusions',
+        secRefs: 'References',
+        appendixA: "Appendix A: Parsimony Audit (Ockham's Pruning Log)",
+        appendixB: 'Appendix B: Conceptual and Didactic Glossary of Informational Physics',
+        glossaryHint: 'Click any card to inspect its formula and jump to its mathematical derivation.',
+        glossarySummary: 'Intuitive summary:',
+        glossaryDetail: 'Detailed explanation:',
+        tableTitle: 'Table 1.',
+        tableCaption: (m, n) => `Non-parametric contrasts between anchored ($\\Pi_{\\text{obs}} > 0$) and open-loop ($\\Pi_{\\text{obs}} \\to 0$) regimes (${m}, $N=${n}$).`,
+        colMetric: 'Metric / Contrast',
+        colVal: 'Value',
+        figLabel: n => `Figure ${n}.`,
+        eqHint: n => `🔍 Click equation (${n}) for step-by-step derivation`,
+        introEqHint: '🔍 Click to contrast autoregressive vs. EBM',
+        ockhamCol1: 'Pruned Premature Abstraction',
+        ockhamCol2: 'Empirical Substitute Observable & Justification',
+        formatBadge: latTexFormat === 'issra'
+          ? 'ISSRA Manuscript Format · 1 Column · 12pt · 1.5 Spacing · EN'
+          : 'Scientific Preprint · 2-Column Format (.tex) · EN'
+      } : {
+        abstractLabel: 'Resumen — ',
+        keywordsLabel: 'Palabras clave:',
+        secIntro: '1. Introducción',
+        ockhamTitle: 'Principio de Grano Grueso (Filtro de Ockham):',
+        secResults: '4. Resultados',
+        secDiscussion: '5. Discusión',
+        secConclusions: '6. Conclusiones',
+        secRefs: 'Referencias',
+        appendixA: 'Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)',
+        appendixB: 'Anexo B: Glosario Conceptual y Didáctico de Física Informacional',
+        glossaryHint: 'Haz clic en cualquier ficha para abrir su fórmula y navegar a su deducción matemática.',
+        glossarySummary: 'Resumen intuitivo:',
+        glossaryDetail: 'Explicación detallada:',
+        tableTitle: 'Tabla 1.',
+        tableCaption: (m, n) => `Contrastes no paramétricos entre régimen anclado ($\\Pi_{\\text{obs}} > 0$) y lazo abierto ($\\Pi_{\\text{obs}} \\to 0$) (${m}, $N=${n}$).`,
+        colMetric: 'Métrica / Contraste',
+        colVal: 'Valor',
+        figLabel: n => `Figura ${n}.`,
+        eqHint: n => `🔍 Clic en la ecuación (${n}) para ver deducción paso a paso`,
+        introEqHint: '🔍 Clic para contrastar autorregresivo vs. EBM',
+        ockhamCol1: 'Abstracción Prematura Podada',
+        ockhamCol2: 'Observable Empírico Sustituto y Justificación',
+        formatBadge: latTexFormat === 'issra'
+          ? 'Manuscrito Formato ISSRA · 1 Columna · 12pt · Interlineado 1.5 · ES'
+          : 'Preprint Científico · Formato 2 Columnas (.tex) · ES'
+      };
+
+      const { metadata, modules, ockham_pruning_log, experiment_schema, glossary, references } = research;
       const results = latExperimentData || getDefaultExperimentData();
       const refIdx = {};
       (references || []).forEach((r, i) => { refIdx[r.key] = i + 1; });
 
+      const fmtCites = keys => {
+        const list = (keys || []).map(k => refIdx[k] || k).join(', ');
+        return list ? ` <span style="color:var(--accent-text); font-weight:600;">[${list}]</span>` : '';
+      };
+
       let eqCounter = 1;
-      const modsHtml = modules.map((mod, mIdx) => {
-        const subsHtml = mod.subsections.map(sub => {
-          eqCounter += 1;
-          const cites = (sub.cite_keys || []).map(k => refIdx[k] || k).join(', ');
-          const citeTag = cites ? ` <span style="color:var(--accent-text); font-weight:600;">[${cites}]</span>` : '';
-          return `
-            <h3>${escapeHtml(sub.title)}</h3>
-            <p style="margin:4px 0 8px;">${linkGlossaryTerms(cleanLatexInline(sub.formal_definition))}${citeTag}</p>
-            <div class="lat-eq-clickable" onclick="openDerivationModal('${sub.id}')" title="Clic para inspeccionar variables, deducción paso a paso e historia">
-              <div class="lat-eq-row">
-                <div class="lat-eq-math">$$${escapeHtml(sub.equation)}$$</div>
-                <span class="lat-paper-eq-num">(${eqCounter})</span>
-              </div>
-              <span class="lat-eq-badge">🔍 Clic en la ecuación (${eqCounter}) para ver deducción paso a paso</span>
+      const renderEqBox = (eq, subId) => {
+        if (!eq) return '';
+        eqCounter += 1;
+        const n = eqCounter;
+        return `
+          <div class="lat-eq-clickable" onclick="openDerivationModal('${subId}')" title="${ui.eqHint(n)}">
+            <div class="lat-eq-row">
+              <div class="lat-eq-math">$$${escapeHtml(eq)}$$</div>
+              <span class="lat-paper-eq-num">(${n})</span>
             </div>
-          `;
-        }).join('');
-        return `<h2>${mIdx + 2}. ${escapeHtml(mod.title)}</h2>${subsHtml}`;
+            <span class="lat-eq-badge">${ui.eqHint(n)}</span>
+          </div>
+        `;
+      };
+
+      const renderSubHtml = (sub, numLabel, tag) => {
+        const bridgeHtml = sub.bridge ? `<p style="margin:4px 0 6px;">${linkGlossaryTerms(cleanLatexInline(sub.bridge))}</p>` : '';
+        const childrenHtml = (sub.subsubsections || []).map((c, ci) => renderSubHtml(c, `${numLabel}.${ci + 1}`, 'h4')).join('');
+        return `
+          <${tag} style="${tag === 'h4' ? 'font-size:0.95rem; margin:14px 0 4px; color:var(--text-primary); font-family:sans-serif;' : ''}">${numLabel} ${cleanLatexInline(sub.title)}</${tag}>
+          ${bridgeHtml}
+          <p style="margin:4px 0 8px;">${linkGlossaryTerms(cleanLatexInline(sub.formal_definition))}${fmtCites(sub.cite_keys)}</p>
+          ${renderEqBox(sub.equation, sub.id)}
+          ${childrenHtml}
+        `;
+      };
+
+      const modsHtml = (modules || []).map((mod, mIdx) => {
+        const secNum = mIdx + 2;
+        const leadHtml = mod.lead ? `<p style="margin:6px 0 10px;">${linkGlossaryTerms(cleanLatexInline(mod.lead))}</p>` : '';
+        const subsHtml = (mod.subsections || []).map((sub, sIdx) => renderSubHtml(sub, `${secNum}.${sIdx + 1}`, 'h3')).join('');
+        return `<h2>${secNum}. ${escapeHtml(mod.title)}</h2>${leadHtml}${subsHtml}`;
       }).join('');
+
+      const discHtml = (metadata.discussion_sections || []).map((sec, dIdx) => `
+        <h3>5.${dIdx + 1} ${cleanLatexInline(sec.title)}</h3>
+        <p style="margin:4px 0 8px;">${linkGlossaryTerms(cleanLatexInline(sec.body))}${fmtCites(sec.cite_keys)}</p>
+        ${renderEqBox(sec.equation, sec.id)}
+      `).join('');
 
       const stats = results.estadisticos || {};
       const statRows = experiment_schema.statistical_table_keys.map(item => {
@@ -1470,30 +1704,19 @@ ${glossaryTex}
         return `<tr><td>${cleanLatexInline(item.label)}</td><td style="text-align:right;"><b>${valStr}</b></td></tr>`;
       }).join('');
 
-      const figsHtml = (latManifestFigures && latManifestFigures.length > 0)
-        ? latManifestFigures.map((fig, i) => {
-            const src = fig.src || (fig.filename ? `paper_figures/${fig.filename}` : '');
-            return `
-              <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
-                ${src ? `<img src="${src}" style="width:100%; border-radius:6px; margin-bottom:8px;">` : ''}
-                <figcaption style="font-size:0.86rem; color:var(--text-secondary);"><b>Figura ${i + 1}.</b> ${cleanLatexInline(fig.caption || fig.title)}</figcaption>
-              </figure>
-            `;
-          }).join('')
-        : `
-          <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
-            <div id="lat-paper-fig-1" style="width:100%; height:290px;"></div>
-            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 1.</b> Evolución capa por capa de la Regla de Tres: deriva RMS $\\|\\Delta\\mathbf{z}_l\\|_2/\\sqrt{d}$ y difusión $D_l$ en régimen anclado frente a lazo abierto.</figcaption>
-          </figure>
-          <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
-            <div id="lat-paper-fig-2" style="width:100%; height:290px;"></div>
-            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 2.</b> Curva de re-focalización solitónica $R_{\\text{sol}}(l)$ tras perturbación gaussiana en capa intermedia $l^*$.</figcaption>
-          </figure>
-          <figure style="margin:18px 0; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
-            <div id="lat-paper-fig-3" style="width:100%; height:290px;"></div>
-            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>Figura 3.</b> Paradoja de certeza en régimen de lazo abierto ($\\Pi_{\\text{obs}} \\to 0$): probabilidad top-1 emitida y entropía de logits de salida.</figcaption>
+      const rn = metadata.results_narrative || {};
+      const hasManifest = latManifestFigures && latManifestFigures.length > 0;
+      const getFigBlock = (idx, defaultCap, plotId) => {
+        const mFig = hasManifest ? latManifestFigures[idx - 1] : null;
+        const src = mFig ? (mFig.src || (mFig.filename ? `paper_figures/${mFig.filename}` : '')) : '';
+        const cap = (mFig && mFig.caption) ? mFig.caption : defaultCap;
+        return `
+          <figure style="margin:14px 0 18px; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
+            ${src ? `<img src="${src}" style="width:100%; border-radius:6px; margin-bottom:8px;">` : `<div id="${plotId}" style="width:100%; height:290px;"></div>`}
+            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>${ui.figLabel(idx)}</b> ${cleanLatexInline(cap)}</figcaption>
           </figure>
         `;
+      };
 
       const ockhamHtml = ockham_pruning_log.map(o => `
         <tr><td><b>${cleanLatexInline(o.premature_abstraction)}</b></td><td>${cleanLatexInline(o.empirical_observable)} ${cleanLatexInline(o.justification)}</td></tr>
@@ -1502,8 +1725,8 @@ ${glossaryTex}
       const glossaryHtml = (glossary || []).map((g, i) => `
         <div onclick="openGlossaryModal('${g.id}')" style="margin-bottom:10px; padding:10px 14px; border-radius:8px; border:1px solid var(--border-card); background:var(--bg-subtle); cursor:pointer;">
           <div style="font-weight:700; color:var(--accent-text); margin-bottom:4px;">${i + 1}. ${escapeHtml(g.term)} ($${escapeHtml(g.symbol)}$)</div>
-          <div style="font-size:0.88rem; margin-bottom:3px;"><b>Resumen intuitivo:</b> ${cleanLatexInline(g.summary)}</div>
-          <div style="font-size:0.86rem; color:var(--text-secondary);"><b>Explicación detallada:</b> ${cleanLatexInline(g.detailed || g.summary)}</div>
+          <div style="font-size:0.88rem; margin-bottom:3px;"><b>${ui.glossarySummary}</b> ${cleanLatexInline(g.summary)}</div>
+          <div style="font-size:0.86rem; color:var(--text-secondary);"><b>${ui.glossaryDetail}</b> ${cleanLatexInline(g.detailed || g.summary)}</div>
         </div>
       `).join('');
 
@@ -1511,82 +1734,91 @@ ${glossaryTex}
         <li style="margin-bottom:5px; font-size:0.86rem;">[${i + 1}] ${cleanLatexInline(r.citation)}</li>
       `).join('');
 
-      const formatBadge = latTexFormat === 'issra'
-        ? 'Manuscrito Formato ISSRA · 1 Columna · 12pt · Interlineado 1.5'
-        : 'Preprint Científico · Formato 2 Columnas (.tex)';
-
       el.innerHTML = `
         <div style="text-align:center; border-bottom:2px solid var(--border-card); padding-bottom:18px; margin-bottom:20px;">
-          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); font-family:sans-serif; font-weight:700; margin-bottom:8px;">${formatBadge}</div>
+          <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--accent); font-family:sans-serif; font-weight:700; margin-bottom:8px;">${ui.formatBadge}</div>
           <h1 style="font-size:1.54rem; line-height:1.28; margin:0 0 10px; font-family:sans-serif;">${escapeHtml(metadata.title)}</h1>
           <div style="font-size:0.98rem; font-weight:700;">${escapeHtml(metadata.author)}</div>
           <div style="font-size:0.86rem; color:var(--text-muted); font-style:italic;">${escapeHtml(metadata.affiliation)}</div>
         </div>
         <div style="background:var(--bg-subtle); border-left:3.5px solid var(--accent); padding:14px 18px; border-radius:8px; margin-bottom:14px; font-size:0.92rem; text-align:justify;">
-          <b>Resumen — </b>${cleanLatexInline(metadata.abstract)}
+          <b>${ui.abstractLabel}</b>${cleanLatexInline(metadata.abstract)}
         </div>
         <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:20px;">
-          <b>Palabras clave:</b> ${cleanLatexInline(metadata.keywords || '')}
+          <b>${ui.keywordsLabel}</b> ${cleanLatexInline(metadata.keywords || '')}
         </div>
         <div class="lat-paper-cols">
-          <h2>1. Introducción, Motivación y Marco Epistemológico</h2>
+          <h2>${ui.secIntro}</h2>
           <p>${linkGlossaryTerms(cleanLatexInline(metadata.introduction))}</p>
           <div class="lat-eq-clickable" onclick="openDerivationModal('sub_1_4')">
             <div class="lat-eq-row">
               <div class="lat-eq-math">$$${escapeHtml(metadata.intro_equation || '')}$$</div>
               <span class="lat-paper-eq-num">(1)</span>
             </div>
-            <span class="lat-eq-badge">🔍 Clic para contrastar autorregresivo vs. EBM</span>
+            <span class="lat-eq-badge">${ui.introEqHint}</span>
           </div>
-          <p style="font-size:0.9rem; background:var(--bg-subtle); padding:10px 14px; border-radius:8px; border-left:3px solid var(--accent);"><b>Principio de Grano Grueso (Filtro de Ockham):</b> ${cleanLatexInline(metadata.epistemological_rule)} ${cleanLatexInline(metadata.ockham_filter)}</p>
+          ${metadata.intro_continuation ? `<p>${linkGlossaryTerms(cleanLatexInline(metadata.intro_continuation))}${fmtCites(['chen2018', 'mandt2017'])}</p>` : ''}
+          <p style="font-size:0.9rem; background:var(--bg-subtle); padding:10px 14px; border-radius:8px; border-left:3px solid var(--accent);"><b>${ui.ockhamTitle}</b> ${cleanLatexInline(metadata.epistemological_rule)} ${cleanLatexInline(metadata.ockham_filter)}</p>
+          ${metadata.intro_roadmap ? `<p>${linkGlossaryTerms(cleanLatexInline(metadata.intro_roadmap))}</p>` : ''}
           ${modsHtml}
-          <h2>${modules.length + 2}. Resultados Empíricos y Discusión Metodológica (${escapeHtml(results.modelo)}, N=${results.num_pares_evaluados || 15})</h2>
-          <table class="lat-table" style="font-size:0.84rem; margin:12px 0;">
-            <thead><tr><th>Métrica / Contraste</th><th style="text-align:right;">Valor</th></tr></thead>
-            <tbody>${statRows}</tbody>
-          </table>
-          ${figsHtml}
-          <h3>Implicaciones de la Geometría Pre-LN y Parsimonia Operativa</h3>
-          <p style="font-size:0.92rem;">${linkGlossaryTerms(cleanLatexInline(metadata.pre_ln_discussion || ''))}</p>
-          <h2>${modules.length + 3}. Conclusiones</h2>
+          <h2>${ui.secResults}</h2>
+          <p>${linkGlossaryTerms(cleanLatexInline(rn.intro || ''))}</p>
+          <div style="margin:14px 0 18px;">
+            <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;"><b>${ui.tableTitle}</b> ${cleanLatexInline(ui.tableCaption(escapeHtml(results.modelo), results.num_pares_evaluados || 15))}</div>
+            <table class="lat-table" style="font-size:0.84rem; margin:0;">
+              <thead><tr><th>${ui.colMetric}</th><th style="text-align:right;">${ui.colVal}</th></tr></thead>
+              <tbody>${statRows}</tbody>
+            </table>
+          </div>
+          <p>${linkGlossaryTerms(cleanLatexInline(rn.fig1_intro || ''))}</p>
+          ${getFigBlock(1, rn.fig1_caption || '', 'lat-paper-fig-1')}
+          <p>${linkGlossaryTerms(cleanLatexInline(rn.fig2_intro || ''))}</p>
+          ${getFigBlock(2, rn.fig2_caption || '', 'lat-paper-fig-2')}
+          <p>${linkGlossaryTerms(cleanLatexInline(rn.fig3_intro || ''))}</p>
+          ${getFigBlock(3, rn.fig3_caption || '', 'lat-paper-fig-3')}
+          <h2>${ui.secDiscussion}</h2>
+          ${discHtml}
+          <h2>${ui.secConclusions}</h2>
           <p>${linkGlossaryTerms(cleanLatexInline(metadata.conclusions))}</p>
-          <h2>Referencias</h2>
+          <h2>${ui.secRefs}</h2>
           <ul style="list-style:none; padding-left:0;">${bibHtml}</ul>
         </div>
         <div style="border-top:2px solid var(--border-card); margin-top:28px; padding-top:18px;">
-          <h2>Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)</h2>
+          <h2>${ui.appendixA}</h2>
           <table class="lat-table" style="font-size:0.86rem;">
-            <thead><tr><th>Abstracción Prematura Podada</th><th>Observable Empírico Sustituto y Justificación</th></tr></thead>
+            <thead><tr><th>${ui.ockhamCol1}</th><th>${ui.ockhamCol2}</th></tr></thead>
             <tbody>${ockhamHtml}</tbody>
           </table>
-          <h2>Anexo B: Glosario Conceptual y Didáctico de Física Informacional</h2>
-          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">Haz clic en cualquier ficha para abrir su fórmula y navegar a su deducción matemática.</p>
+          <h2>${ui.appendixB}</h2>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">${ui.glossaryHint}</p>
           ${glossaryHtml}
         </div>
       `;
       renderLatexIn(el);
-      if (!latManifestFigures || latManifestFigures.length === 0) {
+      if (!hasManifest) {
         const anc = results.regimen_anclado;
         const abi = results.regimen_lazo_abierto;
         const layers = anc.deriva_langevin_media.map((_, i) => i + 1);
         const recLayers = results.capas_curva_recuperacion || anc.recuperacion_coseno_ruido.map((_, i) => i + (results.capa_inyeccion_ruido_l_star || 6));
+        const lblAnc = isEn ? 'Anchored' : 'Anclado';
+        const lblAbi = isEn ? 'Open-Loop' : 'Lazo Abierto';
         if (document.getElementById('lat-paper-fig-1')) {
           Plotly.react('lat-paper-fig-1', [
-            { x: layers, y: anc.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Anclado', line: { color: '#0284C7', width: 2.2 } },
-            { x: layers, y: abi.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto', line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
-          ], Object.assign(getPlotlyLayout('Capa l', 'Deriva RMS'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
+            { x: layers, y: anc.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: lblAnc, line: { color: '#0284C7', width: 2.2 } },
+            { x: layers, y: abi.deriva_langevin_media, type: 'scatter', mode: 'lines+markers', name: lblAbi, line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
+          ], Object.assign(getPlotlyLayout(isEn ? 'Layer l' : 'Capa l', isEn ? 'RMS Drift' : 'Deriva RMS'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
         }
         if (document.getElementById('lat-paper-fig-2')) {
           Plotly.react('lat-paper-fig-2', [
-            { x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Anclado R_sol', line: { color: '#0284C7', width: 2.2 } },
-            { x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: 'Lazo Abierto R_sol', line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
-          ], Object.assign(getPlotlyLayout('Capa l ≥ l*', 'R_sol(l)'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
+            { x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: `${lblAnc} R_sol`, line: { color: '#0284C7', width: 2.2 } },
+            { x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: `${lblAbi} R_sol`, line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
+          ], Object.assign(getPlotlyLayout(isEn ? 'Layer l ≥ l*' : 'Capa l ≥ l*', 'R_sol(l)'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
         }
         if (document.getElementById('lat-paper-fig-3')) {
           Plotly.react('lat-paper-fig-3', [
-            { x: ['Anclado (Π_obs>0)', 'Lazo Abierto (Π_obs→0)'], y: [anc.prob_top1_salida_media || 0.41, abi.prob_top1_salida_media || 0.57], type: 'bar', name: 'Prob. Top-1', marker: { color: ['#0284C7', '#E11D48'] } },
-            { x: ['Anclado (Π_obs>0)', 'Lazo Abierto (Π_obs→0)'], y: [anc.entropia_logits_salida_media || 2.84, abi.entropia_logits_salida_media || 2.12], type: 'bar', name: 'Entropía Logits', marker: { color: ['#0F766E', '#D97706'] } }
-          ], Object.assign(getPlotlyLayout('Régimen', 'Magnitud'), { barmode: 'group', margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
+            { x: [`${lblAnc} (Π_obs>0)`, `${lblAbi} (Π_obs→0)`], y: [anc.prob_top1_salida_media || 0.41, abi.prob_top1_salida_media || 0.57], type: 'bar', name: isEn ? 'Top-1 Prob.' : 'Prob. Top-1', marker: { color: ['#0284C7', '#E11D48'] } },
+            { x: [`${lblAnc} (Π_obs>0)`, `${lblAbi} (Π_obs→0)`], y: [anc.entropia_logits_salida_media || 2.84, abi.entropia_logits_salida_media || 2.12], type: 'bar', name: isEn ? 'Logit Entropy' : 'Entropía Logits', marker: { color: ['#0F766E', '#D97706'] } }
+          ], Object.assign(getPlotlyLayout(isEn ? 'Regime' : 'Régimen', isEn ? 'Magnitude' : 'Magnitud'), { barmode: 'group', margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
         }
       }
     }
@@ -1595,13 +1827,13 @@ ${glossaryTex}
       renderAssembledPaper();
       const content = document.getElementById('lat-paper-rendered').innerHTML;
       const win = window.open('', '_blank');
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(LATENT_RESEARCH.metadata.title)}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><style>body{font-family:Georgia,'Times New Roman',serif;max-width:820px;margin:28px auto;padding:0 24px;line-height:1.68;color:#111;font-size:11.5pt;} h1{font-size:16pt;font-family:sans-serif;} h2{font-size:12pt;font-family:sans-serif;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:20px;} h3{font-size:10.5pt;font-family:sans-serif;color:#0369a1;} .lat-eq-badge{display:none;} .lat-eq-clickable{border:1px solid #ddd;border-left:3px solid #0284c7;padding:10px 14px;margin:10px 0;background:#f8fafc;} .lat-eq-row{display:flex;justify-content:space-between;align-items:center;} .lat-eq-math{flex:1;text-align:center;} table{width:100%;border-collapse:collapse;font-size:9pt;} th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;}</style></head><body>${content}</body></html>`);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(getLatentResearch().metadata.title)}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><style>body{font-family:Georgia,'Times New Roman',serif;max-width:820px;margin:28px auto;padding:0 24px;line-height:1.68;color:#111;font-size:11.5pt;} h1{font-size:16pt;font-family:sans-serif;} h2{font-size:12pt;font-family:sans-serif;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:20px;} h3{font-size:10.5pt;font-family:sans-serif;color:#0369a1;} .lat-eq-badge{display:none;} .lat-eq-clickable{border:1px solid #ddd;border-left:3px solid #0284c7;padding:10px 14px;margin:10px 0;background:#f8fafc;} .lat-eq-row{display:flex;justify-content:space-between;align-items:center;} .lat-eq-math{flex:1;text-align:center;} table{width:100%;border-collapse:collapse;font-size:9pt;} th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;}</style></head><body>${content}</body></html>`);
       win.document.close();
       setTimeout(() => win.print(), 450);
     }
 
     function refreshLatexPreview() {
-      const tex = buildFullLatexManuscript(LATENT_RESEARCH, latExperimentData || getDefaultExperimentData(), latManifestFigures, latTexFormat);
+      const tex = buildFullLatexManuscript(getLatentResearch(), latExperimentData || getDefaultExperimentData(), latManifestFigures, latTexFormat, latLang);
       document.getElementById('lat-tex-preview').value = tex;
       if (latTexViewMode === 'rendered') renderAssembledPaper();
     }
@@ -1612,7 +1844,9 @@ ${glossaryTex}
       const blob = new Blob([tex], { type: 'application/x-tex;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = latTexFormat === 'issra' ? 'manuscrito_dinamica_latente_ISSRA.tex' : 'manuscrito_dinamica_latente_2col.tex';
+      const prefix = latLang === 'en' ? 'manuscript_latent_dynamics' : 'manuscrito_dinamica_latente';
+      const fmtTag = latTexFormat === 'issra' ? 'ISSRA' : '2col';
+      a.download = `${prefix}_${fmtTag}_${latLang}.tex`;
       a.click();
     }
 
@@ -1632,6 +1866,7 @@ ${glossaryTex}
 
     scripts_js = (
         scripts_js.replace("__RESEARCH_JSON__", research_js)
+        .replace("__RESEARCH_EN_JSON__", research_en_js)
         .replace("__EXPERIMENT_PY_JSON__", experiment_js)
         .replace("__FIGURES_PY_JSON__", figures_py_js)
         .replace("__LATEX_TS_JSON__", latex_ts_js)
