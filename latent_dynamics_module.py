@@ -43,6 +43,13 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     research_en_data = json.loads(research_en_json_text)
     snippets = _extract_pytorch_snippets(experiment_py_text)
 
+    real_results_path = base_dir / "resultados_experimento.json"
+    real_results_js = (
+        real_results_path.read_text(encoding="utf-8").replace("</script>", "<\\/script>")
+        if real_results_path.exists()
+        else "null"
+    )
+
     research_js = json.dumps(research_data, ensure_ascii=False).replace("</script>", "<\\/script>")
     research_en_js = json.dumps(research_en_data, ensure_ascii=False).replace("</script>", "<\\/script>")
     experiment_js = json.dumps(experiment_py_text, ensure_ascii=False).replace("</script>", "<\\/script>")
@@ -249,7 +256,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
           <div>
             <h3 style="margin:0;">📊 Laboratorio Empírico (Esquema 17 Métricas)</h3>
             <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);" id="lat-exp-status">
-              Mostrando datos de referencia sintéticos (12 capas, N=15 pares). Puedes cargar un <code>resultados_experimento.json</code> real generado por <code>run_latent_experiment.py</code>.
+              Mostrando resultados empíricos reales de PyTorch (<code>gpt2</code>, 12 capas, N=15 pares). También puedes cargar otro <code>resultados_experimento.json</code> generado por <code>run_latent_experiment.py</code>.
             </p>
           </div>
           <label class="btn-primary" style="cursor:pointer;">
@@ -1085,7 +1092,10 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     }
 
     /* === LABORATORIO EMPÍRICO (17 MÉTRICAS + PLOTLY + GALERÍA) === */
+    const LATENT_REAL_RESULTS = __REAL_RESULTS_JSON__;
+
     function getDefaultExperimentData() {
+      if (LATENT_REAL_RESULTS) return LATENT_REAL_RESULTS;
       const L = 12;
       return {
         modelo: "gpt2 (Ejemplo Sintético)",
@@ -1867,6 +1877,7 @@ ${glossaryTex}
     scripts_js = (
         scripts_js.replace("__RESEARCH_JSON__", research_js)
         .replace("__RESEARCH_EN_JSON__", research_en_js)
+        .replace("__REAL_RESULTS_JSON__", real_results_js)
         .replace("__EXPERIMENT_PY_JSON__", experiment_js)
         .replace("__FIGURES_PY_JSON__", figures_py_js)
         .replace("__LATEX_TS_JSON__", latex_ts_js)

@@ -2155,7 +2155,7 @@
           <div>
             <h3 style="margin:0;">📊 Laboratorio Empírico (Esquema 17 Métricas)</h3>
             <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);" id="lat-exp-status">
-              Mostrando datos de referencia sintéticos (12 capas, N=15 pares). Puedes cargar un <code>resultados_experimento.json</code> real generado por <code>run_latent_experiment.py</code>.
+              Mostrando resultados empíricos reales de PyTorch (<code>gpt2</code>, 12 capas, N=15 pares). También puedes cargar otro <code>resultados_experimento.json</code> generado por <code>run_latent_experiment.py</code>.
             </p>
           </div>
           <label class="btn-primary" style="cursor:pointer;">
@@ -4060,7 +4060,239 @@
     }
 
     /* === LABORATORIO EMPÍRICO (17 MÉTRICAS + PLOTLY + GALERÍA) === */
+    const LATENT_REAL_RESULTS = {
+  "modelo": "gpt2",
+  "dispositivo": "cpu",
+  "precision_pesos": "torch.float32",
+  "nota_metodologica_D": "difusion_langevin_D mide dispersión macroscópica del ensamble entre condiciones de frontera c_i en eval().",
+  "incluye_norma_final_en_capa_L": true,
+  "num_pares_evaluados": 15,
+  "num_capas": 12,
+  "capa_inyeccion_ruido_l_star": 6,
+  "capas_curva_recuperacion": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "ratio_ruido_gaussiano": 0.5,
+  "estadisticos": {
+    "wilcoxon_deriva_p_fdr": 0.219727,
+    "wilcoxon_pares_deriva_p_fdr": 0.000183,
+    "mann_whitney_deriva_p": 0.171069,
+    "wasserstein_deriva_W1": 0.0358,
+    "cliffs_delta_deriva": 0.0139,
+    "rank_biserial_pares_deriva": 1.0,
+    "wilcoxon_entropia_p_fdr": 0.678772,
+    "wilcoxon_pares_entropia_p_fdr": 0.415283,
+    "jensen_shannon_entropia": 0.001183,
+    "recuperacion_solitonica_final": 0.9992,
+    "recuperacion_solitonica_anclado": 0.9992,
+    "recuperacion_solitonica_abierto": 0.9992,
+    "wilcoxon_recuperacion_p_fdr": 0.678772,
+    "ganancia_refocalizacion_neta": 0.1056,
+    "ganancia_refocalizacion_anclado": 0.1054,
+    "ganancia_refocalizacion_abierto": 0.1057,
+    "wilcoxon_refocalizacion_p_fdr": 0.0
+  },
+  "regimen_anclado": {
+    "deriva_langevin_media": [
+      1.9421,
+      0.6688,
+      0.5012,
+      0.5352,
+      0.6257,
+      0.6777,
+      0.9757,
+      1.1581,
+      1.2373,
+      1.8123,
+      3.7341,
+      8.903
+    ],
+    "difusion_langevin_D": [
+      0.3089,
+      0.0619,
+      0.0628,
+      0.0683,
+      0.0859,
+      0.1197,
+      0.1972,
+      0.2877,
+      0.3234,
+      0.589,
+      1.306,
+      3.5605
+    ],
+    "entropia_atencion": [
+      0.6224,
+      0.7564,
+      0.528,
+      0.4268,
+      0.4096,
+      0.3267,
+      0.4313,
+      0.2903,
+      0.3754,
+      0.3371,
+      0.4165,
+      0.5396
+    ],
+    "fraccion_atencion_efectiva": [
+      0.198,
+      0.3505,
+      0.1315,
+      0.0852,
+      0.0791,
+      0.0555,
+      0.0883,
+      0.0514,
+      0.0698,
+      0.0618,
+      0.0911,
+      0.1682
+    ],
+    "varianza_latente": [
+      3.889,
+      5.1281,
+      5.4135,
+      5.5472,
+      6.5589,
+      7.5389,
+      9.4739,
+      12.6,
+      14.7513,
+      22.1265,
+      48.9762,
+      62.8513
+    ],
+    "norma_radial_rms": [
+      1.9689,
+      2.2601,
+      2.3205,
+      2.3501,
+      2.556,
+      2.7411,
+      3.0732,
+      3.5441,
+      3.8356,
+      4.6967,
+      6.9857,
+      7.9069
+    ],
+    "recuperacion_coseno_ruido": [
+      0.8937,
+      0.9084,
+      0.9109,
+      0.9253,
+      0.9555,
+      0.9992
+    ],
+    "prob_top1_salida_media": 0.1406,
+    "entropia_logits_salida_media": 5.9185
+  },
+  "regimen_lazo_abierto": {
+    "deriva_langevin_media": [
+      1.9581,
+      0.6311,
+      0.5346,
+      0.5185,
+      0.6595,
+      0.6668,
+      1.0037,
+      1.1358,
+      1.2898,
+      1.831,
+      3.8959,
+      8.9962
+    ],
+    "difusion_langevin_D": [
+      0.31,
+      0.063,
+      0.0695,
+      0.0682,
+      0.0879,
+      0.1019,
+      0.1697,
+      0.263,
+      0.3384,
+      0.5011,
+      1.0762,
+      2.9779
+    ],
+    "entropia_atencion": [
+      0.6347,
+      0.7836,
+      0.5985,
+      0.4562,
+      0.4296,
+      0.3154,
+      0.43,
+      0.2534,
+      0.3529,
+      0.2714,
+      0.338,
+      0.5037
+    ],
+    "fraccion_atencion_efectiva": [
+      0.2656,
+      0.455,
+      0.2324,
+      0.1389,
+      0.1258,
+      0.0832,
+      0.1271,
+      0.0684,
+      0.0957,
+      0.0721,
+      0.0974,
+      0.1858
+    ],
+    "varianza_latente": [
+      3.9516,
+      5.0346,
+      5.3946,
+      5.6123,
+      6.7412,
+      7.6643,
+      9.5746,
+      12.4395,
+      14.8078,
+      22.2205,
+      50.9307,
+      60.715
+    ],
+    "norma_radial_rms": [
+      1.9846,
+      2.2392,
+      2.3157,
+      2.3635,
+      2.5918,
+      2.7638,
+      3.0887,
+      3.522,
+      3.8429,
+      4.7077,
+      7.122,
+      7.7925
+    ],
+    "recuperacion_coseno_ruido": [
+      0.8935,
+      0.908,
+      0.9113,
+      0.9287,
+      0.9591,
+      0.9992
+    ],
+    "prob_top1_salida_media": 0.1366,
+    "entropia_logits_salida_media": 5.8066
+  }
+};
+
     function getDefaultExperimentData() {
+      if (LATENT_REAL_RESULTS) return LATENT_REAL_RESULTS;
       const L = 12;
       return {
         modelo: "gpt2 (Ejemplo Sintético)",

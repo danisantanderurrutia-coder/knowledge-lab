@@ -1,0 +1,23 @@
+[
+  {
+    "id": "fig_1",
+    "filename": "fig1_regla_de_tres.png",
+    "path": "paper_figures/fig1_regla_de_tres.png",
+    "title": "Evolución capa por capa de la Regla de Tres en el espacio latente",
+    "caption": "Comparación de observables hidrodinámicos de grano grueso en gpt2 (N=15 pares). (A) Desplazamiento RMS de deriva de Langevin (W_1 = 0.0358, p_FDR = 0.219727). (B) Entropía de atención normalizada por longitud de contexto (D_JS = 0.001183). (C) Expansión radial en bloques Pre-LN y proyección final sobre la frontera esférica S^{d-1}."
+  },
+  {
+    "id": "fig_2",
+    "filename": "fig2_perturbacion_solitonica.png",
+    "path": "paper_figures/fig2_perturbacion_solitonica.png",
+    "title": "Curva de re-focalización solitónica tras perturbación gaussiana en capa intermedia",
+    "caption": "Recuperación de alineación angular R_sol(l) tras inyectar ruido gaussiano calibrado (ratio = 0.5) en la capa intermedia l*=7 de gpt2. La contracción angular neta (Delta R_sol = +0.1056, test unilateral de Wilcoxon p_FDR = 0.0) evalúa la curvatura restauradora del atractor."
+  },
+  {
+    "id": "fig_3",
+    "filename": "fig3_certeza_lazo_abierto.png",
+    "path": "paper_figures/fig3_certeza_lazo_abierto.png",
+    "title": "Estabilidad interna y confianza de emisión en régimen de lazo abierto",
+    "caption": "Comparación de la distribución final de vocabulario en gpt2 entre consultas con anclaje factual y consultas sobre entidades sintéticas sin contexto (lazo abierto). En ausencia de error de predicción ascendente, el sistema colapsa hacia mínimos locales de V_prior manteniendo alta confianza de emisión."
+  }
+]
