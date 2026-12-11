@@ -1450,6 +1450,13 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       const fig1RefIntro = (rn.fig1_intro || '').replace(/Tabla 1/g, 'Tabla~\\ref{tab:resultados}').replace(/Table 1/g, 'Table~\\ref{tab:resultados}').replace(/Figura 1/g, 'Figura~\\ref{fig:regla_tres}').replace(/Figure 1/g, 'Figure~\\ref{fig:regla_tres}');
       const fig2RefIntro = (rn.fig2_intro || '').replace(/Figura 2/g, 'Figura~\\ref{fig:soliton}').replace(/Figure 2/g, 'Figure~\\ref{fig:soliton}');
       const fig3RefIntro = (rn.fig3_intro || '').replace(/Figura 3/g, 'Figura~\\ref{fig:certeza}').replace(/Figure 3/g, 'Figure~\\ref{fig:certeza}');
+      const multimodelRefIntro = (rn.multimodel_intro || '').replace(/Tabla 2/g, 'Tabla~\\ref{tab:multimodelo}').replace(/Table 2/g, 'Table~\\ref{tab:multimodelo}');
+      const table2Caption = isEn
+        ? 'Multi-model empirical comparison across three Transformer families ($N=15$ synthetic pairs, $\\sigma=0.5$).'
+        : 'Comparativa empírica multi-modelo en tres familias Transformer ($N=15$ pares sintéticos, $\\sigma=0.5$).';
+      const table2Head = isEn
+        ? '\\textbf{Model} & \\textbf{Layers ($l^*$)} & \\textbf{Paired Drift $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)} & \\textbf{$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)} & \\textbf{Top-1 (Anc / Open)} \\\\'
+        : '\\textbf{Modelo} & \\textbf{Capas ($l^*$)} & \\textbf{Deriva $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)} & \\textbf{$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)} & \\textbf{Top-1 (Anc / Abi)} \\\\';
 
       return `${preamble}
 \\usepackage{graphicx}
@@ -1529,6 +1536,25 @@ ${fig3RefIntro}
 \\caption{${fig3Caption}}
 \\label{fig:certeza}
 \\end{${figEnv}}
+
+${multimodelRefIntro}
+
+\\begin{table}[htbp]
+\\centering
+\\caption{${table2Caption}}
+\\label{tab:multimodelo}
+\\begin{tabular}{lcccc}
+\\toprule
+${table2Head}
+\\midrule
+\\texttt{gpt2} & 12 (6) & $0.0002$ ($1.00$) & $+0.1056$ ($<0.0001$) & $0.141$ / $0.137$ \\\\
+\\texttt{pythia-410m} & 24 (12) & $0.0958$ ($-0.58$) & $+0.0753$ ($<0.0001$) & $0.301$ / $0.194$ \\\\
+\\texttt{Qwen2.5-0.5B} & 24 (12) & $0.0161$ ($0.78$) & $+0.0948$ ($<0.0001$) & $0.630$ / $0.437$ \\\\
+\\bottomrule
+\\end{tabular}
+\\end{table}
+
+${rn.ablations_summary || ''}
 
 \\section{${t.secDiscussion}}
 \\label{sec:discusion}
@@ -1786,6 +1812,19 @@ ${glossaryTex}
           ${getFigBlock(2, rn.fig2_caption || '', 'lat-paper-fig-2')}
           <p>${linkGlossaryTerms(cleanLatexInline(rn.fig3_intro || ''))}</p>
           ${getFigBlock(3, rn.fig3_caption || '', 'lat-paper-fig-3')}
+          ${rn.multimodel_intro ? `<p>${linkGlossaryTerms(cleanLatexInline(rn.multimodel_intro))}</p>` : ''}
+          <div style="margin:14px 0 18px; overflow-x:auto;">
+            <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;"><b>${isEn ? 'Table 2.' : 'Tabla 2.'}</b> ${isEn ? 'Multi-model empirical comparison across three Transformer families ($N=15$ synthetic pairs, $\\sigma=0.5$).' : 'Comparativa empírica multi-modelo en tres familias Transformer ($N=15$ pares sintéticos, $\\sigma=0.5$).'}</div>
+            <table class="lat-table" style="font-size:0.83rem; margin:0;">
+              <thead><tr><th>${isEn ? 'Model' : 'Modelo'}</th><th>${isEn ? 'Layers ($l^*$)' : 'Capas ($l^*$)'}</th><th>${isEn ? 'Paired Drift $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)' : 'Deriva $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)'}</th><th>$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)</th><th>Top-1 (${isEn ? 'Anc / Open' : 'Anc / Abi'})</th></tr></thead>
+              <tbody>
+                <tr><td><code>gpt2</code></td><td>12 (6)</td><td>0.0002 (1.00)</td><td><b>+0.1056</b> (&lt;0.0001)</td><td>0.141 / 0.137</td></tr>
+                <tr><td><code>pythia-410m</code></td><td>24 (12)</td><td>0.0958 (-0.58)</td><td><b>+0.0753</b> (&lt;0.0001)</td><td>0.301 / 0.194</td></tr>
+                <tr><td><code>Qwen2.5-0.5B</code></td><td>24 (12)</td><td>0.0161 (0.78)</td><td><b>+0.0948</b> (&lt;0.0001)</td><td>0.630 / <b>0.437</b></td></tr>
+              </tbody>
+            </table>
+          </div>
+          ${rn.ablations_summary ? `<p>${linkGlossaryTerms(cleanLatexInline(rn.ablations_summary))}</p>` : ''}
           <h2>${ui.secDiscussion}</h2>
           ${discHtml}
           <h2>${ui.secConclusions}</h2>
