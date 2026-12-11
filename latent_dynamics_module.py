@@ -568,9 +568,9 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       langevin: {
         title: "Ecuación Diferencial Estocástica de Langevin",
         subId: "sub_2_1",
-        intuition: "Cada capa desplaza la representación siguiendo la pendiente del contexto (deriva) bajo fluctuaciones estocásticas (difusión).",
+        intuition: "Cada capa desplaza la representación siguiendo la pendiente del contexto (deriva). En model.eval() sobre CMOS determinista, D_l mide la dispersión macroscópica del ensamble entre condiciones de frontera {c_i}.",
         equation: "d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c)\\,dt + \\sqrt{2D}\\,d\\mathbf{W}_t",
-        conserved: "Flujo de deriva μ_l y difusión isotrópica D_l"
+        conserved: "Flujo de deriva μ_l y dispersión de ensamble D_l"
       },
       fokker: {
         title: "Ecuación de Fokker-Planck",
@@ -603,8 +603,8 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       e0: {
         title: "Estado Fundamental Estacionario (E₀)",
         subId: "sub_2_6",
-        intuition: "La inferencia converge en un paquete solitónico estable de baja entropía resistente a ruido gaussiano.",
-        equation: "\\psi(\\mathbf{z}, t) \\to \\phi_0(\\mathbf{z}) e^{-i E_0 t / \\hbar_{\\text{eff}}}",
+        intuition: "En tiempo imaginario (τ ∝ l), los modos excitados E_n > E₀ decaen exponencialmente y la inferencia relaja al paquete solitónico estacionario de mínima energía.",
+        equation: "\\psi(\\mathbf{z}, \\tau) = \\sum_n c_n \\phi_n(\\mathbf{z})\\,e^{-E_n \\tau / \\hbar_{\\text{eff}}} \\xrightarrow{\\tau \\to \\infty} c_0\\,\\phi_0(\\mathbf{z})\\,e^{-E_0 \\tau / \\hbar_{\\text{eff}}}",
         conserved: "Energía mínima E₀ y similitud coseno R_sol(l)"
       },
       openloop: {
@@ -655,8 +655,13 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         ['Potencial de Presión', 'glos_8'],
         ['NLSE', 'glos_9'],
         ['LayerNorm', 'glos_11'],
+        ['Kabatiansky', 'glos_11'],
+        ['operador autoadjunto', 'glos_12'],
+        ['autoadjunto', 'glos_12'],
         ['Hilbert–Pólya', 'glos_12'],
         ['Hilbert-Pólya', 'glos_12'],
+        ['tiempo imaginario', 'glos_16'],
+        ['dispersión macroscópica', 'glos_17'],
         ['Teorema de Cover', 'glos_2'],
         ['Activation Patching', 'glos_13'],
         ['Energía Libre Variacional', 'glos_14'],

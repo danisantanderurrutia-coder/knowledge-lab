@@ -532,10 +532,10 @@
     },
     {
       "id": "glos_12",
-      "term": "Operador Hermitiano e Hipótesis de Hilbert--Pólya",
+      "term": "Estabilidad Espectral y Operador Autoadjunto",
       "symbol": "\\hat{H} = \\hat{H}^\\dagger, \\; t_n \\in \\mathbb{R}",
-      "summary": "Los modos conceptuales más estables corresponden a niveles propios reales que no decaen con el ruido.",
-      "detailed": "La hermiticidad garantiza autovalores estrictamente reales ($t_n \\in \\mathbb{R}$), condición espectral para que la evolución conserve norma sin disipación exponencial (analogía con Berry & Keating 1999).",
+      "summary": "Los modos conceptuales más estables corresponden a autoestados reales que no decaen exponencialmente bajo perturbaciones.",
+      "detailed": "La condición autoadjunta (hermítica) $\\hat{H} = \\hat{H}^\\dagger$ garantiza valores propios estrictamente reales ($t_n \\in \\mathbb{R}$), asegurando que los modos propios conserven norma sin disipación exponencial (con antecedente histórico en la analogía de Berry & Keating 1999).",
       "related_sub_id": "sub_1_3"
     },
     {
@@ -561,6 +561,22 @@
       "summary": "Inferencia guiada solo por hábitos internos cuando no hay evidencia externa que contraste (análogo al sueño hipnagógico).",
       "detailed": "Al anularse la precisión observacional $\\Pi_{\\text{obs}} \\to 0$ frente a entidades sintéticas sin contexto, el sistema desciende deterministamente por $-\\nabla V_{\\text{prior}}$ emitiendo respuestas coherentes con alta probabilidad top-1 sin anclaje factual.",
       "related_sub_id": "sub_3_3"
+    },
+    {
+      "id": "glos_16",
+      "term": "Relajación en Tiempo Imaginario",
+      "symbol": "\\tau \\propto l, \\; e^{-E_n \\tau / \\hbar_{\\text{eff}}}",
+      "summary": "Puente exacto entre ecuaciones difusivas (Fokker--Planck) y de onda (NLSE): al evolucionar por capas, los modos excitados decaen y solo sobrevive el estado fundamental E0.",
+      "detailed": "En la rotación de Wick ($t \\to i\\tau$), la evolución unitaria oscilatoria se convierte en amortiguamiento exponencial ponderado por la energía $E_n$. Como $E_0 < E_1 < \\dots$, al avanzar en profundidad ($\\tau \\to \\infty$) los modos superiores se extinguen y emerge $\\phi_0(\\mathbf{z})$.",
+      "related_sub_id": "sub_2_6"
+    },
+    {
+      "id": "glos_17",
+      "term": "Dispersión Macroscópica del Ensamble (D_l)",
+      "symbol": "D_l = \\frac{1}{2}\\text{Var}(\\Delta\\mathbf{z}_l - \\boldsymbol{\\mu}_l)",
+      "summary": "Mide cuánto se separan entre sí distintas trayectorias del lote en modo eval() determinista, sin invocar ruido térmico del silicio.",
+      "detailed": "Como un Transformer en `model.eval()` sobre CMOS es determinista, $D_l$ no proviene de fluctuaciones térmicas del chip sino de la varianza transversal entre trayectorias sometidas a distintas condiciones de frontera $\\{c_i\\}_{i=1}^N$.",
+      "related_sub_id": "sub_2_1"
     }
   ],
   "references": [
