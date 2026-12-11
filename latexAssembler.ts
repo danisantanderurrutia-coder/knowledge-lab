@@ -225,8 +225,8 @@ Por el fenómeno de concentración de medida en $\\mathbb{R}^d$ ($d \\gg 1$), ca
 \\mathbf{z}_L \\in \\mathbb{S}^{d-1}_{\\sqrt{d}}, \\qquad N_{\\text{max}}(\\varepsilon, d) \\sim \\exp\\!\\left(\\frac{\\varepsilon^2}{2}\\,d\\right).
 \\end{equation}
 
-\\subsection{Invariantes Espectrales (Hipótesis de Hilbert--Pólya)}
-Para que una inferencia profunda preserve consistencia lógica sin disiparse, las representaciones estables deben asociarse a modos estacionarios no disipativos. En analogía espectral con la hipótesis de Hilbert--Pólya \\cite{berry}, postulamos un operador efectivo hermitiano $\\hat{H} = \\hat{H}^\\dagger$ con autovalores estrictamente reales:
+\\subsection{Estabilidad Espectral de Operadores Autoadjuntos}
+Para que una inferencia profunda preserve consistencia lógica sin disiparse, las representaciones estables deben asociarse a modos estacionarios no disipativos de un operador efectivo autoadjunto (hermitiano) $\\hat{H} = \\hat{H}^\\dagger$ con espectro estrictamente real \\cite{berry}:
 \\begin{equation}
 \\hat{H} \\phi_n = t_n \\phi_n, \\quad \\hat{H} = \\hat{H}^\\dagger, \\; t_n \\in \\mathbb{R}.
 \\end{equation}
@@ -241,7 +241,7 @@ Delimitamos el alcance del marco mediante tres fronteras: (1) frente a los Model
 \\label{sec:cadena}
 
 \\subsection{Paso 1: Ecuación Diferencial Estocástica (SDE) de Langevin}
-Modelamos la trayectoria latente $\\mathbf{z}_t \\in \\mathcal{Z}$ como un proceso estocástico sobreamortiguado bajo el potencial efectivo $V(\\mathbf{z}_t \\mid c)$ y un proceso estándar de Wiener $\\mathbf{W}_t$ con coeficiente de difusión $D > 0$ \\cite{mandt2017,chen2018}:
+Modelamos la trayectoria latente $\\mathbf{z}_t \\in \\mathcal{Z}$ como un proceso estocástico sobreamortiguado bajo el potencial efectivo $V(\\mathbf{z}_t \\mid c)$ y un término difusivo de ensamble $\\sqrt{2 D}\\,d\\mathbf{W}_t$ \\cite{mandt2017,chen2018}. En modo evaluación determinista (\\texttt{model.eval()}) sobre silicio CMOS, $D_l$ no representa ruido térmico físico sino la dispersión macroscópica entre trayectorias sometidas a distintas condiciones de frontera $\\{c_i\\}_{i=1}^N$:
 \\begin{equation}
 d\\mathbf{z}_t = -\\nabla_{\\mathbf{z}} V(\\mathbf{z}_t \\mid c) \\, dt + \\sqrt{2 D} \\, d\\mathbf{W}_t.
 \\label{eq:langevin}
@@ -278,12 +278,11 @@ i \\hbar_{\\text{eff}} \\frac{\\partial \\psi}{\\partial t} = -\\frac{\\hbar_{\\
 \\end{equation}
 Cuando el acoplamiento no lineal atractivo ($g < 0$) inducido por el refuerzo de atención compensa la dispersión laplaciana $-\\frac{\\hbar_{\\text{eff}}^2}{2m}\\nabla^2\\psi$, el campo experimenta auto-focalización (\\textit{self-focusing}) y forma paquetes solitónicos resistentes a perturbaciones.
 
-\\subsection{Paso 6: Funcional de Energía y Colapso al Estado Fundamental ($E_0$)}
-La Ec.~\\eqref{eq:nlse} deriva variacionalmente ($\\delta E / \\delta \\psi^* = 0$) del funcional de energía total $E[\\psi]$ \\cite{lecun2022}:
+\\subsection{Paso 6: Funcional de Energía y Relajación al Estado Fundamental ($E_0$)}
+La Ec.~\\eqref{eq:nlse} deriva variacionalmente ($\\delta E / \\delta \\psi^* = 0$) del funcional de energía total $E[\\psi]$ \\cite{lecun2022}. En el régimen de tiempo imaginario (relajación euclidiana a lo largo de la profundidad $\\tau \\propto l$), los modos excitados $E_n > E_0$ decaen exponencialmente y la densidad converge hacia el solitón estacionario $\\phi_0(\\mathbf{z})$ de mínima energía $E_0$:
 \\begin{equation}
-E[\\psi] = \\int_{\\mathcal{Z}} \\left[ \\frac{\\hbar_{\\text{eff}}^2}{2m} |\\nabla \\psi|^2 + V(\\mathbf{z} \\mid c) |\\psi|^2 + \\frac{g}{2} |\\psi|^4 \\right] d\\mathbf{z}, \\quad \\psi(\\mathbf{z}, t) \\to \\phi_0(\\mathbf{z}) e^{-i E_0 t / \\hbar_{\\text{eff}}}.
+E[\\psi] = \\int_{\\mathcal{Z}} \\left[ \\frac{\\hbar_{\\text{eff}}^2}{2m} |\\nabla \\psi|^2 + V(\\mathbf{z} \\mid c) |\\psi|^2 + \\frac{g}{2} |\\psi|^4 \\right] d\\mathbf{z}, \\quad \\psi(\\mathbf{z}, \\tau) \\xrightarrow{\\tau \\to \\infty} c_0\\,\\phi_0(\\mathbf{z})\\,e^{-E_0 \\tau / \\hbar_{\\text{eff}}}.
 \\end{equation}
-En el régimen de relajación a través de las capas profundas ($l \\to L$), el descenso del funcional actúa como filtro de interferencia estocástica que disipa los modos discordantes y colapsa la densidad hacia el solitón estacionario $\\phi_0(\\mathbf{z})$ de mínima energía $E_0$ (entropía mínima; véanse los antecedentes históricos en \\cite{fantappie,grinberg}, depurados aquí bajo el filtro de Ockham).
 
 \\section{Protocolo de Validación Empírica y Lazo Abierto}
 \\label{sec:metodos}
