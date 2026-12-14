@@ -136,8 +136,7 @@
           "formal_definition": "Las restricciones sintácticas y semánticas del lenguaje confinan las trayectorias sobre una subvariedad riemanniana continua $\\mathcal{M} \\subset \\mathcal{Z} \\subset \\mathbb{R}^d$ equipada con el tensor métrico de Fisher $g_{ij}(\\mathbf{z})$ inducido por la distribución predictiva de salida $p(w \\mid \\mathbf{z}) = \\mathrm{softmax}(W_U\\,\\mathrm{LN}_f(\\mathbf{z}))$. El potencial efectivo $V(\\mathbf{z} \\mid c)$ es una \\textit{hipótesis de modelado}: se postula, pero no se estima, en este trabajo.",
           "equation": "\\begin{aligned} ds^2 &= \\sum_{i,j=1}^{d} g_{ij}(\\mathbf{z})\\,dz^i dz^j, \\qquad g_{ij}(\\mathbf{z}) = \\mathbb{E}\\!\\left[\\frac{\\partial \\ln P}{\\partial z^i}\\frac{\\partial \\ln P}{\\partial z^j}\\right] \\\\[6pt] V(\\mathbf{z} \\mid c) &= -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z}) \\end{aligned}",
           "cite_keys": [
-            "bronstein2021",
-            "benjamini1995"
+            "bronstein2021"
           ],
           "derivation": {
             "what_is_it": "Define la geometría intrínseca del espacio de representaciones ocultas. En lugar de medir distancias en línea recta (euclidiana), la métrica de Fisher mide cuánto cambia la distribución de salida del modelo al perturbar un vector latente $\\mathbf{z}$.",

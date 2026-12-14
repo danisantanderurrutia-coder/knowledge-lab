@@ -136,8 +136,7 @@
           "formal_definition": "Syntactic and semantic constraints of language confine trajectories onto a continuous Riemannian submanifold $\\mathcal{M} \\subset \\mathcal{Z} \\subset \\mathbb{R}^d$ equipped with the Fisher metric tensor $g_{ij}(\\mathbf{z})$ induced by the output predictive distribution $p(w \\mid \\mathbf{z}) = \\mathrm{softmax}(W_U\\,\\mathrm{LN}_f(\\mathbf{z}))$. The effective potential $V(\\mathbf{z} \\mid c)$ is a \\textit{modeling hypothesis}: it is postulated, not estimated, in this work.",
           "equation": "\\begin{aligned} ds^2 &= \\sum_{i,j=1}^{d} g_{ij}(\\mathbf{z})\\,dz^i dz^j, \\qquad g_{ij}(\\mathbf{z}) = \\mathbb{E}\\!\\left[\\frac{\\partial \\ln P}{\\partial z^i}\\frac{\\partial \\ln P}{\\partial z^j}\\right] \\\\[6pt] V(\\mathbf{z} \\mid c) &= -\\ln P(\\mathbf{z} \\mid c) + \\mathcal{H}_{\\text{fase}}(\\mathbf{z}) \\end{aligned}",
           "cite_keys": [
-            "bronstein2021",
-            "benjamini1995"
+            "bronstein2021"
           ],
           "derivation": {
             "what_is_it": "Defines the intrinsic geometry of the hidden representation space. Rather than measuring straight-line (Euclidean) distances, the Fisher metric measures how much the model's output distribution changes when a latent vector $\\mathbf{z}$ is perturbed.",
