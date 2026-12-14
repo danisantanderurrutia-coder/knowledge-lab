@@ -1616,7 +1616,7 @@ ${rn.ablations_summary || ''}
 \\section{${t.secDiscussion}}
 \\label{sec:discusion}
 
-${discTex}
+${metadata.discussion_lead ? `${metadata.discussion_lead}\n\n` : ''}${discTex}
 
 \\section{${t.secConclusions}}
 \\label{sec:conclusiones}
@@ -1911,6 +1911,7 @@ ${metadata.appendix_c ? `\\vspace{1.5em}\n${metadata.appendix_c}` : ''}
           ${tableBlock(isEn ? 'Table 4.' : 'Tabla 4.', cap4, head4, rows4)}
           ${rn.ablations_summary ? `<p>${linkGlossaryTerms(cleanLatexInline(rn.ablations_summary))}</p>` : ''}
           <h2>${ui.secDiscussion}</h2>
+          ${metadata.discussion_lead ? `<p>${linkGlossaryTerms(cleanLatexInline(metadata.discussion_lead))}</p>` : ''}
           ${discHtml}
           <h2>${ui.secConclusions}</h2>
           <p>${linkGlossaryTerms(cleanLatexInline(metadata.conclusions))}</p>

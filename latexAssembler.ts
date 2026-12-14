@@ -61,6 +61,7 @@ export interface ResearchData {
       fig2_caption: string;
       fig3_caption: string;
     };
+    discussion_lead?: string;
     discussion_sections?: DiscussionSection[];
     pre_ln_discussion?: string;
     conclusions: string;
@@ -508,7 +509,7 @@ ${rn?.ablations_summary || ""}
 \\section{${t.secDiscussion}}
 \\label{sec:discusion}
 
-${discussionTex}
+${metadata.discussion_lead ? `${metadata.discussion_lead}\n\n` : ""}${discussionTex}
 
 \\section{${t.secConclusions}}
 \\label{sec:conclusiones}
