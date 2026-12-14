@@ -1,23 +1,50 @@
 [
   {
-    "id": "fig_1",
-    "filename": "fig1_regla_de_tres.png",
-    "path": "paper_figures/fig1_regla_de_tres.png",
-    "title": "Evolución capa por capa de la Regla de Tres en el espacio latente",
-    "caption": "Comparación de observables hidrodinámicos de grano grueso en gpt2 (N=15 pares). (A) Desplazamiento RMS de deriva de Langevin (W_1 = 0.0358, p_FDR = 0.219727). (B) Entropía de atención normalizada por longitud de contexto (D_JS = 0.001183). (C) Expansión radial en bloques Pre-LN y proyección final sobre la frontera esférica S^{d-1}."
+    "id": "fig_1_es",
+    "lang": "es",
+    "filename": "fig1_regla_de_tres_es.png",
+    "path": "paper_figures/fig1_regla_de_tres_es.png",
+    "title": "Figura 1",
+    "caption": "Observables capa por capa en \\texttt{gpt2} ($N=60$ pares): (A) deriva RMS ($W_1 = 0.0359$), (B) entropía de atención normalizada $\\tilde{H}_l$ y (C) crecimiento de la norma radial RMS del flujo residual."
   },
   {
-    "id": "fig_2",
-    "filename": "fig2_perturbacion_solitonica.png",
-    "path": "paper_figures/fig2_perturbacion_solitonica.png",
-    "title": "Curva de re-focalización solitónica tras perturbación gaussiana en capa intermedia",
-    "caption": "Recuperación de alineación angular R_sol(l) tras inyectar ruido gaussiano calibrado (ratio = 0.5) en la capa intermedia l*=7 de gpt2. La contracción angular neta (Delta R_sol = +0.1056, test unilateral de Wilcoxon p_FDR = 0.0) evalúa la curvatura restauradora del atractor."
+    "id": "fig_2_es",
+    "lang": "es",
+    "filename": "fig2_perturbacion_angular_es.png",
+    "path": "paper_figures/fig2_perturbacion_angular_es.png",
+    "title": "Figura 2",
+    "caption": "(A) Curva de re-alineación angular $R_{\\text{ang}}(l)$ en \\texttt{gpt2} tras ruido gaussiano ($\\sigma=0.5$) en $l^*=6$. (B) Diferencia $\\Delta_{\\text{null}} = R_{\\text{ang}} - R_{\\text{null}}$ en la capa $L-1$ con IC bootstrap al 95\\% en los tres modelos: todos son negativos."
   },
   {
-    "id": "fig_3",
-    "filename": "fig3_certeza_lazo_abierto.png",
-    "path": "paper_figures/fig3_certeza_lazo_abierto.png",
-    "title": "Estabilidad interna y confianza de emisión en régimen de lazo abierto",
-    "caption": "Comparación de la distribución final de vocabulario en gpt2 entre consultas con anclaje factual y consultas sobre entidades sintéticas sin contexto (lazo abierto). En ausencia de error de predicción ascendente, el sistema colapsa hacia mínimos locales de V_prior manteniendo alta confianza de emisión."
+    "id": "fig_3_es",
+    "lang": "es",
+    "filename": "fig3_certeza_y_exactitud_es.png",
+    "path": "paper_figures/fig3_certeza_y_exactitud_es.png",
+    "title": "Figura 3",
+    "caption": "Calibración factual en los tres modelos ($N=60$): (A) probabilidad top-1 media y (B) exactitud factual por coincidencia exacta en régimen anclado, lazo abierto y relleno neutro (barras de error: IC bootstrap al 95\\%)."
+  },
+  {
+    "id": "fig_1_en",
+    "lang": "en",
+    "filename": "fig1_regla_de_tres_en.png",
+    "path": "paper_figures/fig1_regla_de_tres_en.png",
+    "title": "Figure 1",
+    "caption": "Layer-by-layer observables in \\texttt{gpt2} ($N=60$ pairs): (A) RMS drift ($W_1 = 0.0359$), (B) normalized attention entropy $\\tilde{H}_l$, and (C) residual-stream radial RMS norm growth."
+  },
+  {
+    "id": "fig_2_en",
+    "lang": "en",
+    "filename": "fig2_perturbacion_angular_en.png",
+    "path": "paper_figures/fig2_perturbacion_angular_en.png",
+    "title": "Figure 2",
+    "caption": "(A) Angular re-alignment curve $R_{\\text{ang}}(l)$ in \\texttt{gpt2} after Gaussian noise ($\\sigma=0.5$) at $l^*=6$. (B) Difference $\\Delta_{\\text{null}} = R_{\\text{ang}} - R_{\\text{null}}$ at layer $L-1$ with 95\\% bootstrap CIs across all three models: all are negative."
+  },
+  {
+    "id": "fig_3_en",
+    "lang": "en",
+    "filename": "fig3_certeza_y_exactitud_en.png",
+    "path": "paper_figures/fig3_certeza_y_exactitud_en.png",
+    "title": "Figure 3",
+    "caption": "Factual calibration across all three models ($N=60$): (A) mean top-1 probability and (B) exact-match factual accuracy in anchored, open-loop, and neutral-filler conditions (error bars: 95\\% bootstrap CIs)."
   }
 ]

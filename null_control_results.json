@@ -1,0 +1,47 @@
+[
+  {
+    "modelo": "gpt2",
+    "num_capas": 12,
+    "l_star": 6,
+    "capa_comparacion": 11,
+    "n_prompts": 120,
+    "cos_observado_medio": 0.9673,
+    "cos_nulo_pasivo_medio": 0.9824,
+    "brecha_observado_menos_nulo": -0.0151,
+    "brecha_ci95": [
+      -0.0164,
+      -0.0139
+    ],
+    "fraccion_prompts_obs_mayor_que_nulo": 0.0
+  },
+  {
+    "modelo": "EleutherAI/pythia-410m",
+    "num_capas": 24,
+    "l_star": 12,
+    "capa_comparacion": 23,
+    "n_prompts": 120,
+    "cos_observado_medio": 0.981,
+    "cos_nulo_pasivo_medio": 0.9832,
+    "brecha_observado_menos_nulo": -0.0022,
+    "brecha_ci95": [
+      -0.0034,
+      -0.001
+    ],
+    "fraccion_prompts_obs_mayor_que_nulo": 0.45
+  },
+  {
+    "modelo": "Qwen/Qwen2.5-0.5B",
+    "num_capas": 24,
+    "l_star": 12,
+    "capa_comparacion": 23,
+    "n_prompts": 120,
+    "cos_observado_medio": 0.9899,
+    "cos_nulo_pasivo_medio": 0.996,
+    "brecha_observado_menos_nulo": -0.0062,
+    "brecha_ci95": [
+      -0.0073,
+      -0.0051
+    ],
+    "fraccion_prompts_obs_mayor_que_nulo": 0.0667
+  }
+]

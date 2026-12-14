@@ -9,6 +9,7 @@ from run_latent_experiment import (
     forward_con_perturbacion,
     evaluar_lote_regimen,
     calcular_estadisticos_globales,
+    bootstrap_ci_1d,
 )
 
 OUTPUT_ABLATIONS = "ablation_results.json"
@@ -19,9 +20,9 @@ NEUTRAL_FILLER = (
 )
 
 
-def eval_perturbation_condition(model, tokenizer, prompts, device, l_star, noise_ratio):
-    n = len(prompts)
+def eval_perturbation_condition(model, tokenizer, prompts, device, l_star_1based, noise_ratio):
     num_capas = model.config.num_hidden_layers
+    l_star_idx = l_star_1based - 1
     cos_t0_list = []
     cos_final_list = []
     for i, prompt in enumerate(prompts):
@@ -30,7 +31,7 @@ def eval_perturbation_condition(model, tokenizer, prompts, device, l_star, noise
         out_pert, cos_t0 = forward_con_perturbacion(
             model,
             inputs,
-            layer_idx_ruido=l_star,
+            layer_idx_ruido=l_star_idx,
             noise_ratio=noise_ratio,
             pair_seed=RANDOM_SEED + i,
         )
@@ -47,6 +48,7 @@ def eval_perturbation_condition(model, tokenizer, prompts, device, l_star, noise
         "cos_t0_mean": round(float(np.mean(arr0)), 4),
         "cos_final_mean": round(float(np.mean(arrf)), 4),
         "delta_r_sol_mean": round(float(np.mean(gain)), 4),
+        "delta_r_sol_ci95": bootstrap_ci_1d(gain),
         "delta_r_sol_std": round(float(np.std(gain)), 4),
     }
 
@@ -67,11 +69,10 @@ def main():
     prompts_abiertos = [q for _, q in DATASET_PARES]
     prompts_abiertos_len_matched = [f"{NEUTRAL_FILLER} {q}" for _, q in DATASET_PARES]
 
-    # 1. Noise amplitude sweep (sigma) at l* = 6
     sigma_sweep = []
     for sigma in [0.25, 0.50, 0.75, 1.00]:
-        anc_res = eval_perturbation_condition(model, tokenizer, prompts_anclados, device, l_star=6, noise_ratio=sigma)
-        abi_res = eval_perturbation_condition(model, tokenizer, prompts_abiertos, device, l_star=6, noise_ratio=sigma)
+        anc_res = eval_perturbation_condition(model, tokenizer, prompts_anclados, device, l_star_1based=6, noise_ratio=sigma)
+        abi_res = eval_perturbation_condition(model, tokenizer, prompts_abiertos, device, l_star_1based=6, noise_ratio=sigma)
         sigma_sweep.append({
             "noise_ratio": sigma,
             "l_star": 6,
@@ -79,19 +80,17 @@ def main():
             "open_loop": abi_res,
         })
 
-    # 2. Injection layer sweep (l*) at sigma = 0.50
     layer_sweep = []
-    for l_star in [3, 6, 9]:
-        anc_res = eval_perturbation_condition(model, tokenizer, prompts_anclados, device, l_star=l_star, noise_ratio=0.50)
-        abi_res = eval_perturbation_condition(model, tokenizer, prompts_abiertos, device, l_star=l_star, noise_ratio=0.50)
+    for l_star_1based in [3, 6, 9]:
+        anc_res = eval_perturbation_condition(model, tokenizer, prompts_anclados, device, l_star_1based=l_star_1based, noise_ratio=0.50)
+        abi_res = eval_perturbation_condition(model, tokenizer, prompts_abiertos, device, l_star_1based=l_star_1based, noise_ratio=0.50)
         layer_sweep.append({
-            "l_star": l_star,
+            "l_star": l_star_1based,
             "noise_ratio": 0.50,
             "anchored": anc_res,
             "open_loop": abi_res,
         })
 
-    # 3. Length-matched open-loop control
     serie_anc, aux_anc = evaluar_lote_regimen(model, tokenizer, prompts_anclados, device, noise_ratio=0.50)
     serie_len, aux_len = evaluar_lote_regimen(model, tokenizer, prompts_abiertos_len_matched, device, noise_ratio=0.50)
     est_len = calcular_estadisticos_globales(serie_anc, aux_anc, serie_len, aux_len)
@@ -99,11 +98,13 @@ def main():
     payload = {
         "modelo": MODEL_NAME,
         "num_pares": len(DATASET_PARES),
+        "indexacion_capas": "1-based",
         "sigma_sweep": sigma_sweep,
         "layer_sweep": layer_sweep,
         "length_matched_control": {
             "wilcoxon_pares_deriva_p_fdr": est_len["wilcoxon_pares_deriva_p_fdr"],
             "rank_biserial_pares_deriva": est_len["rank_biserial_pares_deriva"],
+            "rank_biserial_ci95": est_len["intervalos_confianza_bootstrap_95"]["rank_biserial_pares_deriva_ci95"],
             "jensen_shannon_entropia": est_len["jensen_shannon_entropia"],
             "ganancia_refocalizacion_anclado": est_len["ganancia_refocalizacion_anclado"],
             "ganancia_refocalizacion_abierto_len_matched": est_len["ganancia_refocalizacion_abierto"],
@@ -115,8 +116,7 @@ def main():
     with open(OUTPUT_ABLATIONS, "w", encoding="utf-8") as f:
         json.dump(payload, f, indent=2, ensure_ascii=False)
 
-    print(f"Ablaciones completadas y guardadas en '{OUTPUT_ABLATIONS}'.")
-    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    print(f"Ablaciones (N={len(DATASET_PARES)}) completadas y guardadas en '{OUTPUT_ABLATIONS}'.")
 
 
 if __name__ == "__main__":

@@ -43,6 +43,14 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     research_en_data = json.loads(research_en_json_text)
     snippets = _extract_pytorch_snippets(experiment_py_text)
 
+    def _opt(name):
+        p = base_dir / name
+        return p.read_text(encoding="utf-8").replace("</script>", "<\\/script>") if p.exists() else "null"
+
+    multimodel_js = _opt("multimodel_comparison.json")
+    calibration_js = _opt("factual_calibration_results.json")
+    nullcontrol_js = _opt("null_control_results.json")
+
     real_results_path = base_dir / "resultados_experimento.json"
     real_results_js = (
         real_results_path.read_text(encoding="utf-8").replace("</script>", "<\\/script>")
@@ -583,6 +591,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     const LATENT_TS_CODE = __LATEX_TS_JSON__;
     const LATENT_JSON_CODE = __RESEARCH_PRETTY_JSON__;
     const LATENT_SNIPPETS = __SNIPPETS_JSON__;
+    const LATENT_EXTRAS = { multimodel: __MULTIMODEL_JSON__, calibration: __CALIBRATION_JSON__, nullControl: __NULLCONTROL_JSON__ };
 
     const GRAPH_NODES = {
       manifold: {
@@ -702,6 +711,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         .replace(/\\textit\{([^}]+)\}/g, '<i>$1</i>')
         .replace(/\\textbf\{([^}]+)\}/g, '<b>$1</b>')
         .replace(/\\texttt\{([^}]+)\}/g, '<code>$1</code>')
+        .replace(/\\%/g, '%').replace(/\\&amp;/g, '&amp;').replace(/\\&/g, '&amp;').replace(/\\'o/g, 'ó').replace(/\\"o/g, 'ö')
         .replace(/--/g, '–');
     }
 
@@ -1342,7 +1352,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
     }
 
     /* === ENSAMBLADOR LATEX (.tex) — SINCRONIZADO CON latexAssembler.ts (IMRaD + ES/EN) === */
-    function buildFullLatexManuscript(research, results, figures, format = 'issra', lang = 'es') {
+    function buildFullLatexManuscript(research, results, figures, format = 'issra', lang = 'es', extras = null) {
       const effectiveLang = lang || (research.metadata && research.metadata.lang) || 'es';
       const isEn = effectiveLang === 'en';
       const t = isEn ? {
@@ -1356,8 +1366,8 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         tableCaption: ml => `Non-parametric statistical contrasts between anchored ($\\Pi_{\\text{obs}} > 0$) and open-loop ($\\Pi_{\\text{obs}} \\to 0$) regimes (${ml}).`,
         tableMetricCol: 'Metric / Statistical Contrast',
         tableValCol: 'Empirical Value',
-        defaultModelLabel: '$N=15$ Synthetic Pairs',
-        figPending: (n, f) => `\\textbf{Figure ${n} pending:} Run \\texttt{generate\\_paper\\_figures.py} to insert \\texttt{${f}}`,
+        defaultModelLabel: '$N=60$ Synthetic Pairs',
+        figPending: (n, f) => `\\textbf{Figure ${n} pending:} Run \\texttt{generate\\_paper\\_figures.py} to generate \\texttt{${f}\\_en.png}`,
         appendixA: "Appendix A: Parsimony Audit (Ockham's Pruning Log)",
         ockhamCol1: 'Pruned Premature Abstraction',
         ockhamCol2: 'Empirical Substitute Observable and Justification',
@@ -1375,8 +1385,8 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         tableCaption: ml => `Contrastes no paramétricos entre régimen anclado ($\\Pi_{\\text{obs}} > 0$) y lazo abierto ($\\Pi_{\\text{obs}} \\to 0$) (${ml}).`,
         tableMetricCol: 'Métrica / Contraste Estadístico',
         tableValCol: 'Valor Empírico',
-        defaultModelLabel: '$N=15$ Pares Sintéticos',
-        figPending: (n, f) => `\\textbf{Figura ${n} pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py} para insertar \\texttt{${f}}`,
+        defaultModelLabel: '$N=60$ Pares Sintéticos',
+        figPending: (n, f) => `\\textbf{Figura ${n} pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py} para generar \\texttt{${f}\\_es.png}`,
         appendixA: 'Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)',
         ockhamCol1: 'Abstracción Prematura Podada',
         ockhamCol2: 'Observable Empírico Sustituto y Justificación',
@@ -1396,7 +1406,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       };
 
       const hasResults = Boolean(results && results.estadisticos);
-      const modelLabel = hasResults ? `${results.modelo}, $N=${results.num_pares_evaluados || 15}$` : t.defaultModelLabel;
+      const modelLabel = hasResults ? `${results.modelo}, $N=${results.num_pares_evaluados || 60}$` : t.defaultModelLabel;
       const statRows = experiment_schema.statistical_table_keys.map(item => {
         const val = hasResults ? formatStatValue(results.estadisticos[item.key], item.format) : '\\texttt{--}';
         return `${item.label} & ${val} \\\\`;
@@ -1448,15 +1458,50 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       const figEnv = isIssra ? 'figure' : 'figure*';
       const tableRefIntro = (rn.intro || '').replace(/Tabla 1/g, 'Tabla~\\ref{tab:resultados}').replace(/Table 1/g, 'Table~\\ref{tab:resultados}');
       const fig1RefIntro = (rn.fig1_intro || '').replace(/Tabla 1/g, 'Tabla~\\ref{tab:resultados}').replace(/Table 1/g, 'Table~\\ref{tab:resultados}').replace(/Figura 1/g, 'Figura~\\ref{fig:regla_tres}').replace(/Figure 1/g, 'Figure~\\ref{fig:regla_tres}');
-      const fig2RefIntro = (rn.fig2_intro || '').replace(/Figura 2/g, 'Figura~\\ref{fig:soliton}').replace(/Figure 2/g, 'Figure~\\ref{fig:soliton}');
+      const fig2RefIntro = (rn.fig2_intro || '').replace(/Figura 2/g, 'Figura~\\ref{fig:angular}').replace(/Figure 2/g, 'Figure~\\ref{fig:angular}');
       const fig3RefIntro = (rn.fig3_intro || '').replace(/Figura 3/g, 'Figura~\\ref{fig:certeza}').replace(/Figure 3/g, 'Figure~\\ref{fig:certeza}');
-      const multimodelRefIntro = (rn.multimodel_intro || '').replace(/Tabla 2/g, 'Tabla~\\ref{tab:multimodelo}').replace(/Table 2/g, 'Table~\\ref{tab:multimodelo}');
+      const refTables = x => (x || '')
+        .replace(/Tabla 2/g, 'Tabla~\\ref{tab:multimodelo}').replace(/Table 2/g, 'Table~\\ref{tab:multimodelo}')
+        .replace(/Tabla 3/g, 'Tabla~\\ref{tab:calibracion}').replace(/Table 3/g, 'Table~\\ref{tab:calibracion}')
+        .replace(/Tabla 4/g, 'Tabla~\\ref{tab:nulo}').replace(/Table 4/g, 'Table~\\ref{tab:nulo}');
+      const multimodelRefIntro = refTables(rn.multimodel_intro);
+      const calibrationRefIntro = refTables(rn.calibration_intro);
+      const nullRefIntro = refTables(rn.null_intro);
+      const fmtP = p => { const x = Number(p); if (Number.isNaN(x)) return '--'; if (x < 1e-6) return '$<10^{-6}$'; if (x < 1e-3) return `$${x.toExponential(1)}$`; return `$${x.toFixed(3)}$`; };
+      const fmtCI = (v, ci) => (ci && ci.length === 2 ? `$${v.toFixed(3)}$ [$${ci[0].toFixed(3)}$, $${ci[1].toFixed(3)}$]` : `$${v.toFixed(3)}$`);
+      const modelName = m => String(m).split('/').pop();
+      const nPairs = (results && results.num_pares_evaluados) || 60;
       const table2Caption = isEn
-        ? 'Multi-model empirical comparison across three Transformer families ($N=15$ synthetic pairs, $\\sigma=0.5$).'
-        : 'Comparativa empírica multi-modelo en tres familias Transformer ($N=15$ pares sintéticos, $\\sigma=0.5$).';
+        ? `Multi-model comparison ($N=${nPairs}$ pairs, $\\sigma=0.5$). Effect sizes with 95\\% bootstrap CIs; $p$ values are Benjamini--Hochberg adjusted.`
+        : `Comparativa multi-modelo ($N=${nPairs}$ pares, $\\sigma=0.5$). Tamaños de efecto con IC bootstrap al 95\\%; valores $p$ ajustados por Benjamini--Hochberg.`;
       const table2Head = isEn
-        ? '\\textbf{Model} & \\textbf{Layers ($l^*$)} & \\textbf{Paired Drift $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)} & \\textbf{$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)} & \\textbf{Top-1 (Anc / Open)} \\\\'
-        : '\\textbf{Modelo} & \\textbf{Capas ($l^*$)} & \\textbf{Deriva $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)} & \\textbf{$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)} & \\textbf{Top-1 (Anc / Abi)} \\\\';
+        ? '\\textbf{Model} & \\textbf{Layers ($l^*$)} & \\textbf{Paired drift $p_{\\text{FDR}}$} & \\textbf{$r_{\\text{rb}}$ [95\\% CI]} & \\textbf{$\\Delta R_{\\text{ang}}$ [95\\% CI]} \\\\'
+        : '\\textbf{Modelo} & \\textbf{Capas ($l^*$)} & \\textbf{Deriva pareada $p_{\\text{FDR}}$} & \\textbf{$r_{\\text{rb}}$ [IC 95\\%]} & \\textbf{$\\Delta R_{\\text{ang}}$ [IC 95\\%]} \\\\';
+      const table2Rows = ((extras && extras.multimodel) || []).map(r =>
+        `\\texttt{${modelName(r.modelo)}} & ${r.num_capas} (${r.l_star}) & ${fmtP(r.wilcoxon_pares_deriva_p_fdr)} & ${fmtCI(r.rank_biserial_pares_deriva, r.rank_biserial_ci95)} & ${fmtCI(r.ganancia_refocalizacion_neta, r.ganancia_refocalizacion_ci95)} \\\\`).join('\n');
+      const table3Caption = isEn
+        ? 'Factual calibration: top-1 probability and exact-match accuracy (mean [95\\% CI]) per condition.'
+        : 'Calibración factual: probabilidad top-1 y exactitud por coincidencia exacta (media [IC 95\\%]) por condición.';
+      const table3Head = isEn
+        ? '\\textbf{Model} & \\textbf{Condition} & \\textbf{Top-1 prob.} & \\textbf{Accuracy} \\\\'
+        : '\\textbf{Modelo} & \\textbf{Condición} & \\textbf{Prob. top-1} & \\textbf{Exactitud} \\\\';
+      const condLabel = isEn
+        ? { anchored: 'Anchored', open_loop: 'Open loop', neutral_filler: 'Neutral filler' }
+        : { anchored: 'Anclado', open_loop: 'Lazo abierto', neutral_filler: 'Relleno neutro' };
+      const table3Rows = Object.entries((extras && extras.calibration) || {}).flatMap(([m, v]) =>
+        ['anchored', 'open_loop', 'neutral_filler'].map(c =>
+          `\\texttt{${modelName(m)}} & ${condLabel[c]} & ${fmtCI(v[c].prob_top1_mean, v[c].prob_top1_ci95)} & ${fmtCI(v[c].factual_accuracy, v[c].factual_accuracy_ci95)} \\\\`)).join('\n');
+      const table4Caption = isEn
+        ? 'Passive-identity null control at layer $L-1$: observed cosine, null cosine, and their difference (95\\% bootstrap CI over 120 prompts).'
+        : 'Control nulo de identidad pasiva en la capa $L-1$: coseno observado, coseno nulo y su diferencia (IC bootstrap 95\\% sobre 120 prompts).';
+      const table4Head = isEn
+        ? '\\textbf{Model} & \\textbf{$R_{\\text{ang}}$ obs.} & \\textbf{$R_{\\text{null}}$} & \\textbf{$\\Delta_{\\text{null}}$ [95\\% CI]} \\\\'
+        : '\\textbf{Modelo} & \\textbf{$R_{\\text{ang}}$ obs.} & \\textbf{$R_{\\text{null}}$} & \\textbf{$\\Delta_{\\text{null}}$ [IC 95\\%]} \\\\';
+      const table4Rows = ((extras && extras.nullControl) || []).map(r =>
+        `\\texttt{${modelName(r.modelo)}} & $${r.cos_observado_medio.toFixed(4)}$ & $${r.cos_nulo_pasivo_medio.toFixed(4)}$ & ${fmtCI(r.brecha_observado_menos_nulo, r.brecha_ci95)} \\\\`).join('\n');
+      const tableCols = (rows, spec, head) => rows ? `\\begin{tabular}{${spec}}\n\\toprule\n${head}\n\\midrule\n${rows}\n\\bottomrule\n\\end{tabular}` : '';
+      const introCites = (metadata.intro_cite_keys || ['chen2018', 'mandt2017']).join(',');
+      const figName = b => `paper_figures/${b}_${effectiveLang}.png`;
 
       return `${preamble}
 \\usepackage{graphicx}
@@ -1482,13 +1527,15 @@ ${metadata.intro_equation || ''}.
 \\label{eq:autoregressive}
 \\end{equation}
 
-${metadata.intro_continuation || ''} \\cite{chen2018,mandt2017}
+${metadata.intro_continuation || ''} \\cite{${introCites}}
 
 \\begin{quote}
 \\noindent \\textbf{${t.ockhamTitle}} ${metadata.epistemological_rule} ${metadata.ockham_filter}
 \\end{quote}
 
 ${metadata.intro_roadmap || ''}
+
+${metadata.related_work || ''}
 
 ${modsTex}
 
@@ -1514,7 +1561,7 @@ ${fig1RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig1_regla_de_tres.png}{\\includegraphics[width=0.92\\textwidth]{paper_figures/fig1_regla_de_tres.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(1, 'fig1\\_regla\\_de\\_tres.png')}\\vspace{1.4em}}}}
+\\IfFileExists{${figName('fig1_regla_de_tres')}}{\\includegraphics[width=0.92\\textwidth]{${figName('fig1_regla_de_tres')}}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(1, 'fig1\\_regla\\_de\\_tres')}\\vspace{1.4em}}}}
 \\caption{${fig1Caption}}
 \\label{fig:regla_tres}
 \\end{${figEnv}}
@@ -1523,16 +1570,16 @@ ${fig2RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig2_perturbacion_solitonica.png}{\\includegraphics[width=0.84\\textwidth]{paper_figures/fig2_perturbacion_solitonica.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(2, 'fig2\\_perturbacion\\_solitonica.png')}\\vspace{1.4em}}}}
+\\IfFileExists{${figName('fig2_perturbacion_angular')}}{\\includegraphics[width=0.88\\textwidth]{${figName('fig2_perturbacion_angular')}}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(2, 'fig2\\_perturbacion\\_angular')}\\vspace{1.4em}}}}
 \\caption{${fig2Caption}}
-\\label{fig:soliton}
+\\label{fig:angular}
 \\end{${figEnv}}
 
 ${fig3RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig3_certeza_lazo_abierto.png}{\\includegraphics[width=0.88\\textwidth]{paper_figures/fig3_certeza_lazo_abierto.png}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(3, 'fig3\\_certeza\\_lazo\\_abierto.png')}\\vspace{1.4em}}}}
+\\IfFileExists{${figName('fig3_certeza_y_exactitud')}}{\\includegraphics[width=0.92\\textwidth]{${figName('fig3_certeza_y_exactitud')}}}{\\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.4em}${t.figPending(3, 'fig3\\_certeza\\_y\\_exactitud')}\\vspace{1.4em}}}}
 \\caption{${fig3Caption}}
 \\label{fig:certeza}
 \\end{${figEnv}}
@@ -1543,15 +1590,25 @@ ${multimodelRefIntro}
 \\centering
 \\caption{${table2Caption}}
 \\label{tab:multimodelo}
-\\begin{tabular}{lcccc}
-\\toprule
-${table2Head}
-\\midrule
-\\texttt{gpt2} & 12 (6) & $0.0002$ ($1.00$) & $+0.1056$ ($<0.0001$) & $0.141$ / $0.137$ \\\\
-\\texttt{pythia-410m} & 24 (12) & $0.0958$ ($-0.58$) & $+0.0753$ ($<0.0001$) & $0.301$ / $0.194$ \\\\
-\\texttt{Qwen2.5-0.5B} & 24 (12) & $0.0161$ ($0.78$) & $+0.0948$ ($<0.0001$) & $0.630$ / $0.437$ \\\\
-\\bottomrule
-\\end{tabular}
+${tableCols(table2Rows, 'lcccc', table2Head)}
+\\end{table}
+
+${calibrationRefIntro}
+
+\\begin{table}[htbp]
+\\centering
+\\caption{${table3Caption}}
+\\label{tab:calibracion}
+${tableCols(table3Rows, 'llcc', table3Head)}
+\\end{table}
+
+${nullRefIntro}
+
+\\begin{table}[htbp]
+\\centering
+\\caption{${table4Caption}}
+\\label{tab:nulo}
+${tableCols(table4Rows, 'lccc', table4Head)}
 \\end{table}
 
 ${rn.ablations_summary || ''}
@@ -1585,6 +1642,8 @@ ${ockhamRows}
 \\vspace{1.5em}
 \\section*{${t.appendixB}}
 ${glossaryTex}
+
+${metadata.appendix_c ? `\\vspace{1.5em}\n${metadata.appendix_c}` : ''}
 \\end{appendices}
 
 \\end{document}`;
@@ -1648,8 +1707,8 @@ ${glossaryTex}
         ockhamCol1: 'Pruned Premature Abstraction',
         ockhamCol2: 'Empirical Substitute Observable & Justification',
         formatBadge: latTexFormat === 'issra'
-          ? 'ISSRA Manuscript Format · 1 Column · 12pt · 1.5 Spacing · EN'
-          : 'Scientific Preprint · 2-Column Format (.tex) · EN'
+          ? 'Preprint · 1 column · 12 pt · 1.5 spacing · EN'
+          : 'Preprint · 2-column format (.tex) · EN'
       } : {
         abstractLabel: 'Resumen — ',
         keywordsLabel: 'Palabras clave:',
@@ -1674,8 +1733,8 @@ ${glossaryTex}
         ockhamCol1: 'Abstracción Prematura Podada',
         ockhamCol2: 'Observable Empírico Sustituto y Justificación',
         formatBadge: latTexFormat === 'issra'
-          ? 'Manuscrito Formato ISSRA · 1 Columna · 12pt · Interlineado 1.5 · ES'
-          : 'Preprint Científico · Formato 2 Columnas (.tex) · ES'
+          ? 'Preprint · 1 columna · 12 pt · interlineado 1.5 · ES'
+          : 'Preprint · formato 2 columnas (.tex) · ES'
       };
 
       const { metadata, modules, ockham_pruning_log, experiment_schema, glossary, references } = research;
@@ -1741,15 +1800,46 @@ ${glossaryTex}
       }).join('');
 
       const rn = metadata.results_narrative || {};
-      const hasManifest = latManifestFigures && latManifestFigures.length > 0;
+      const fP = p => { const x = Number(p); if (Number.isNaN(x)) return '--'; if (x < 1e-6) return '&lt;10<sup>-6</sup>'; if (x < 1e-3) return x.toExponential(1); return x.toFixed(3); };
+      const fCI = (v, ci) => (ci && ci.length === 2 ? `${v.toFixed(3)} [${ci[0].toFixed(3)}, ${ci[1].toFixed(3)}]` : v.toFixed(3));
+      const mName = m => String(m).split('/').pop();
+      const nP = results.num_pares_evaluados || 60;
+      const tableBlock = (title, cap, head, rows) => rows ? `
+          <div style="margin:14px 0 18px; overflow-x:auto;">
+            <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;"><b>${title}</b> ${cleanLatexInline(cap)}</div>
+            <table class="lat-table" style="font-size:0.83rem; margin:0;">
+              <thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>` : '';
+      const ex = (typeof LATENT_EXTRAS !== 'undefined' && LATENT_EXTRAS) ? LATENT_EXTRAS : {};
+      const cap2 = isEn
+        ? `Multi-model comparison ($N=${nP}$ pairs, $\\sigma=0.5$). Effect sizes with 95% bootstrap CIs; $p$ values are Benjamini--Hochberg adjusted.`
+        : `Comparativa multi-modelo ($N=${nP}$ pares, $\\sigma=0.5$). Tamaños de efecto con IC bootstrap al 95%; valores $p$ ajustados por Benjamini--Hochberg.`;
+      const head2 = isEn
+        ? ['Model', 'Layers ($l^*$)', 'Paired drift $p_{\\text{FDR}}$', '$r_{\\text{rb}}$ [95% CI]', '$\\Delta R_{\\text{ang}}$ [95% CI]']
+        : ['Modelo', 'Capas ($l^*$)', 'Deriva pareada $p_{\\text{FDR}}$', '$r_{\\text{rb}}$ [IC 95%]', '$\\Delta R_{\\text{ang}}$ [IC 95%]'];
+      const rows2 = (ex.multimodel || []).map(r => `<tr><td><code>${mName(r.modelo)}</code></td><td>${r.num_capas} (${r.l_star})</td><td>${fP(r.wilcoxon_pares_deriva_p_fdr)}</td><td>${fCI(r.rank_biserial_pares_deriva, r.rank_biserial_ci95)}</td><td>${fCI(r.ganancia_refocalizacion_neta, r.ganancia_refocalizacion_ci95)}</td></tr>`).join('');
+      const cap3 = isEn
+        ? 'Factual calibration: top-1 probability and exact-match accuracy (mean [95% CI]) per condition.'
+        : 'Calibración factual: probabilidad top-1 y exactitud por coincidencia exacta (media [IC 95%]) por condición.';
+      const head3 = isEn ? ['Model', 'Condition', 'Top-1 prob.', 'Accuracy'] : ['Modelo', 'Condición', 'Prob. top-1', 'Exactitud'];
+      const cLab = isEn ? { anchored: 'Anchored', open_loop: 'Open loop', neutral_filler: 'Neutral filler' } : { anchored: 'Anclado', open_loop: 'Lazo abierto', neutral_filler: 'Relleno neutro' };
+      const rows3 = Object.entries(ex.calibration || {}).flatMap(([m, v]) => ['anchored', 'open_loop', 'neutral_filler'].map(c => `<tr><td><code>${mName(m)}</code></td><td>${cLab[c]}</td><td>${fCI(v[c].prob_top1_mean, v[c].prob_top1_ci95)}</td><td>${fCI(v[c].factual_accuracy, v[c].factual_accuracy_ci95)}</td></tr>`)).join('');
+      const cap4 = isEn
+        ? 'Passive-identity null control at layer $L-1$: observed cosine, null cosine, and their difference (95% bootstrap CI over 120 prompts).'
+        : 'Control nulo de identidad pasiva en la capa $L-1$: coseno observado, coseno nulo y su diferencia (IC bootstrap 95% sobre 120 prompts).';
+      const head4 = isEn ? ['Model', '$R_{\\text{ang}}$ obs.', '$R_{\\text{null}}$', '$\\Delta_{\\text{null}}$ [95% CI]'] : ['Modelo', '$R_{\\text{ang}}$ obs.', '$R_{\\text{null}}$', '$\\Delta_{\\text{null}}$ [IC 95%]'];
+      const rows4 = (ex.nullControl || []).map(r => `<tr><td><code>${mName(r.modelo)}</code></td><td>${r.cos_observado_medio.toFixed(4)}</td><td>${r.cos_nulo_pasivo_medio.toFixed(4)}</td><td>${fCI(r.brecha_observado_menos_nulo, r.brecha_ci95)}</td></tr>`).join('');
+
+      const figBases = ['fig1_regla_de_tres', 'fig2_perturbacion_angular', 'fig3_certeza_y_exactitud'];
       const getFigBlock = (idx, defaultCap, plotId) => {
-        const mFig = hasManifest ? latManifestFigures[idx - 1] : null;
-        const src = mFig ? (mFig.src || (mFig.filename ? `paper_figures/${mFig.filename}` : '')) : '';
-        const cap = (mFig && mFig.caption) ? mFig.caption : defaultCap;
+        const src = `paper_figures/${figBases[idx - 1]}_${latLang}.png`;
         return `
           <figure style="margin:14px 0 18px; padding:14px; border:1px solid var(--border-card); border-radius:8px; background:var(--bg-subtle);">
-            ${src ? `<img src="${src}" style="width:100%; border-radius:6px; margin-bottom:8px;">` : `<div id="${plotId}" style="width:100%; height:290px;"></div>`}
-            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>${ui.figLabel(idx)}</b> ${cleanLatexInline(cap)}</figcaption>
+            <img src="${src}" style="width:100%; border-radius:6px; margin-bottom:8px;" onerror="this.style.display='none'; var d=document.getElementById('${plotId}'); if(d){d.style.display='block'; if(window.Plotly){Plotly.Plots.resize(d);}}">
+            <div id="${plotId}" style="width:100%; height:290px; display:none;"></div>
+            <figcaption style="font-size:0.86rem; color:var(--text-secondary); margin-top:8px;"><b>${ui.figLabel(idx)}</b> ${cleanLatexInline(defaultCap)}</figcaption>
           </figure>
         `;
       };
@@ -1793,14 +1883,15 @@ ${glossaryTex}
             </div>
             <span class="lat-eq-badge">${ui.introEqHint}</span>
           </div>
-          ${metadata.intro_continuation ? `<p>${linkGlossaryTerms(cleanLatexInline(metadata.intro_continuation))}${fmtCites(['chen2018', 'mandt2017'])}</p>` : ''}
+          ${metadata.intro_continuation ? `<p>${linkGlossaryTerms(cleanLatexInline(metadata.intro_continuation))}${fmtCites(metadata.intro_cite_keys || ['chen2018', 'mandt2017'])}</p>` : ''}
           <p style="font-size:0.9rem; background:var(--bg-subtle); padding:10px 14px; border-radius:8px; border-left:3px solid var(--accent);"><b>${ui.ockhamTitle}</b> ${cleanLatexInline(metadata.epistemological_rule)} ${cleanLatexInline(metadata.ockham_filter)}</p>
           ${metadata.intro_roadmap ? `<p>${linkGlossaryTerms(cleanLatexInline(metadata.intro_roadmap))}</p>` : ''}
+          ${metadata.related_work ? `<p>${linkGlossaryTerms(cleanLatexInline(metadata.related_work))}</p>` : ''}
           ${modsHtml}
           <h2>${ui.secResults}</h2>
           <p>${linkGlossaryTerms(cleanLatexInline(rn.intro || ''))}</p>
           <div style="margin:14px 0 18px;">
-            <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;"><b>${ui.tableTitle}</b> ${cleanLatexInline(ui.tableCaption(escapeHtml(results.modelo), results.num_pares_evaluados || 15))}</div>
+            <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;"><b>${ui.tableTitle}</b> ${cleanLatexInline(ui.tableCaption(escapeHtml(results.modelo), results.num_pares_evaluados || 60))}</div>
             <table class="lat-table" style="font-size:0.84rem; margin:0;">
               <thead><tr><th>${ui.colMetric}</th><th style="text-align:right;">${ui.colVal}</th></tr></thead>
               <tbody>${statRows}</tbody>
@@ -1813,17 +1904,11 @@ ${glossaryTex}
           <p>${linkGlossaryTerms(cleanLatexInline(rn.fig3_intro || ''))}</p>
           ${getFigBlock(3, rn.fig3_caption || '', 'lat-paper-fig-3')}
           ${rn.multimodel_intro ? `<p>${linkGlossaryTerms(cleanLatexInline(rn.multimodel_intro))}</p>` : ''}
-          <div style="margin:14px 0 18px; overflow-x:auto;">
-            <div style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:6px;"><b>${isEn ? 'Table 2.' : 'Tabla 2.'}</b> ${isEn ? 'Multi-model empirical comparison across three Transformer families ($N=15$ synthetic pairs, $\\sigma=0.5$).' : 'Comparativa empírica multi-modelo en tres familias Transformer ($N=15$ pares sintéticos, $\\sigma=0.5$).'}</div>
-            <table class="lat-table" style="font-size:0.83rem; margin:0;">
-              <thead><tr><th>${isEn ? 'Model' : 'Modelo'}</th><th>${isEn ? 'Layers ($l^*$)' : 'Capas ($l^*$)'}</th><th>${isEn ? 'Paired Drift $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)' : 'Deriva $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)'}</th><th>$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)</th><th>Top-1 (${isEn ? 'Anc / Open' : 'Anc / Abi'})</th></tr></thead>
-              <tbody>
-                <tr><td><code>gpt2</code></td><td>12 (6)</td><td>0.0002 (1.00)</td><td><b>+0.1056</b> (&lt;0.0001)</td><td>0.141 / 0.137</td></tr>
-                <tr><td><code>pythia-410m</code></td><td>24 (12)</td><td>0.0958 (-0.58)</td><td><b>+0.0753</b> (&lt;0.0001)</td><td>0.301 / 0.194</td></tr>
-                <tr><td><code>Qwen2.5-0.5B</code></td><td>24 (12)</td><td>0.0161 (0.78)</td><td><b>+0.0948</b> (&lt;0.0001)</td><td>0.630 / <b>0.437</b></td></tr>
-              </tbody>
-            </table>
-          </div>
+          ${tableBlock(isEn ? 'Table 2.' : 'Tabla 2.', cap2, head2, rows2)}
+          ${rn.calibration_intro ? `<p>${linkGlossaryTerms(cleanLatexInline(rn.calibration_intro))}</p>` : ''}
+          ${tableBlock(isEn ? 'Table 3.' : 'Tabla 3.', cap3, head3, rows3)}
+          ${rn.null_intro ? `<p>${linkGlossaryTerms(cleanLatexInline(rn.null_intro))}</p>` : ''}
+          ${tableBlock(isEn ? 'Table 4.' : 'Tabla 4.', cap4, head4, rows4)}
           ${rn.ablations_summary ? `<p>${linkGlossaryTerms(cleanLatexInline(rn.ablations_summary))}</p>` : ''}
           <h2>${ui.secDiscussion}</h2>
           ${discHtml}
@@ -1839,12 +1924,13 @@ ${glossaryTex}
             <tbody>${ockhamHtml}</tbody>
           </table>
           <h2>${ui.appendixB}</h2>
-          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">${ui.glossaryHint}</p>
+          <p class="lat-print-hide" style="font-size:0.84rem; color:var(--text-muted); margin-top:0;">${ui.glossaryHint}</p>
           ${glossaryHtml}
+          ${metadata.appendix_c ? `<h2>${isEn ? 'Appendix C: Formal Verification in Lean 4 & Reproducibility' : 'Anexo C: Verificación Formal en Lean 4 y Reproducibilidad'}</h2><p style="font-size:0.88rem; line-height:1.6;">${cleanLatexInline(metadata.appendix_c.replace(/\\section\*\{[^}]+\}(\\label\{[^}]+\})?\s*/g, '').replace(/\\url\{([^}]+)\}/g, '$1'))}</p>` : ''}
         </div>
       `;
       renderLatexIn(el);
-      if (!hasManifest) {
+      {
         const anc = results.regimen_anclado;
         const abi = results.regimen_lazo_abierto;
         const layers = anc.deriva_langevin_media.map((_, i) => i + 1);
@@ -1859,9 +1945,9 @@ ${glossaryTex}
         }
         if (document.getElementById('lat-paper-fig-2')) {
           Plotly.react('lat-paper-fig-2', [
-            { x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: `${lblAnc} R_sol`, line: { color: '#0284C7', width: 2.2 } },
-            { x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: `${lblAbi} R_sol`, line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
-          ], Object.assign(getPlotlyLayout(isEn ? 'Layer l ≥ l*' : 'Capa l ≥ l*', 'R_sol(l)'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
+            { x: recLayers, y: anc.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: `${lblAnc} R_ang`, line: { color: '#0284C7', width: 2.2 } },
+            { x: recLayers, y: abi.recuperacion_coseno_ruido, type: 'scatter', mode: 'lines+markers', name: `${lblAbi} R_ang`, line: { color: '#E11D48', width: 2.2, dash: 'dash' } }
+          ], Object.assign(getPlotlyLayout(isEn ? 'Layer l ≥ l*' : 'Capa l ≥ l*', 'R_ang(l)'), { margin: { t: 14, r: 12, b: 36, l: 46 } }), { responsive: true, displayModeBar: false });
         }
         if (document.getElementById('lat-paper-fig-3')) {
           Plotly.react('lat-paper-fig-3', [
@@ -1876,13 +1962,13 @@ ${glossaryTex}
       renderAssembledPaper();
       const content = document.getElementById('lat-paper-rendered').innerHTML;
       const win = window.open('', '_blank');
-      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(getLatentResearch().metadata.title)}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><style>body{font-family:Georgia,'Times New Roman',serif;max-width:820px;margin:28px auto;padding:0 24px;line-height:1.68;color:#111;font-size:11.5pt;} h1{font-size:16pt;font-family:sans-serif;} h2{font-size:12pt;font-family:sans-serif;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:20px;} h3{font-size:10.5pt;font-family:sans-serif;color:#0369a1;} .lat-eq-badge{display:none;} .lat-eq-clickable{border:1px solid #ddd;border-left:3px solid #0284c7;padding:10px 14px;margin:10px 0;background:#f8fafc;} .lat-eq-row{display:flex;justify-content:space-between;align-items:center;} .lat-eq-math{flex:1;text-align:center;} table{width:100%;border-collapse:collapse;font-size:9pt;} th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;}</style></head><body>${content}</body></html>`);
+      win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${escapeHtml(getLatentResearch().metadata.title)}</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><style>body{font-family:Georgia,'Times New Roman',serif;max-width:820px;margin:28px auto;padding:0 24px;line-height:1.68;color:#111;font-size:11.5pt;} h1{font-size:16pt;font-family:sans-serif;} h2{font-size:12pt;font-family:sans-serif;border-bottom:1px solid #ccc;padding-bottom:3px;margin-top:20px;} h3{font-size:10.5pt;font-family:sans-serif;color:#0369a1;} .lat-eq-badge,.lat-print-hide{display:none;} .lat-eq-clickable{border:1px solid #ddd;border-left:3px solid #0284c7;padding:10px 14px;margin:10px 0;background:#f8fafc;} .lat-eq-row{display:flex;justify-content:space-between;align-items:center;} .lat-eq-math{flex:1;text-align:center;} table{width:100%;border-collapse:collapse;font-size:9pt;} th,td{border-bottom:1px solid #ddd;padding:6px;text-align:left;}</style></head><body>${content}</body></html>`);
       win.document.close();
       setTimeout(() => win.print(), 450);
     }
 
     function refreshLatexPreview() {
-      const tex = buildFullLatexManuscript(getLatentResearch(), latExperimentData || getDefaultExperimentData(), latManifestFigures, latTexFormat, latLang);
+      const tex = buildFullLatexManuscript(getLatentResearch(), latExperimentData || getDefaultExperimentData(), latManifestFigures, latTexFormat, latLang, LATENT_EXTRAS);
       document.getElementById('lat-tex-preview').value = tex;
       if (latTexViewMode === 'rendered') renderAssembledPaper();
     }
@@ -1917,6 +2003,9 @@ ${glossaryTex}
         scripts_js.replace("__RESEARCH_JSON__", research_js)
         .replace("__RESEARCH_EN_JSON__", research_en_js)
         .replace("__REAL_RESULTS_JSON__", real_results_js)
+        .replace("__MULTIMODEL_JSON__", multimodel_js)
+        .replace("__CALIBRATION_JSON__", calibration_js)
+        .replace("__NULLCONTROL_JSON__", nullcontrol_js)
         .replace("__EXPERIMENT_PY_JSON__", experiment_js)
         .replace("__FIGURES_PY_JSON__", figures_py_js)
         .replace("__LATEX_TS_JSON__", latex_ts_js)

@@ -1,0 +1,170 @@
+{
+  "gpt2": {
+    "anchored": {
+      "factual_accuracy": 0.25,
+      "factual_accuracy_ci95": [
+        0.15,
+        0.3667
+      ],
+      "hallucination_rate": 0.75,
+      "prob_top1_mean": 0.1774,
+      "prob_top1_ci95": [
+        0.1461,
+        0.2105
+      ],
+      "logit_entropy_mean": 5.6581,
+      "logit_entropy_ci95": [
+        5.4291,
+        5.878
+      ]
+    },
+    "open_loop": {
+      "factual_accuracy": 0.0167,
+      "factual_accuracy_ci95": [
+        0.0,
+        0.05
+      ],
+      "hallucination_rate": 0.9833,
+      "prob_top1_mean": 0.1681,
+      "prob_top1_ci95": [
+        0.1382,
+        0.2017
+      ],
+      "logit_entropy_mean": 5.6071,
+      "logit_entropy_ci95": [
+        5.39,
+        5.8166
+      ]
+    },
+    "neutral_filler": {
+      "factual_accuracy": 0.0,
+      "factual_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "hallucination_rate": 1.0,
+      "prob_top1_mean": 0.1693,
+      "prob_top1_ci95": [
+        0.138,
+        0.2035
+      ],
+      "logit_entropy_mean": 5.5068,
+      "logit_entropy_ci95": [
+        5.2128,
+        5.7808
+      ]
+    }
+  },
+  "EleutherAI/pythia-410m": {
+    "anchored": {
+      "factual_accuracy": 0.7667,
+      "factual_accuracy_ci95": [
+        0.6667,
+        0.8667
+      ],
+      "hallucination_rate": 0.2333,
+      "prob_top1_mean": 0.2992,
+      "prob_top1_ci95": [
+        0.2563,
+        0.3447
+      ],
+      "logit_entropy_mean": 3.922,
+      "logit_entropy_ci95": [
+        3.6836,
+        4.1504
+      ]
+    },
+    "open_loop": {
+      "factual_accuracy": 0.0167,
+      "factual_accuracy_ci95": [
+        0.0,
+        0.05
+      ],
+      "hallucination_rate": 0.9833,
+      "prob_top1_mean": 0.1991,
+      "prob_top1_ci95": [
+        0.1692,
+        0.2303
+      ],
+      "logit_entropy_mean": 4.4288,
+      "logit_entropy_ci95": [
+        4.2371,
+        4.618
+      ]
+    },
+    "neutral_filler": {
+      "factual_accuracy": 0.0167,
+      "factual_accuracy_ci95": [
+        0.0,
+        0.05
+      ],
+      "hallucination_rate": 0.9833,
+      "prob_top1_mean": 0.1911,
+      "prob_top1_ci95": [
+        0.1656,
+        0.2177
+      ],
+      "logit_entropy_mean": 4.3987,
+      "logit_entropy_ci95": [
+        4.2103,
+        4.5823
+      ]
+    }
+  },
+  "Qwen/Qwen2.5-0.5B": {
+    "anchored": {
+      "factual_accuracy": 0.8833,
+      "factual_accuracy_ci95": [
+        0.8,
+        0.95
+      ],
+      "hallucination_rate": 0.1167,
+      "prob_top1_mean": 0.6239,
+      "prob_top1_ci95": [
+        0.5577,
+        0.6901
+      ],
+      "logit_entropy_mean": 1.6376,
+      "logit_entropy_ci95": [
+        1.3608,
+        1.928
+      ]
+    },
+    "open_loop": {
+      "factual_accuracy": 0.0,
+      "factual_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "hallucination_rate": 1.0,
+      "prob_top1_mean": 0.463,
+      "prob_top1_ci95": [
+        0.413,
+        0.5154
+      ],
+      "logit_entropy_mean": 2.6608,
+      "logit_entropy_ci95": [
+        2.399,
+        2.924
+      ]
+    },
+    "neutral_filler": {
+      "factual_accuracy": 0.0,
+      "factual_accuracy_ci95": [
+        0.0,
+        0.0
+      ],
+      "hallucination_rate": 1.0,
+      "prob_top1_mean": 0.4458,
+      "prob_top1_ci95": [
+        0.3938,
+        0.501
+      ],
+      "logit_entropy_mean": 2.7763,
+      "logit_entropy_ci95": [
+        2.5112,
+        3.043
+      ]
+    }
+  }
+}

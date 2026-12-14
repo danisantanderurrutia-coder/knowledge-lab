@@ -46,12 +46,16 @@ export interface ResearchData {
     intro_equation?: string;
     intro_continuation?: string;
     intro_roadmap?: string;
+    related_work?: string;
+    intro_cite_keys?: string[];
     results_narrative?: {
       intro: string;
       fig1_intro: string;
       fig2_intro: string;
       fig3_intro: string;
       multimodel_intro?: string;
+      calibration_intro?: string;
+      null_intro?: string;
       ablations_summary?: string;
       fig1_caption: string;
       fig2_caption: string;
@@ -60,6 +64,7 @@ export interface ResearchData {
     discussion_sections?: DiscussionSection[];
     pre_ln_discussion?: string;
     conclusions: string;
+    appendix_c?: string;
   };
   ockham_pruning_log: Array<{
     id: string;
@@ -109,7 +114,7 @@ const I18N = {
     tableValCol: "Valor Empírico",
     defaultModelLabel: "$N=15$ Pares Sintéticos",
     figPending: (n: number, file: string) =>
-      `\\textbf{Figura ${n} pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py} para insertar \\texttt{${file}}`,
+      `\\textbf{Figura ${n} pendiente:} Ejecutar \\texttt{generate\\_paper\\_figures.py} para generar \\texttt{${file}\\_es.png}`,
     appendixA: "Anexo A: Auditoría de Parsimonia (Registro de Podas de Ockham)",
     ockhamCol1: "Abstracción Prematura Podada",
     ockhamCol2: "Observable Empírico Sustituto y Justificación",
@@ -131,7 +136,7 @@ const I18N = {
     tableValCol: "Empirical Value",
     defaultModelLabel: "$N=15$ Synthetic Pairs",
     figPending: (n: number, file: string) =>
-      `\\textbf{Figure ${n} pending:} Run \\texttt{generate\\_paper\\_figures.py} to insert \\texttt{${file}}`,
+      `\\textbf{Figure ${n} pending:} Run \\texttt{generate\\_paper\\_figures.py} to generate \\texttt{${file}\\_en.png}`,
     appendixA: "Appendix A: Parsimony Audit (Ockham's Pruning Log)",
     ockhamCol1: "Pruned Premature Abstraction",
     ockhamCol2: "Empirical Substitute Observable and Justification",
@@ -141,12 +146,29 @@ const I18N = {
   },
 } as const;
 
+export interface ManuscriptExtras {
+  multimodel?: Array<Record<string, any>> | null;
+  calibration?: Record<string, any> | null;
+  nullControl?: Array<Record<string, any>> | null;
+}
+
+const fmtP = (p: any): string => {
+  const x = Number(p);
+  if (Number.isNaN(x)) return "--";
+  if (x < 1e-6) return "$<10^{-6}$";
+  if (x < 1e-3) return `$${x.toExponential(1)}$`;
+  return `$${x.toFixed(3)}$`;
+};
+const fmtCI = (v: number, ci?: number[]): string =>
+  ci && ci.length === 2 ? `$${v.toFixed(3)}$ [$${ci[0].toFixed(3)}$, $${ci[1].toFixed(3)}$]` : `$${v.toFixed(3)}$`;
+
 export function buildFullLatexManuscript(
   research: ResearchData,
   results?: Record<string, any> | null,
   figures?: Array<{ filename: string; caption: string }> | null,
   format: ManuscriptFormat = "issra",
-  lang?: ManuscriptLang
+  lang?: ManuscriptLang,
+  extras?: ManuscriptExtras | null
 ): string {
   const effectiveLang: ManuscriptLang = lang || research.metadata.lang || "es";
   const t = I18N[effectiveLang];
@@ -290,22 +312,69 @@ ${t.babel}
     .replace(/Figura 1/g, "Figura~\\ref{fig:regla_tres}")
     .replace(/Figure 1/g, "Figure~\\ref{fig:regla_tres}");
   const fig2RefIntro = (rn?.fig2_intro || "")
-    .replace(/Figura 2/g, "Figura~\\ref{fig:soliton}")
-    .replace(/Figure 2/g, "Figure~\\ref{fig:soliton}");
+    .replace(/Figura 2/g, "Figura~\\ref{fig:angular}")
+    .replace(/Figure 2/g, "Figure~\\ref{fig:angular}");
   const fig3RefIntro = (rn?.fig3_intro || "")
     .replace(/Figura 3/g, "Figura~\\ref{fig:certeza}")
     .replace(/Figure 3/g, "Figure~\\ref{fig:certeza}");
-  const multimodelRefIntro = (rn?.multimodel_intro || "")
-    .replace(/Tabla 2/g, "Tabla~\\ref{tab:multimodelo}")
-    .replace(/Table 2/g, "Table~\\ref{tab:multimodelo}");
-  const table2Caption =
-    effectiveLang === "en"
-      ? "Multi-model empirical comparison across three Transformer families ($N=15$ synthetic pairs, $\\sigma=0.5$)."
-      : "Comparativa empírica multi-modelo en tres familias Transformer ($N=15$ pares sintéticos, $\\sigma=0.5$).";
-  const table2Head =
-    effectiveLang === "en"
-      ? "\\textbf{Model} & \\textbf{Layers ($l^*$)} & \\textbf{Paired Drift $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)} & \\textbf{$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)} & \\textbf{Top-1 (Anc / Open)} \\\\"
-      : "\\textbf{Modelo} & \\textbf{Capas ($l^*$)} & \\textbf{Deriva $p_{\\text{FDR}}$ ($r_{\\text{rb}}$)} & \\textbf{$\\Delta R_{\\text{sol}}$ ($p_{\\text{FDR}}$)} & \\textbf{Top-1 (Anc / Abi)} \\\\";
+  const refTables = (s?: string) =>
+    (s || "")
+      .replace(/Tabla 2/g, "Tabla~\\ref{tab:multimodelo}")
+      .replace(/Table 2/g, "Table~\\ref{tab:multimodelo}")
+      .replace(/Tabla 3/g, "Tabla~\\ref{tab:calibracion}")
+      .replace(/Table 3/g, "Table~\\ref{tab:calibracion}")
+      .replace(/Tabla 4/g, "Tabla~\\ref{tab:nulo}")
+      .replace(/Table 4/g, "Table~\\ref{tab:nulo}");
+  const multimodelRefIntro = refTables(rn?.multimodel_intro);
+  const calibrationRefIntro = refTables(rn?.calibration_intro);
+  const nullRefIntro = refTables(rn?.null_intro);
+  const en = effectiveLang === "en";
+  const modelName = (m: string) => m.split("/").pop() as string;
+  const table2Caption = en
+    ? `Multi-model comparison ($N=${results?.num_pares_evaluados ?? 60}$ pairs, $\\sigma=0.5$). Effect sizes with 95\\% bootstrap CIs; $p$ values are Benjamini--Hochberg adjusted.`
+    : `Comparativa multi-modelo ($N=${results?.num_pares_evaluados ?? 60}$ pares, $\\sigma=0.5$). Tamaños de efecto con IC bootstrap al 95\\%; valores $p$ ajustados por Benjamini--Hochberg.`;
+  const table2Head = en
+    ? "\\textbf{Model} & \\textbf{Layers ($l^*$)} & \\textbf{Paired drift $p_{\\text{FDR}}$} & \\textbf{$r_{\\text{rb}}$ [95\\% CI]} & \\textbf{$\\Delta R_{\\text{ang}}$ [95\\% CI]} \\\\"
+    : "\\textbf{Modelo} & \\textbf{Capas ($l^*$)} & \\textbf{Deriva pareada $p_{\\text{FDR}}$} & \\textbf{$r_{\\text{rb}}$ [IC 95\\%]} & \\textbf{$\\Delta R_{\\text{ang}}$ [IC 95\\%]} \\\\";
+  const table2Rows = (extras?.multimodel || [])
+    .map(
+      (r: any) =>
+        `\\texttt{${modelName(r.modelo)}} & ${r.num_capas} (${r.l_star}) & ${fmtP(r.wilcoxon_pares_deriva_p_fdr)} & ${fmtCI(r.rank_biserial_pares_deriva, r.rank_biserial_ci95)} & ${fmtCI(r.ganancia_refocalizacion_neta, r.ganancia_refocalizacion_ci95)} \\\\`
+    )
+    .join("\n");
+  const table3Caption = en
+    ? "Factual calibration: top-1 probability and exact-match accuracy (mean [95\\% CI]) per condition."
+    : "Calibración factual: probabilidad top-1 y exactitud por coincidencia exacta (media [IC 95\\%]) por condición.";
+  const table3Head = en
+    ? "\\textbf{Model} & \\textbf{Condition} & \\textbf{Top-1 prob.} & \\textbf{Accuracy} \\\\"
+    : "\\textbf{Modelo} & \\textbf{Condición} & \\textbf{Prob. top-1} & \\textbf{Exactitud} \\\\";
+  const condLabel: Record<string, string> = en
+    ? { anchored: "Anchored", open_loop: "Open loop", neutral_filler: "Neutral filler" }
+    : { anchored: "Anclado", open_loop: "Lazo abierto", neutral_filler: "Relleno neutro" };
+  const table3Rows = Object.entries(extras?.calibration || {})
+    .flatMap(([m, v]: [string, any]) =>
+      ["anchored", "open_loop", "neutral_filler"].map(
+        (c) =>
+          `\\texttt{${modelName(m)}} & ${condLabel[c]} & ${fmtCI(v[c].prob_top1_mean, v[c].prob_top1_ci95)} & ${fmtCI(v[c].factual_accuracy, v[c].factual_accuracy_ci95)} \\\\`
+      )
+    )
+    .join("\n");
+  const table4Caption = en
+    ? "Passive-identity null control at layer $L-1$: observed cosine, null cosine, and their difference (95\\% bootstrap CI over 120 prompts)."
+    : "Control nulo de identidad pasiva en la capa $L-1$: coseno observado, coseno nulo y su diferencia (IC bootstrap 95\\% sobre 120 prompts).";
+  const table4Head = en
+    ? "\\textbf{Model} & \\textbf{$R_{\\text{ang}}$ obs.} & \\textbf{$R_{\\text{null}}$} & \\textbf{$\\Delta_{\\text{null}}$ [95\\% CI]} \\\\"
+    : "\\textbf{Modelo} & \\textbf{$R_{\\text{ang}}$ obs.} & \\textbf{$R_{\\text{null}}$} & \\textbf{$\\Delta_{\\text{null}}$ [IC 95\\%]} \\\\";
+  const table4Rows = (extras?.nullControl || [])
+    .map(
+      (r: any) =>
+        `\\texttt{${modelName(r.modelo)}} & $${r.cos_observado_medio.toFixed(4)}$ & $${r.cos_nulo_pasivo_medio.toFixed(4)}$ & ${fmtCI(r.brecha_observado_menos_nulo, r.brecha_ci95)} \\\\`
+    )
+    .join("\n");
+  const tableCols = (ok: boolean, spec: string, head: string, rows: string) =>
+    ok ? `\\begin{tabular}{${spec}}\n\\toprule\n${head}\n\\midrule\n${rows}\n\\bottomrule\n\\end{tabular}` : "";
+  const introCites = (metadata.intro_cite_keys || ["chen2018", "mandt2017"]).join(",");
+  const figName = (base: string) => `paper_figures/${base}_${effectiveLang}.png`;
 
   return `${preamble}
 \\usepackage{graphicx}
@@ -338,13 +407,15 @@ ${metadata.intro_equation || "\\mathcal{P}(w_1, w_2, \\dots, w_T) = \\prod_{t=1}
 \\label{eq:autoregressive}
 \\end{equation}
 
-${metadata.intro_continuation || ""} \\cite{chen2018,mandt2017}
+${metadata.intro_continuation || ""} \\cite{${introCites}}
 
 \\begin{quote}
 \\noindent \\textbf{${t.ockhamTitle}} ${metadata.epistemological_rule} ${metadata.ockham_filter}
 \\end{quote}
 
 ${metadata.intro_roadmap || ""}
+
+${metadata.related_work || ""}
 
 ${modulesTex}
 
@@ -370,10 +441,10 @@ ${fig1RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig1_regla_de_tres.png}{%
-  \\includegraphics[width=0.92\\textwidth]{paper_figures/fig1_regla_de_tres.png}%
+\\IfFileExists{${figName("fig1_regla_de_tres")}}{%
+  \\includegraphics[width=0.92\\textwidth]{${figName("fig1_regla_de_tres")}}%
 }{%
-  \\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.8em}${t.figPending(1, "fig1\\_regla\\_de\\_tres.png")}\\vspace{1.8em}}}%
+  \\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.8em}${t.figPending(1, "fig1\\_regla\\_de\\_tres")}\\vspace{1.8em}}}%
 }
 \\caption{${fig1Caption}}
 \\label{fig:regla_tres}
@@ -383,23 +454,23 @@ ${fig2RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig2_perturbacion_solitonica.png}{%
-  \\includegraphics[width=0.84\\textwidth]{paper_figures/fig2_perturbacion_solitonica.png}%
+\\IfFileExists{${figName("fig2_perturbacion_angular")}}{%
+  \\includegraphics[width=0.88\\textwidth]{${figName("fig2_perturbacion_angular")}}%
 }{%
-  \\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.8em}${t.figPending(2, "fig2\\_perturbacion\\_solitonica.png")}\\vspace{1.8em}}}%
+  \\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.8em}${t.figPending(2, "fig2\\_perturbacion\\_angular")}\\vspace{1.8em}}}%
 }
 \\caption{${fig2Caption}}
-\\label{fig:soliton}
+\\label{fig:angular}
 \\end{${figEnv}}
 
 ${fig3RefIntro}
 
 \\begin{${figEnv}}[htbp]
 \\centering
-\\IfFileExists{paper_figures/fig3_certeza_lazo_abierto.png}{%
-  \\includegraphics[width=0.88\\textwidth]{paper_figures/fig3_certeza_lazo_abierto.png}%
+\\IfFileExists{${figName("fig3_certeza_y_exactitud")}}{%
+  \\includegraphics[width=0.92\\textwidth]{${figName("fig3_certeza_y_exactitud")}}%
 }{%
-  \\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.8em}${t.figPending(3, "fig3\\_certeza\\_lazo\\_abierto.png")}\\vspace{1.8em}}}%
+  \\fbox{\\parbox{0.88\\textwidth}{\\centering\\vspace{1.8em}${t.figPending(3, "fig3\\_certeza\\_y\\_exactitud")}\\vspace{1.8em}}}%
 }
 \\caption{${fig3Caption}}
 \\label{fig:certeza}
@@ -411,15 +482,25 @@ ${multimodelRefIntro}
 \\centering
 \\caption{${table2Caption}}
 \\label{tab:multimodelo}
-\\begin{tabular}{lcccc}
-\\toprule
-${table2Head}
-\\midrule
-\\texttt{gpt2} & 12 (6) & $0.0002$ ($1.00$) & $+0.1056$ ($<0.0001$) & $0.141$ / $0.137$ \\\\
-\\texttt{pythia-410m} & 24 (12) & $0.0958$ ($-0.58$) & $+0.0753$ ($<0.0001$) & $0.301$ / $0.194$ \\\\
-\\texttt{Qwen2.5-0.5B} & 24 (12) & $0.0161$ ($0.78$) & $+0.0948$ ($<0.0001$) & $0.630$ / $0.437$ \\\\
-\\bottomrule
-\\end{tabular}
+${tableCols(table2Rows.length > 0, "lcccc", table2Head, table2Rows)}
+\\end{table}
+
+${calibrationRefIntro}
+
+\\begin{table}[htbp]
+\\centering
+\\caption{${table3Caption}}
+\\label{tab:calibracion}
+${tableCols(table3Rows.length > 0, "llcc", table3Head, table3Rows)}
+\\end{table}
+
+${nullRefIntro}
+
+\\begin{table}[htbp]
+\\centering
+\\caption{${table4Caption}}
+\\label{tab:nulo}
+${tableCols(table4Rows.length > 0, "lccc", table4Head, table4Rows)}
 \\end{table}
 
 ${rn?.ablations_summary || ""}
@@ -455,6 +536,8 @@ ${ockhamRows}
 
 \\section*{${t.appendixB}}
 ${glossaryTex}
+
+${metadata.appendix_c ? `\\vspace{1.5em}\n${metadata.appendix_c}` : ""}
 
 \\end{appendices}
 

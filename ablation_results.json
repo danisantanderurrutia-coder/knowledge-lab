@@ -1,6 +1,7 @@
 {
   "modelo": "gpt2",
-  "num_pares": 15,
+  "num_pares": 60,
+  "indexacion_capas": "1-based",
   "sigma_sweep": [
     {
       "noise_ratio": 0.25,
@@ -8,62 +9,94 @@
       "anchored": {
         "cos_t0_mean": 0.97,
         "cos_final_mean": 0.9998,
-        "delta_r_sol_mean": 0.0297,
-        "delta_r_sol_std": 0.0013
+        "delta_r_sol_mean": 0.0298,
+        "delta_r_sol_ci95": [
+          0.0294,
+          0.0302
+        ],
+        "delta_r_sol_std": 0.0015
       },
       "open_loop": {
         "cos_t0_mean": 0.97,
         "cos_final_mean": 0.9998,
-        "delta_r_sol_mean": 0.0298,
-        "delta_r_sol_std": 0.0013
+        "delta_r_sol_mean": 0.0299,
+        "delta_r_sol_ci95": [
+          0.0295,
+          0.0302
+        ],
+        "delta_r_sol_std": 0.0015
       }
     },
     {
       "noise_ratio": 0.5,
       "l_star": 6,
       "anchored": {
-        "cos_t0_mean": 0.8937,
-        "cos_final_mean": 0.9992,
-        "delta_r_sol_mean": 0.1054,
-        "delta_r_sol_std": 0.0044
+        "cos_t0_mean": 0.8934,
+        "cos_final_mean": 0.9991,
+        "delta_r_sol_mean": 0.1057,
+        "delta_r_sol_ci95": [
+          0.1044,
+          0.1071
+        ],
+        "delta_r_sol_std": 0.0053
       },
       "open_loop": {
-        "cos_t0_mean": 0.8935,
+        "cos_t0_mean": 0.8932,
         "cos_final_mean": 0.9992,
-        "delta_r_sol_mean": 0.1057,
-        "delta_r_sol_std": 0.0045
+        "delta_r_sol_mean": 0.1059,
+        "delta_r_sol_ci95": [
+          0.1046,
+          0.1073
+        ],
+        "delta_r_sol_std": 0.0053
       }
     },
     {
       "noise_ratio": 0.75,
       "l_star": 6,
       "anchored": {
-        "cos_t0_mean": 0.7983,
-        "cos_final_mean": 0.998,
-        "delta_r_sol_mean": 0.1997,
-        "delta_r_sol_std": 0.0084
+        "cos_t0_mean": 0.7975,
+        "cos_final_mean": 0.9978,
+        "delta_r_sol_mean": 0.2003,
+        "delta_r_sol_ci95": [
+          0.1977,
+          0.2029
+        ],
+        "delta_r_sol_std": 0.0104
       },
       "open_loop": {
-        "cos_t0_mean": 0.7976,
-        "cos_final_mean": 0.9982,
-        "delta_r_sol_mean": 0.2006,
-        "delta_r_sol_std": 0.0085
+        "cos_t0_mean": 0.7971,
+        "cos_final_mean": 0.9981,
+        "delta_r_sol_mean": 0.201,
+        "delta_r_sol_ci95": [
+          0.1984,
+          0.2036
+        ],
+        "delta_r_sol_std": 0.0103
       }
     },
     {
       "noise_ratio": 1.0,
       "l_star": 6,
       "anchored": {
-        "cos_t0_mean": 0.7042,
-        "cos_final_mean": 0.9928,
-        "delta_r_sol_mean": 0.2886,
-        "delta_r_sol_std": 0.0195
+        "cos_t0_mean": 0.7031,
+        "cos_final_mean": 0.9953,
+        "delta_r_sol_mean": 0.2922,
+        "delta_r_sol_ci95": [
+          0.288,
+          0.2965
+        ],
+        "delta_r_sol_std": 0.0167
       },
       "open_loop": {
-        "cos_t0_mean": 0.7031,
-        "cos_final_mean": 0.9963,
-        "delta_r_sol_mean": 0.2932,
-        "delta_r_sol_std": 0.0128
+        "cos_t0_mean": 0.7024,
+        "cos_final_mean": 0.9962,
+        "delta_r_sol_mean": 0.2938,
+        "delta_r_sol_ci95": [
+          0.2899,
+          0.2977
+        ],
+        "delta_r_sol_std": 0.0156
       }
     }
   ],
@@ -72,58 +105,86 @@
       "l_star": 3,
       "noise_ratio": 0.5,
       "anchored": {
-        "cos_t0_mean": 0.8941,
-        "cos_final_mean": 0.9993,
-        "delta_r_sol_mean": 0.1052,
-        "delta_r_sol_std": 0.0054
+        "cos_t0_mean": 0.8934,
+        "cos_final_mean": 0.9992,
+        "delta_r_sol_mean": 0.1057,
+        "delta_r_sol_ci95": [
+          0.1043,
+          0.1071
+        ],
+        "delta_r_sol_std": 0.0055
       },
       "open_loop": {
-        "cos_t0_mean": 0.8937,
-        "cos_final_mean": 0.9994,
-        "delta_r_sol_mean": 0.1057,
-        "delta_r_sol_std": 0.0053
+        "cos_t0_mean": 0.8932,
+        "cos_final_mean": 0.9991,
+        "delta_r_sol_mean": 0.1059,
+        "delta_r_sol_ci95": [
+          0.1045,
+          0.1072
+        ],
+        "delta_r_sol_std": 0.0054
       }
     },
     {
       "l_star": 6,
       "noise_ratio": 0.5,
       "anchored": {
-        "cos_t0_mean": 0.8937,
-        "cos_final_mean": 0.9992,
-        "delta_r_sol_mean": 0.1054,
-        "delta_r_sol_std": 0.0044
+        "cos_t0_mean": 0.8934,
+        "cos_final_mean": 0.9991,
+        "delta_r_sol_mean": 0.1057,
+        "delta_r_sol_ci95": [
+          0.1044,
+          0.1071
+        ],
+        "delta_r_sol_std": 0.0053
       },
       "open_loop": {
-        "cos_t0_mean": 0.8935,
+        "cos_t0_mean": 0.8932,
         "cos_final_mean": 0.9992,
-        "delta_r_sol_mean": 0.1057,
-        "delta_r_sol_std": 0.0045
+        "delta_r_sol_mean": 0.1059,
+        "delta_r_sol_ci95": [
+          0.1046,
+          0.1073
+        ],
+        "delta_r_sol_std": 0.0053
       }
     },
     {
       "l_star": 9,
       "noise_ratio": 0.5,
       "anchored": {
-        "cos_t0_mean": 0.8939,
+        "cos_t0_mean": 0.8932,
         "cos_final_mean": 0.999,
-        "delta_r_sol_mean": 0.105,
-        "delta_r_sol_std": 0.0043
+        "delta_r_sol_mean": 0.1057,
+        "delta_r_sol_ci95": [
+          0.1044,
+          0.107
+        ],
+        "delta_r_sol_std": 0.0052
       },
       "open_loop": {
-        "cos_t0_mean": 0.8938,
-        "cos_final_mean": 0.9989,
-        "delta_r_sol_mean": 0.1051,
-        "delta_r_sol_std": 0.0041
+        "cos_t0_mean": 0.8931,
+        "cos_final_mean": 0.9988,
+        "delta_r_sol_mean": 0.1057,
+        "delta_r_sol_ci95": [
+          0.1043,
+          0.107
+        ],
+        "delta_r_sol_std": 0.0053
       }
     }
   ],
   "length_matched_control": {
-    "wilcoxon_pares_deriva_p_fdr": 0.053009,
-    "rank_biserial_pares_deriva": 0.6167,
-    "jensen_shannon_entropia": 0.000366,
-    "ganancia_refocalizacion_anclado": 0.1054,
-    "ganancia_refocalizacion_abierto_len_matched": 0.1054,
-    "prob_top1_anclado": 0.1406,
-    "prob_top1_abierto_len_matched": 0.1874
+    "wilcoxon_pares_deriva_p_fdr": 0.336741,
+    "rank_biserial_pares_deriva": 0.1803,
+    "rank_biserial_ci95": [
+      -0.1148,
+      0.4568
+    ],
+    "jensen_shannon_entropia": 0.000308,
+    "ganancia_refocalizacion_anclado": 0.1057,
+    "ganancia_refocalizacion_abierto_len_matched": 0.1058,
+    "prob_top1_anclado": 0.1774,
+    "prob_top1_abierto_len_matched": 0.1693
   }
 }
