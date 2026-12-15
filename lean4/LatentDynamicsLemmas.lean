@@ -17,11 +17,11 @@ namespace LatentDynamics
 
 /-- Minimal algebraic structure for a complex-like scalar field with conjugation. -/
 structure ComplexScalar (C : Type u) where
+  zero : C
   mul : C → C → C
   conj : C → C
   mul_comm : ∀ a b : C, mul a b = mul b a
   mul_right_cancel : ∀ {a b c : C}, c ≠ zero → mul a c = mul b c → a = b
-  zero : C
 
 /-- Minimal inner-product space over a scalar type `C`. -/
 structure InnerSpace (C V : Type u) (S : ComplexScalar C) where
