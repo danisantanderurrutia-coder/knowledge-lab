@@ -158,6 +158,7 @@ index_html = """<!DOCTYPE html>
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       padding: 18px 28px 60px 28px;
+      overflow-x: hidden;
       transition: background-color 0.25s ease, color 0.25s ease;
     }}
     :root[data-theme="starry"] .paper-masthead,
@@ -225,28 +226,40 @@ index_html = """<!DOCTYPE html>
       z-index: 60;
     }}
 
-    /* HERO CABECERA */
+    /* HERO CABECERA FULL-BLEED */
     .lab-hero {{
       background: #04070D url("hero_banner.jpg") right center / cover no-repeat;
-      border: 1px solid rgba(56, 189, 248, 0.22);
-      border-radius: 22px;
-      padding: 42px 38px;
-      margin-bottom: 24px;
+      border-top: 1px solid rgba(56, 189, 248, 0.22);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 0;
+      width: 100vw;
+      margin-left: calc(50% - 50vw);
+      margin-right: calc(50% - 50vw);
+      padding: 56px 28px;
+      margin-bottom: 20px;
       box-shadow: 0 20px 50px rgba(4, 7, 13, 0.28);
-      display: grid;
-      grid-template-columns: 1.35fr 0.9fr;
-      gap: 32px;
-      align-items: end;
+      display: flex;
+      align-items: center;
       position: relative;
       overflow: hidden;
-      min-height: 340px;
+      min-height: 410px;
     }}
     .lab-hero::before {{
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(95deg, rgba(4, 7, 13, 0.94) 0%, rgba(4, 7, 13, 0.80) 48%, rgba(4, 7, 13, 0.18) 100%);
+      background: linear-gradient(95deg, rgba(4, 7, 13, 0.92) 0%, rgba(4, 7, 13, 0.72) 42%, rgba(4, 7, 13, 0.05) 100%);
       pointer-events: none;
+    }}
+    .lab-hero-inner {{
+      width: 100%;
+      max-width: 1380px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }}
+    .lab-hero-copy {{
+      max-width: 600px;
     }}
     .lab-hero-badge {{
       display: inline-flex;
@@ -316,61 +329,65 @@ index_html = """<!DOCTYPE html>
       backdrop-filter: blur(8px);
     }}
     .lab-hero-panel {{
-      background: rgba(7, 12, 22, 0.66);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      box-shadow: var(--shadow-card);
       border-radius: 16px;
-      padding: 18px;
-      position: relative;
-      z-index: 1;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: minmax(260px, auto) 1fr;
+      gap: 24px;
+      align-items: center;
     }}
     .lab-hero-stats {{
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 16px;
+      padding-right: 24px;
+      border-right: 1px solid var(--border-card);
       text-align: center;
     }}
     .lab-hero-stat-num {{
-      font-size: 21px;
+      font-size: 22px;
       font-weight: 900;
-      color: #38BDF8;
+      color: var(--accent);
     }}
     .lab-hero-stat-lbl {{
       font-size: 11px;
-      color: #94A3B8;
+      color: var(--text-muted);
       font-weight: 600;
     }}
     .lab-hero-pills {{
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }}
     .lab-hero-pill {{
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 12px;
+      padding: 9px 12px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: #F8FAFC;
+      color: var(--text-primary);
       cursor: pointer;
       text-align: left;
       transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
     }}
     .lab-hero-pill:hover {{
-      border-color: #38BDF8;
-      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      background: var(--accent-soft);
       transform: translateY(-1px);
     }}
     @media (max-width: 900px) {{
-      .lab-hero {{ grid-template-columns: 1fr; padding: 26px 22px; min-height: auto; }}
+      .lab-hero {{ padding: 36px 20px; min-height: 300px; }}
       .lab-hero::before {{
-        background: linear-gradient(180deg, rgba(4, 7, 13, 0.88) 0%, rgba(4, 7, 13, 0.72) 60%, rgba(4, 7, 13, 0.88) 100%);
+        background: linear-gradient(180deg, rgba(4, 7, 13, 0.88) 0%, rgba(4, 7, 13, 0.68) 60%, rgba(4, 7, 13, 0.85) 100%);
       }}
+      .lab-hero-panel {{ grid-template-columns: 1fr; gap: 16px; }}
+      .lab-hero-stats {{ padding-right: 0; padding-bottom: 14px; border-right: none; border-bottom: 1px solid var(--border-card); }}
+      .lab-hero-pills {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
     }}
     .top-right-cluster {{
       display: flex;
@@ -1541,43 +1558,47 @@ index_html = """<!DOCTYPE html>
          VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN 2 SECCIONES + 5 ERAS
          ===================================================================== -->
     <section id="view-timeline" class="view-section active">
-      <!-- HERO CABECERA DEL PORTAL -->
+      <!-- HERO CABECERA DEL PORTAL (FULL-BLEED) -->
       <div class="lab-hero">
-        <div style="position:relative; z-index:1;">
-          <div class="lab-hero-badge">OPEN RESEARCH WORKBENCH · 6 DIVISIONES</div>
-          <h1 class="lab-hero-title">SCIENCE LAB</h1>
-          <div class="lab-hero-subtitle">Física Teórica · Dinámica Latente · Estadística Visual</div>
-          <p class="lab-hero-desc">
-            Un entorno vivo para explorar 67 hitos fundacionales de la física, simular sistemas complejos en tiempo real y dominar figuras en R, teoría del error, muestreo y variedades multidimensionales.
-          </p>
-          <div class="lab-hero-actions">
-            <a href="#sec-carousel" class="lab-hero-cta primary">Explorar Cronología (67 Hitos)</a>
-            <button class="lab-hero-cta secondary" onclick="switchDivision('estadistica')">Ir a Estadística &amp; Métodos</button>
+        <div class="lab-hero-inner">
+          <div class="lab-hero-copy">
+            <div class="lab-hero-badge">OPEN RESEARCH WORKBENCH · 6 DIVISIONES</div>
+            <h1 class="lab-hero-title">SCIENCE LAB</h1>
+            <div class="lab-hero-subtitle">Física Teórica · Dinámica Latente · Estadística Visual</div>
+            <p class="lab-hero-desc">
+              Un entorno vivo para explorar 67 hitos fundacionales de la física, simular sistemas complejos en tiempo real y dominar figuras en R, teoría del error, muestreo y variedades multidimensionales.
+            </p>
+            <div class="lab-hero-actions">
+              <a href="#sec-carousel" class="lab-hero-cta primary">Explorar Cronología (67 Hitos)</a>
+              <button class="lab-hero-cta secondary" onclick="switchDivision('estadistica')">Ir a Estadística &amp; Métodos</button>
+            </div>
           </div>
         </div>
-        <div class="lab-hero-panel">
-          <div class="lab-hero-stats">
-            <div>
-              <div class="lab-hero-stat-num">67</div>
-              <div class="lab-hero-stat-lbl">Hitos Históricos</div>
-            </div>
-            <div>
-              <div class="lab-hero-stat-num">6</div>
-              <div class="lab-hero-stat-lbl">Divisiones Lab</div>
-            </div>
-            <div>
-              <div class="lab-hero-stat-num">100%</div>
-              <div class="lab-hero-stat-lbl">Interactivo</div>
-            </div>
+      </div>
+
+      <!-- PANEL DE MÉTRICAS Y 6 DIVISIONES DEBAJO DEL HERO -->
+      <div class="lab-hero-panel">
+        <div class="lab-hero-stats">
+          <div>
+            <div class="lab-hero-stat-num">67</div>
+            <div class="lab-hero-stat-lbl">Hitos Históricos</div>
           </div>
-          <div class="lab-hero-pills">
-            <button class="lab-hero-pill" onclick="switchDivision('optica')">🌿 Ecología y Luz</button>
-            <button class="lab-hero-pill" onclick="switchDivision('bioacustica')">🔊 Bioacústica</button>
-            <button class="lab-hero-pill" onclick="switchDivision('informacional')">🌐 Informacional</button>
-            <button class="lab-hero-pill" onclick="switchDivision('fundamental')">⚛️ Fundamental</button>
-            <button class="lab-hero-pill" onclick="switchDivision('latente')">🧠 Dinámica Latente</button>
-            <button class="lab-hero-pill" onclick="switchDivision('estadistica')">📊 Estadística &amp; R</button>
+          <div>
+            <div class="lab-hero-stat-num">6</div>
+            <div class="lab-hero-stat-lbl">Divisiones Lab</div>
           </div>
+          <div>
+            <div class="lab-hero-stat-num">100%</div>
+            <div class="lab-hero-stat-lbl">Interactivo</div>
+          </div>
+        </div>
+        <div class="lab-hero-pills">
+          <button class="lab-hero-pill" onclick="switchDivision('optica')">🌿 Ecología y Luz</button>
+          <button class="lab-hero-pill" onclick="switchDivision('bioacustica')">🔊 Bioacústica</button>
+          <button class="lab-hero-pill" onclick="switchDivision('informacional')">🌐 Informacional</button>
+          <button class="lab-hero-pill" onclick="switchDivision('fundamental')">⚛️ Fundamental</button>
+          <button class="lab-hero-pill" onclick="switchDivision('latente')">🧠 Dinámica Latente</button>
+          <button class="lab-hero-pill" onclick="switchDivision('estadistica')">📊 Estadística &amp; R</button>
         </div>
       </div>
 
