@@ -227,53 +227,66 @@ index_html = """<!DOCTYPE html>
 
     /* HERO CABECERA */
     .lab-hero {{
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: 20px;
-      padding: 28px 32px;
-      margin-bottom: 22px;
-      box-shadow: var(--shadow-card);
+      background: #04070D url("hero_banner.jpg") right center / cover no-repeat;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 22px;
+      padding: 42px 38px;
+      margin-bottom: 24px;
+      box-shadow: 0 20px 50px rgba(4, 7, 13, 0.28);
       display: grid;
-      grid-template-columns: 1.35fr 0.95fr;
-      gap: 28px;
-      align-items: center;
+      grid-template-columns: 1.35fr 0.9fr;
+      gap: 32px;
+      align-items: end;
       position: relative;
       overflow: hidden;
+      min-height: 340px;
     }}
     .lab-hero::before {{
       content: "";
       position: absolute;
       inset: 0;
-      background: radial-gradient(circle at 85% 20%, var(--accent-soft) 0%, transparent 55%);
+      background: linear-gradient(95deg, rgba(4, 7, 13, 0.94) 0%, rgba(4, 7, 13, 0.80) 48%, rgba(4, 7, 13, 0.18) 100%);
       pointer-events: none;
     }}
     .lab-hero-badge {{
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 4px 12px;
+      padding: 5px 13px;
       border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-text);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
       font-size: 11px;
       font-weight: 800;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.10em;
       text-transform: uppercase;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }}
     .lab-hero-title {{
-      font-size: clamp(24px, 3vw, 34px);
+      font-size: clamp(40px, 5.6vw, 66px);
       font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: -0.025em;
-      color: var(--text-primary);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #FFFFFF 0%, #BAE6FD 55%, #38BDF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin: 0 0 10px 0;
+    }}
+    .lab-hero-subtitle {{
+      font-size: clamp(16px, 1.8vw, 21px);
+      font-weight: 700;
+      color: #E2E8F0;
       margin: 0 0 12px 0;
+      letter-spacing: -0.015em;
     }}
     .lab-hero-desc {{
       font-size: 14.5px;
       line-height: 1.65;
-      color: var(--text-secondary);
-      margin: 0 0 18px 0;
+      color: #94A3B8;
+      margin: 0 0 22px 0;
+      max-width: 560px;
     }}
     .lab-hero-actions {{
       display: flex;
@@ -281,28 +294,32 @@ index_html = """<!DOCTYPE html>
       flex-wrap: wrap;
     }}
     .lab-hero-cta {{
-      padding: 10px 18px;
-      border-radius: 10px;
+      padding: 11px 20px;
+      border-radius: 11px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
       text-decoration: none;
-      transition: transform 0.15s ease, opacity 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }}
-    .lab-hero-cta:hover {{ transform: translateY(-1px); }}
+    .lab-hero-cta:hover {{ transform: translateY(-2px); }}
     .lab-hero-cta.primary {{
-      background: var(--btn-primary-bg);
-      color: var(--btn-primary-text);
+      background: #38BDF8;
+      color: #04070D;
+      box-shadow: 0 6px 20px rgba(56, 189, 248, 0.35);
     }}
     .lab-hero-cta.secondary {{
-      background: var(--btn-sec-bg);
-      color: var(--btn-sec-text);
-      border-color: var(--btn-sec-border);
+      background: rgba(15, 23, 42, 0.72);
+      color: #F8FAFC;
+      border-color: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
     }}
     .lab-hero-panel {{
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-card);
+      background: rgba(7, 12, 22, 0.66);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 18px;
       position: relative;
@@ -314,17 +331,17 @@ index_html = """<!DOCTYPE html>
       gap: 10px;
       margin-bottom: 14px;
       padding-bottom: 14px;
-      border-bottom: 1px solid var(--border-card);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       text-align: center;
     }}
     .lab-hero-stat-num {{
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 900;
-      color: var(--accent-text);
+      color: #38BDF8;
     }}
     .lab-hero-stat-lbl {{
       font-size: 11px;
-      color: var(--text-muted);
+      color: #94A3B8;
       font-weight: 600;
     }}
     .lab-hero-pills {{
@@ -333,23 +350,27 @@ index_html = """<!DOCTYPE html>
       gap: 8px;
     }}
     .lab-hero-pill {{
-      background: var(--bg-card);
-      border: 1px solid var(--border-card);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 12px;
       font-weight: 700;
-      color: var(--text-primary);
+      color: #F8FAFC;
       cursor: pointer;
       text-align: left;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
     }}
     .lab-hero-pill:hover {{
-      border-color: var(--accent);
+      border-color: #38BDF8;
+      background: rgba(56, 189, 248, 0.16);
       transform: translateY(-1px);
     }}
     @media (max-width: 900px) {{
-      .lab-hero {{ grid-template-columns: 1fr; padding: 22px; }}
+      .lab-hero {{ grid-template-columns: 1fr; padding: 26px 22px; min-height: auto; }}
+      .lab-hero::before {{
+        background: linear-gradient(180deg, rgba(4, 7, 13, 0.88) 0%, rgba(4, 7, 13, 0.72) 60%, rgba(4, 7, 13, 0.88) 100%);
+      }}
     }}
     .top-right-cluster {{
       display: flex;
@@ -1523,10 +1544,11 @@ index_html = """<!DOCTYPE html>
       <!-- HERO CABECERA DEL PORTAL -->
       <div class="lab-hero">
         <div style="position:relative; z-index:1;">
-          <div class="lab-hero-badge">SCIENCE LAB · LABORATORIO DE INVESTIGACIÓN ABIERTA</div>
-          <h1 class="lab-hero-title">Física Teórica, Dinámica Latente y Estadística Visual en un solo entorno</h1>
+          <div class="lab-hero-badge">OPEN RESEARCH WORKBENCH · 6 DIVISIONES</div>
+          <h1 class="lab-hero-title">SCIENCE LAB</h1>
+          <div class="lab-hero-subtitle">Física Teórica · Dinámica Latente · Estadística Visual</div>
           <p class="lab-hero-desc">
-            Un espacio vivo para explorar la historia de la física con fuentes primarias, simular sistemas complejos en tiempo real y dominar herramientas visuales en R, teoría del error, muestreo y variedades multidimensionales.
+            Un entorno vivo para explorar 67 hitos fundacionales de la física, simular sistemas complejos en tiempo real y dominar figuras en R, teoría del error, muestreo y variedades multidimensionales.
           </p>
           <div class="lab-hero-actions">
             <a href="#sec-carousel" class="lab-hero-cta primary">Explorar Cronología (67 Hitos)</a>
