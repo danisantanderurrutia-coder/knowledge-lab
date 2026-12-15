@@ -212,19 +212,20 @@ def evaluar_lote_regimen(model, tokenizer, prompts, device, noise_ratio=0.5):
     """
     n_prompts = len(prompts)
     num_capas = model.config.num_hidden_layers
+    num_capas_eff = num_capas - 1  # Excluye hidden_states[L] que incluye ln_f
     hidden_dim = model.config.hidden_size
     scale_rms = np.sqrt(hidden_dim)
 
     l_star_1based = num_capas // 2
     l_star_idx = l_star_1based - 1  # 0-based index del bloque cuya salida es hs[l_star_1based]
-    puntos_recuperacion = num_capas - l_star_1based + 1  # capas l* .. L (1-based)
+    puntos_recuperacion = num_capas_eff - l_star_1based + 1  # capas l* .. L-1 (1-based)
 
     dz_vectores = []
-    dz_rms_lote = np.zeros((n_prompts, num_capas))
-    entropias_norm_lote = np.zeros((n_prompts, num_capas))
-    frac_efectiva_lote = np.zeros((n_prompts, num_capas))
-    varianzas_lote = np.zeros((n_prompts, num_capas))
-    normas_radiales_lote = np.zeros((n_prompts, num_capas))
+    dz_rms_lote = np.zeros((n_prompts, num_capas_eff))
+    entropias_norm_lote = np.zeros((n_prompts, num_capas_eff))
+    frac_efectiva_lote = np.zeros((n_prompts, num_capas_eff))
+    varianzas_lote = np.zeros((n_prompts, num_capas_eff))
+    normas_radiales_lote = np.zeros((n_prompts, num_capas_eff))
     recuperacion_lote = np.zeros((n_prompts, puntos_recuperacion))
     top1_probs_lote = np.zeros(n_prompts)
     logits_entropy_lote = np.zeros(n_prompts)
@@ -259,7 +260,7 @@ def evaluar_lote_regimen(model, tokenizer, prompts, device, noise_ratio=0.5):
         recuperacion_lote[i, 0] = cos_t0
 
         dz_prompt = []
-        for l in range(num_capas):
+        for l in range(num_capas_eff):
             z_curr = hs_base[l][:, -1, :].float()
             z_next = hs_base[l + 1][:, -1, :].float()
             dz = (z_next - z_curr).squeeze(0)
@@ -535,11 +536,11 @@ def main():
         "precision_pesos": str(model_dtype),
         "nota_metodologica_D": "difusion_langevin_D mide dispersión macroscópica del ensamble entre condiciones de frontera c_i en eval().",
         "indexacion_capas": "1-based (capa l* = floor(L/2) corresponde al bloque 0-based l*-1).",
-        "incluye_norma_final_en_capa_L": True,
+        "incluye_norma_final_en_capa_L": False,
         "num_pares_evaluados": len(DATASET_PARES),
-        "num_capas": num_capas,
+        "num_capas": num_capas - 1,
         "capa_inyeccion_ruido_l_star": l_star_1based,
-        "capas_curva_recuperacion": list(range(l_star_1based, num_capas + 1)),
+        "capas_curva_recuperacion": list(range(l_star_1based, num_capas)),
         "ratio_ruido_gaussiano": NOISE_SCALE_RATIO,
         "estadisticos": estadisticos,
         "regimen_anclado": res_anc,

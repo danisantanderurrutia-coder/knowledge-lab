@@ -4,9 +4,9 @@
   "precision_pesos": "torch.float32",
   "nota_metodologica_D": "difusion_langevin_D mide dispersión macroscópica del ensamble entre condiciones de frontera c_i en eval().",
   "indexacion_capas": "1-based (capa l* = floor(L/2) corresponde al bloque 0-based l*-1).",
-  "incluye_norma_final_en_capa_L": true,
+  "incluye_norma_final_en_capa_L": false,
   "num_pares_evaluados": 60,
-  "num_capas": 12,
+  "num_capas": 11,
   "capa_inyeccion_ruido_l_star": 6,
   "capas_curva_recuperacion": [
     6,
@@ -14,48 +14,47 @@
     8,
     9,
     10,
-    11,
-    12
+    11
   ],
   "ratio_ruido_gaussiano": 0.5,
   "estadisticos": {
-    "wilcoxon_deriva_p_fdr": 0.476672,
-    "wilcoxon_pares_deriva_p_fdr": 0.0,
-    "mann_whitney_deriva_p": 0.019924,
-    "wasserstein_deriva_W1": 0.0359,
-    "cliffs_delta_deriva": 0.2467,
-    "rank_biserial_pares_deriva": 0.7902,
-    "wilcoxon_entropia_p_fdr": 0.791016,
-    "wilcoxon_pares_entropia_p_fdr": 0.476672,
-    "jensen_shannon_entropia": 0.001047,
-    "recuperacion_solitonica_final": 0.9991,
-    "recuperacion_solitonica_anclado": 0.9991,
-    "recuperacion_solitonica_abierto": 0.9992,
-    "wilcoxon_recuperacion_p_fdr": 0.476672,
-    "ganancia_refocalizacion_neta": 0.1058,
-    "ganancia_refocalizacion_anclado": 0.1057,
-    "ganancia_refocalizacion_abierto": 0.1059,
+    "wilcoxon_deriva_p_fdr": 0.956543,
+    "wilcoxon_pares_deriva_p_fdr": 3e-06,
+    "mann_whitney_deriva_p": 0.013731,
+    "wasserstein_deriva_W1": 0.0293,
+    "cliffs_delta_deriva": 0.2611,
+    "rank_biserial_pares_deriva": 0.7268,
+    "wilcoxon_entropia_p_fdr": 0.96582,
+    "wilcoxon_pares_entropia_p_fdr": 0.96582,
+    "jensen_shannon_entropia": 0.001102,
+    "recuperacion_solitonica_final": 0.9673,
+    "recuperacion_solitonica_anclado": 0.9666,
+    "recuperacion_solitonica_abierto": 0.9679,
+    "wilcoxon_recuperacion_p_fdr": 0.064351,
+    "ganancia_refocalizacion_neta": 0.074,
+    "ganancia_refocalizacion_anclado": 0.0732,
+    "ganancia_refocalizacion_abierto": 0.0747,
     "wilcoxon_refocalizacion_p_fdr": 0.0,
     "intervalos_confianza_bootstrap_95": {
       "rank_biserial_pares_deriva_ci95": [
-        0.6066,
-        0.929
+        0.5093,
+        0.9016
       ],
       "cliffs_delta_deriva_ci95": [
-        0.1728,
-        0.3422
+        0.1667,
+        0.3767
       ],
       "ganancia_refocalizacion_neta_ci95": [
-        0.1049,
-        0.1068
+        0.0721,
+        0.0758
       ],
       "ganancia_refocalizacion_anclado_ci95": [
-        0.1044,
-        0.1071
+        0.0703,
+        0.076
       ],
       "ganancia_refocalizacion_abierto_ci95": [
-        0.1046,
-        0.1073
+        0.0723,
+        0.0771
       ],
       "prob_top1_anclado_ci95": [
         0.1461,
@@ -79,8 +78,7 @@
       1.1885,
       1.208,
       1.8959,
-      3.7027,
-      8.9714
+      3.7027
     ],
     "difusion_langevin_D": [
       0.3568,
@@ -93,8 +91,7 @@
       0.3458,
       0.369,
       0.7423,
-      1.423,
-      4.2357
+      1.423
     ],
     "entropia_atencion": [
       0.6311,
@@ -107,8 +104,7 @@
       0.3235,
       0.3935,
       0.3559,
-      0.4467,
-      0.5896
+      0.4467
     ],
     "fraccion_atencion_efectiva": [
       0.2044,
@@ -121,8 +117,7 @@
       0.0582,
       0.0755,
       0.0669,
-      0.1026,
-      0.2013
+      0.1026
     ],
     "varianza_latente": [
       3.7598,
@@ -135,8 +130,7 @@
       12.7669,
       15.0026,
       23.5214,
-      51.7367,
-      61.289
+      51.7367
     ],
     "norma_radial_rms": [
       1.9348,
@@ -149,8 +143,7 @@
       3.5667,
       3.8658,
       4.8357,
-      7.173,
-      7.8028
+      7.173
     ],
     "recuperacion_coseno_ruido": [
       0.8934,
@@ -158,8 +151,7 @@
       0.92,
       0.9266,
       0.9428,
-      0.9666,
-      0.9991
+      0.9666
     ],
     "prob_top1_salida_media": 0.1774,
     "entropia_logits_salida_media": 5.6581
@@ -176,8 +168,7 @@
       1.1754,
       1.2676,
       1.8502,
-      3.8765,
-      9.075
+      3.8765
     ],
     "difusion_langevin_D": [
       0.3583,
@@ -190,8 +181,7 @@
       0.3198,
       0.3924,
       0.5798,
-      1.244,
-      3.7346
+      1.244
     ],
     "entropia_atencion": [
       0.6455,
@@ -204,8 +194,7 @@
       0.2916,
       0.3761,
       0.2938,
-      0.3702,
-      0.5475
+      0.3702
     ],
     "fraccion_atencion_efectiva": [
       0.2771,
@@ -218,8 +207,7 @@
       0.08,
       0.1059,
       0.0796,
-      0.1111,
-      0.2177
+      0.1111
     ],
     "varianza_latente": [
       3.8359,
@@ -232,8 +220,7 @@
       12.718,
       15.2081,
       23.3366,
-      53.9354,
-      59.38
+      53.9354
     ],
     "norma_radial_rms": [
       1.9543,
@@ -246,8 +233,7 @@
       3.5581,
       3.8915,
       4.8195,
-      7.3221,
-      7.6927
+      7.3221
     ],
     "recuperacion_coseno_ruido": [
       0.8932,
@@ -255,8 +241,7 @@
       0.9188,
       0.9255,
       0.9424,
-      0.9679,
-      0.9992
+      0.9679
     ],
     "prob_top1_salida_media": 0.1681,
     "entropia_logits_salida_media": 5.6071

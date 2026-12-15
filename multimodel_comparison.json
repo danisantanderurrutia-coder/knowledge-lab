@@ -2,27 +2,27 @@
   {
     "modelo": "gpt2",
     "num_pares": 60,
-    "num_capas": 12,
+    "num_capas": 11,
     "l_star": 6,
-    "wilcoxon_pares_deriva_p_fdr": 0.0,
-    "rank_biserial_pares_deriva": 0.7902,
+    "wilcoxon_pares_deriva_p_fdr": 3e-06,
+    "rank_biserial_pares_deriva": 0.7268,
     "rank_biserial_ci95": [
-      0.6066,
-      0.929
+      0.5093,
+      0.9016
     ],
-    "cliffs_delta_deriva": 0.2467,
+    "cliffs_delta_deriva": 0.2611,
     "cliffs_delta_ci95": [
-      0.1728,
-      0.3422
+      0.1667,
+      0.3767
     ],
-    "wasserstein_deriva_W1": 0.0359,
-    "wilcoxon_pares_entropia_p_fdr": 0.476672,
-    "jensen_shannon_entropia": 0.001047,
-    "recuperacion_solitonica_final": 0.9991,
-    "ganancia_refocalizacion_neta": 0.1058,
+    "wasserstein_deriva_W1": 0.0293,
+    "wilcoxon_pares_entropia_p_fdr": 0.96582,
+    "jensen_shannon_entropia": 0.001102,
+    "recuperacion_solitonica_final": 0.9673,
+    "ganancia_refocalizacion_neta": 0.074,
     "ganancia_refocalizacion_ci95": [
-      0.1049,
-      0.1068
+      0.0721,
+      0.0758
     ],
     "wilcoxon_refocalizacion_p_fdr": 0.0,
     "prob_top1_anclado": 0.1774,
@@ -41,27 +41,27 @@
   {
     "modelo": "EleutherAI/pythia-410m",
     "num_pares": 60,
-    "num_capas": 24,
+    "num_capas": 23,
     "l_star": 12,
-    "wilcoxon_pares_deriva_p_fdr": 0.0027,
-    "rank_biserial_pares_deriva": -0.4929,
+    "wilcoxon_pares_deriva_p_fdr": 0.014741,
+    "rank_biserial_pares_deriva": -0.3978,
     "rank_biserial_ci95": [
-      -0.7148,
-      -0.2415
+      -0.6328,
+      -0.1246
     ],
-    "cliffs_delta_deriva": -0.2256,
+    "cliffs_delta_deriva": -0.1767,
     "cliffs_delta_ci95": [
-      -0.3611,
-      -0.0967
+      -0.3144,
+      -0.0439
     ],
-    "wasserstein_deriva_W1": 0.0083,
-    "wilcoxon_pares_entropia_p_fdr": 0.285108,
-    "jensen_shannon_entropia": 0.00078,
-    "recuperacion_solitonica_final": 0.9777,
-    "ganancia_refocalizacion_neta": 0.0831,
+    "wasserstein_deriva_W1": 0.0082,
+    "wilcoxon_pares_entropia_p_fdr": 0.242852,
+    "jensen_shannon_entropia": 0.000783,
+    "recuperacion_solitonica_final": 0.981,
+    "ganancia_refocalizacion_neta": 0.0865,
     "ganancia_refocalizacion_ci95": [
-      0.0816,
-      0.0847
+      0.085,
+      0.088
     ],
     "wilcoxon_refocalizacion_p_fdr": 0.0,
     "prob_top1_anclado": 0.2992,
@@ -80,27 +80,27 @@
   {
     "modelo": "Qwen/Qwen2.5-0.5B",
     "num_pares": 60,
-    "num_capas": 24,
+    "num_capas": 23,
     "l_star": 12,
-    "wilcoxon_pares_deriva_p_fdr": 1e-06,
-    "rank_biserial_pares_deriva": 0.7464,
+    "wilcoxon_pares_deriva_p_fdr": 0.0,
+    "rank_biserial_pares_deriva": 0.9388,
     "rank_biserial_ci95": [
-      0.5377,
-      0.9126
+      0.8164,
+      1.0
     ],
-    "cliffs_delta_deriva": 0.2439,
+    "cliffs_delta_deriva": 0.4044,
     "cliffs_delta_ci95": [
-      0.1528,
-      0.3589
+      0.33,
+      0.5133
     ],
-    "wasserstein_deriva_W1": 0.0239,
-    "wilcoxon_pares_entropia_p_fdr": 0.015743,
-    "jensen_shannon_entropia": 0.001124,
-    "recuperacion_solitonica_final": 0.9913,
-    "ganancia_refocalizacion_neta": 0.0966,
+    "wasserstein_deriva_W1": 0.0191,
+    "wilcoxon_pares_entropia_p_fdr": 0.055831,
+    "jensen_shannon_entropia": 0.001185,
+    "recuperacion_solitonica_final": 0.9899,
+    "ganancia_refocalizacion_neta": 0.0952,
     "ganancia_refocalizacion_ci95": [
-      0.095,
-      0.0983
+      0.0936,
+      0.0968
     ],
     "wilcoxon_refocalizacion_p_fdr": 0.0,
     "prob_top1_anclado": 0.6239,

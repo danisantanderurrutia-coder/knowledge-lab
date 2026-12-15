@@ -35,8 +35,8 @@ def eval_perturbation_condition(model, tokenizer, prompts, device, l_star_1based
             noise_ratio=noise_ratio,
             pair_seed=RANDOM_SEED + i,
         )
-        z_b = out_base.hidden_states[num_capas][:, -1, :].float().squeeze(0)
-        z_p = out_pert.hidden_states[num_capas][:, -1, :].float().squeeze(0)
+        z_b = out_base.hidden_states[num_capas - 1][:, -1, :].float().squeeze(0)
+        z_p = out_pert.hidden_states[num_capas - 1][:, -1, :].float().squeeze(0)
         cos_f = torch.nn.functional.cosine_similarity(z_b.unsqueeze(0), z_p.unsqueeze(0)).item()
         cos_t0_list.append(cos_t0)
         cos_final_list.append(cos_f)
