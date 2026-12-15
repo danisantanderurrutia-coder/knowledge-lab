@@ -1037,10 +1037,10 @@
     },
     {
       "id": "glos_11",
-      "term": "Spherical Confinement and Kabatiansky--Levenshtein Packing",
-      "symbol": "\\mathbf{z}_L \\in \\mathbb{S}^{d-1}_{\\sqrt{d}}, \\; N_{\\max} \\sim e^{\\varepsilon^2 d / 2}",
-      "summary": "LayerNorm projects representations onto a boundary hypersphere where exponentially many nearly perpendicular concepts fit.",
-      "detailed": "Rigorous replacement for any gravitational holographic analogy (`prune_1`): by concentration of measure and the Kabatiansky--Levenshtein bound (1978), the shell $\\mathbb{S}^{d-1}$ accommodates $O(e^{c d})$ nearly orthogonal vectors without interference.",
+      "term": "Approximate Radial Confinement and Packing Bounds",
+      "symbol": "\\|\\tilde{\\mathbf{x}}\\|_2 \\approx \\sqrt{d}, \\; N_{\\max} \\ge e^{\\varepsilon^2 d / 4} - 1",
+      "summary": "LayerNorm approximately normalizes the radial scale of each block's inputs (further deformed by learned affine parameters γ, β), while the Pre-LN residual stream grows in norm.",
+      "detailed": "Geometric replacement for holographic analogies: concentration of measure and the probabilistic method guarantee exponentially many nearly orthogonal directions (lower bound $e^{\\varepsilon^2 d/4}-1$), upper-bounded by the Kabatiansky--Levenshtein (1978) spherical coding bound.",
       "related_sub_id": "sub_1_2"
     },
     {

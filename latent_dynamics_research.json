@@ -1037,10 +1037,10 @@
     },
     {
       "id": "glos_11",
-      "term": "Confinamiento Esférico y Empaquetamiento de Kabatiansky--Levenshtein",
-      "symbol": "\\mathbf{z}_L \\in \\mathbb{S}^{d-1}_{\\sqrt{d}}, \\; N_{\\max} \\sim e^{\\varepsilon^2 d / 2}",
-      "summary": "LayerNorm proyecta las representaciones sobre una hiperesfera frontera donde caben exponencialmente muchos conceptos casi perpendiculares entre sí.",
-      "detailed": "Sustituto riguroso de cualquier analogía holográfica gravitacional (`prune_1`): por concentración de medida y la cota esférica de Kabatiansky--Levenshtein (1978), la cáscara $\\mathbb{S}^{d-1}$ aloja $O(e^{c d})$ vectores casi ortogonales sin interferencia.",
+      "term": "Confinamiento Radial Aproximado y Cotas de Empaquetamiento",
+      "symbol": "\\|\\tilde{\\mathbf{x}}\\|_2 \\approx \\sqrt{d}, \\; N_{\\max} \\ge e^{\\varepsilon^2 d / 4} - 1",
+      "summary": "LayerNorm normaliza aproximadamente la escala radial de las entradas de cada bloque (deformada luego por parámetros afines γ, β), mientras el flujo residual Pre-LN crece en norma.",
+      "detailed": "Sustituto geométrico de analogías holográficas: la concentración de medida y el método probabilístico garantizan exponencialmente muchas direcciones casi ortogonales (cota inferior $e^{\\varepsilon^2 d/4}-1$), acotadas por arriba por la cota de códigos esféricos de Kabatiansky--Levenshtein (1978).",
       "related_sub_id": "sub_1_2"
     },
     {
