@@ -2116,8 +2116,41 @@
         <div id="lat-modules-container"></div>
       </div>
 
-      <!-- PESTAÑA 3: SIMULADOR INTERACTIVO DE LAZO ABIERTO -->
+      <!-- PESTAÑA 3: VISUALIZADOR 3D & SIMULADOR DE LAZO ABIERTO -->
       <div id="lat-tab-2" class="sub-view">
+        <div class="info-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h3 style="margin:0;">🧊 Visualizador 3D del Espacio Latente (Paso a Paso de la Metodología)</h3>
+              <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-muted);">
+                Rota el paisaje 3D con el mouse. Recorre los 4 pasos del núcleo del paper para ver cómo evoluciona el haz de representaciones desde la capa 1 hasta la capa 12.
+              </p>
+            </div>
+          </div>
+          <div class="segmented-group" id="lat-3d-steps" style="margin-bottom:12px; flex-wrap:wrap;">
+            <button class="seg-btn active" onclick="setLatent3DStep(0, this)">1. Deriva (μ_l)</button>
+            <button class="seg-btn" onclick="setLatent3DStep(1, this)">2. Dispersión (D_l)</button>
+            <button class="seg-btn" onclick="setLatent3DStep(2, this)">3. Ruido l*=6 &amp; Control Nulo</button>
+            <button class="seg-btn" onclick="setLatent3DStep(3, this)">4. Lazo Abierto &amp; Calibración</button>
+          </div>
+          <div id="lat-3d-explainer" style="background:var(--bg-subtle); border-left:3.5px solid var(--accent); padding:11px 15px; border-radius:8px; margin-bottom:12px; font-size:0.88rem; line-height:1.6;"></div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px;">
+            <div class="control-box">
+              <div class="control-label"><span>Evidencia / Contexto (Π_obs)</span><strong id="lat-3d-pi-val">0.90</strong></div>
+              <input type="range" id="lat-3d-pi" min="0" max="1" step="0.05" value="0.90" oninput="renderLatent3DVisualizer()">
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Golpe de Ruido en l*=6 (σ)</span><strong id="lat-3d-noise-val">0.00</strong></div>
+              <input type="range" id="lat-3d-noise" min="0" max="1.2" step="0.05" value="0.00" oninput="renderLatent3DVisualizer()">
+            </div>
+            <div class="control-box">
+              <div class="control-label"><span>Dispersión de Ensamble (D_l)</span><strong id="lat-3d-disp-val">0.25</strong></div>
+              <input type="range" id="lat-3d-disp" min="0.05" max="0.80" step="0.05" value="0.25" oninput="renderLatent3DVisualizer()">
+            </div>
+          </div>
+          <div id="plot-lat-3d" style="width:100%; height:460px; border-radius:10px; border:1px solid var(--border-card);"></div>
+        </div>
+
         <div class="info-card">
           <h3 style="margin-top:0;">🌊 Simulador 1D de Langevin en Doble Pozo (Anclado vs. Lazo Abierto)</h3>
           <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px;">
@@ -4073,6 +4106,7 @@
         const extra = (idx === 5 && latTexViewMode === 'source') ? '/codigo' : '';
         setHashSlug('dinamica-latente/' + subSlug + extra);
       }
+      if (idx === 2) renderLatent3DVisualizer();
       if (idx === 3) renderExperimentCharts();
       if (idx === 5) {
         refreshLatexPreview();
@@ -4304,6 +4338,143 @@
       document.getElementById('lat-modal').style.display = 'none';
     }
     window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLatModal(); });
+
+    /* === VISUALIZADOR 3D INTERACTIVO DEL ESPACIO LATENTE (PLOTLY 3D) === */
+    let lat3DStep = 0;
+    const LAT_3D_STEPS = [
+      {
+        pi: 0.90, noise: 0.00, disp: 0.20,
+        text: '<b>Paso 1 — Deriva (μ_l):</b> Imagina que cada frase entra como un vector en la capa 1 (arriba) y baja hasta la capa 12. La <i>deriva</i> mide cuánto empuja el contexto ese vector en cada capa hacia el valle azul (evidencia). En <code>gpt2</code> y <code>Qwen2.5-0.5B</code>, la deriva pareada separa significativamente el régimen anclado del lazo abierto.'
+      },
+      {
+        pi: 0.85, noise: 0.00, disp: 0.60,
+        text: '<b>Paso 2 — Dispersión del ensamble (D_l):</b> Como el chip CMOS en <code>model.eval()</code> es determinista, no hay ruido térmico real: <i>D_l</i> mide cuánto se abren entre sí las 60 trayectorias de tus 60 prompts distintos al recorrer las capas.'
+      },
+      {
+        pi: 0.90, noise: 0.75, disp: 0.25,
+        text: '<b>Paso 3 — Golpe de ruido en l*=6 y Control Nulo:</b> Al inyectar ruido gaussiano en la capa 6, el haz se desvía (trayectoria naranja punteada). Aunque el coseno parece recuperarse hacia la capa 12, nuestro <b>control nulo de identidad pasiva</b> demostró que Δ_null &lt; 0 en los 3 modelos: el desvío se diluye porque el vector crece en norma (Pre-LN), no por un solitón activo.'
+      },
+      {
+        pi: 0.00, noise: 0.00, disp: 0.30,
+        text: '<b>Paso 4 — Lazo Abierto (Π_obs = 0) y Calibración Factual:</b> Al apagar la evidencia externa (Π_obs → 0), el valle azul desaparece y todas las trayectorias caen en el valle rojo de los hábitos previos (V_prior). En <code>Qwen2.5-0.5B</code>, la exactitud cae a <b>0%</b> pero el modelo igual responde con <b>46.3%</b> de confianza top-1 (confabulación confiada).'
+      }
+    ];
+
+    function setLatent3DStep(stepIdx, btnEl) {
+      lat3DStep = stepIdx;
+      document.querySelectorAll('#lat-3d-steps .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      const cfg = LAT_3D_STEPS[stepIdx] || LAT_3D_STEPS[0];
+      document.getElementById('lat-3d-pi').value = cfg.pi;
+      document.getElementById('lat-3d-noise').value = cfg.noise;
+      document.getElementById('lat-3d-disp').value = cfg.disp;
+      renderLatent3DVisualizer();
+    }
+
+    function renderLatent3DVisualizer() {
+      const plotEl = document.getElementById('plot-lat-3d');
+      if (!plotEl || typeof Plotly === 'undefined') return;
+      const pi = parseFloat(document.getElementById('lat-3d-pi')?.value ?? '0.9');
+      const noise = parseFloat(document.getElementById('lat-3d-noise')?.value ?? '0');
+      const disp = parseFloat(document.getElementById('lat-3d-disp')?.value ?? '0.25');
+      document.getElementById('lat-3d-pi-val').textContent = pi.toFixed(2);
+      document.getElementById('lat-3d-noise-val').textContent = noise.toFixed(2);
+      document.getElementById('lat-3d-disp-val').textContent = disp.toFixed(2);
+      const expEl = document.getElementById('lat-3d-explainer');
+      if (expEl) expEl.innerHTML = (LAT_3D_STEPS[lat3DStep] || LAT_3D_STEPS[0]).text;
+
+      const zGrid = [];
+      for (let i = 0; i <= 40; i++) zGrid.push(-2.4 + (4.8 * i) / 40);
+      const lGrid = [];
+      for (let l = 1; l <= 12; l++) lGrid.push(l);
+
+      const surfaceV = lGrid.map(l => {
+        const depthScale = 0.75 + 0.04 * l;
+        return zGrid.map(z => {
+          const vPrior = 0.25 * Math.pow(z + 1.3, 2) * Math.pow(z - 1.3, 2) - 0.14 * (z + 1.3);
+          const vExt = pi * (-1.55 * Math.exp(-Math.pow(z - 1.3, 2) / 0.42));
+          return depthScale * (vPrior + vExt);
+        });
+      });
+
+      const evalV = (z, l) => {
+        const depthScale = 0.75 + 0.04 * l;
+        const vPrior = 0.25 * Math.pow(z + 1.3, 2) * Math.pow(z - 1.3, 2) - 0.14 * (z + 1.3);
+        const vExt = pi * (-1.55 * Math.exp(-Math.pow(z - 1.3, 2) / 0.42));
+        return depthScale * (vPrior + vExt) + 0.12;
+      };
+
+      const traces = [{
+        type: 'surface',
+        x: zGrid,
+        y: lGrid,
+        z: surfaceV,
+        colorscale: 'Portland',
+        opacity: 0.78,
+        showscale: false,
+        name: 'Potencial V(z, l)'
+      }];
+
+      // Haz de 5 trayectorias del ensamble
+      const offsets = [-1.0, -0.5, 0.0, 0.5, 1.0];
+      offsets.forEach((off, idx) => {
+        const xs = [], ys = [], zs = [];
+        let zCur = off * disp;
+        const target = pi >= 0.35 ? 1.3 : -1.3;
+        for (let l = 1; l <= 12; l++) {
+          zCur = zCur + 0.26 * (target - zCur) + 0.08 * disp * Math.sin(l + idx * 1.7);
+          xs.push(zCur);
+          ys.push(l);
+          zs.push(evalV(zCur, l));
+        }
+        traces.push({
+          type: 'scatter3d',
+          mode: 'lines+markers',
+          x: xs, y: ys, z: zs,
+          line: { color: pi >= 0.35 ? '#0284C7' : '#E11D48', width: idx === 2 ? 5 : 2.5 },
+          marker: { size: idx === 2 ? 4 : 2 },
+          name: idx === 2 ? (pi >= 0.35 ? 'Trayectoria Anclada (Π_obs>0)' : 'Trayectoria Lazo Abierto (V_prior)') : undefined,
+          showlegend: idx === 2
+        });
+      });
+
+      // Trayectoria perturbada con golpe de ruido en l*=6
+      if (noise > 0.01) {
+        const px = [], py = [], pz = [];
+        const target = pi >= 0.35 ? 1.3 : -1.3;
+        let zCur = 0.0;
+        for (let l = 1; l <= 12; l++) {
+          zCur = zCur + 0.26 * (target - zCur);
+          if (l === 6) zCur -= noise * 1.35;
+          px.push(zCur);
+          py.push(l);
+          pz.push(evalV(zCur, l) + 0.08);
+        }
+        traces.push({
+          type: 'scatter3d',
+          mode: 'lines+markers',
+          x: px, y: py, z: pz,
+          line: { color: '#F59E0B', width: 5, dash: 'dash' },
+          marker: { size: 4, color: '#F59E0B' },
+          name: 'Perturbada en l*=6 (ruido σ)'
+        });
+      }
+
+      const isLight = typeof currentTheme !== 'undefined' && currentTheme === 'light';
+      const txtCol = isLight ? '#0F172A' : '#E2E8F0';
+      Plotly.react(plotEl, traces, {
+        margin: { l: 0, r: 0, t: 10, b: 0 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        font: { color: txtCol, size: 11 },
+        legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)' },
+        scene: {
+          xaxis: { title: 'Coordenada Latente z (V_prior ↔ V_ext)', color: txtCol },
+          yaxis: { title: 'Capa Transformer l (1 → 12)', color: txtCol },
+          zaxis: { title: 'Potencial Efectivo V(z, l)', color: txtCol },
+          camera: { eye: { x: 1.55, y: -1.55, z: 0.95 } }
+        }
+      }, { responsive: true, displayModeBar: false });
+    }
 
     /* === SIMULADOR 1D DE LANGEVIN EN DOBLE POZO === */
     let simZ = 1.4, simPi = 0.85, simD = 0.12, simSigma = 1.10;
@@ -5552,6 +5723,7 @@ ${metadata.appendix_c ? `\\vspace{1.5em}\n${metadata.appendix_c}` : ''}
       tryAutoLoadManifest();
       renderIdeCode();
       refreshLatexPreview();
+      renderLatent3DVisualizer();
       requestAnimationFrame(stepLangevinSim);
     }
     
