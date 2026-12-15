@@ -1111,18 +1111,20 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
       const L = mm.num_capas || 12;
       const lStar = mm.l_star || Math.floor(L / 2);
 
-      // HUD de telemetría real
+      // HUD de telemetría real + estado interactivo en vivo
       const hud = document.getElementById('lat-3d-hud');
       if (hud) {
         const accAnc = cal ? (cal.anchored.factual_accuracy * 100).toFixed(1) + '%' : '--';
         const accAbi = cal ? (cal.open_loop.factual_accuracy * 100).toFixed(1) + '%' : '--';
         const top1Abi = cal ? (cal.open_loop.prob_top1_mean * 100).toFixed(1) + '%' : '--';
+        const liveRegime = pi >= 0.35 ? 'Anclado (V_ext)' : 'Lazo Abierto (V_prior)';
+        const liveCol = pi >= 0.35 ? '#0284C7' : '#E11D48';
+        const liveCos0 = (1 / Math.sqrt(1 + noise * noise)).toFixed(3);
         hud.innerHTML = `
-          <div class="metric-card"><div class="metric-label">Arquitectura</div><div class="metric-value" style="font-size:0.95rem;">${lat3DModel.split('/').pop()} (${L}L, l*=${lStar})</div></div>
-          <div class="metric-card"><div class="metric-label">Deriva Pareada r_rb</div><div class="metric-value" style="font-size:1rem;">${Number(mm.rank_biserial_pares_deriva).toFixed(3)}</div></div>
-          <div class="metric-card"><div class="metric-label">Control Nulo Δ_null</div><div class="metric-value" style="font-size:1rem; color:#F59E0B;">${Number(nc.brecha_observado_menos_nulo).toFixed(4)}</div></div>
-          <div class="metric-card"><div class="metric-label">Exactitud (Anc → Abi)</div><div class="metric-value" style="font-size:0.95rem;">${accAnc} → <span style="color:#E11D48;">${accAbi}</span></div></div>
-          <div class="metric-card"><div class="metric-label">Top-1 en Lazo Abierto</div><div class="metric-value" style="font-size:1rem; color:#E11D48;">${top1Abi}</div></div>
+          <div class="metric-card"><div class="metric-label">Modelo (${L}L, l*=${lStar})</div><div class="metric-value" style="font-size:0.92rem;">${lat3DModel.split('/').pop()} · r_rb=${Number(mm.rank_biserial_pares_deriva).toFixed(2)}</div></div>
+          <div class="metric-card"><div class="metric-label">Régimen Actual (Π_obs=${pi.toFixed(2)})</div><div class="metric-value" style="font-size:0.92rem; color:${liveCol};">${liveRegime}</div></div>
+          <div class="metric-card"><div class="metric-label">Cos(l*) con σ=${noise.toFixed(2)} · Δ_null real</div><div class="metric-value" style="font-size:0.92rem; color:#F59E0B;">${liveCos0} · ${Number(nc.brecha_observado_menos_nulo).toFixed(4)}</div></div>
+          <div class="metric-card"><div class="metric-label">Exactitud Real (Anc → Abi)</div><div class="metric-value" style="font-size:0.92rem;">${accAnc} → <span style="color:#E11D48;">${accAbi}</span> (Top-1: ${top1Abi})</div></div>
         `;
       }
 
@@ -1234,7 +1236,11 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
         });
       }
 
-      Plotly.react(plotEl, traces, {
+      const prevCam = (plotEl.layout && plotEl.layout.scene && plotEl.layout.scene.camera)
+        ? plotEl.layout.scene.camera
+        : { eye: { x: 1.45, y: 1.45, z: 0.72 } };
+
+      Plotly.newPlot(plotEl, traces, {
         margin: { l: 0, r: 0, t: 8, b: 0 },
         paper_bgcolor: '#050A14',
         font: { color: '#E2E8F0', size: 11 },
@@ -1244,7 +1250,7 @@ def get_latent_dynamics_assets() -> tuple[str, str]:
           xaxis: { title: 'Latente PC₁', gridcolor: '#1E293B', zerolinecolor: '#334155', color: '#94A3B8' },
           yaxis: { title: 'Latente PC₂', gridcolor: '#1E293B', zerolinecolor: '#334155', color: '#94A3B8' },
           zaxis: { title: `Profundidad (Capa 1 → ${L})`, gridcolor: '#1E293B', zerolinecolor: '#334155', color: '#94A3B8' },
-          camera: { eye: { x: 1.45, y: 1.45, z: 0.72 } }
+          camera: prevCam
         }
       }, { responsive: true, displayModeBar: false });
     }
