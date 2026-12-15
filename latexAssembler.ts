@@ -65,6 +65,7 @@ export interface ResearchData {
     discussion_sections?: DiscussionSection[];
     pre_ln_discussion?: string;
     conclusions: string;
+    ai_disclosure?: string;
     appendix_c?: string;
   };
   ockham_pruning_log: Array<{
@@ -516,6 +517,7 @@ ${metadata.discussion_lead ? `${metadata.discussion_lead}\n\n` : ""}${discussion
 
 ${metadata.conclusions}
 
+${metadata.ai_disclosure ? `\\section*{${effectiveLang === "en" ? "Author Contribution and AI Assistance Statement" : "Declaración de Contribución y Uso de IA"}}\n${metadata.ai_disclosure}\n` : ""}
 \\begin{thebibliography}{99}
 ${bibTex}
 \\end{thebibliography}

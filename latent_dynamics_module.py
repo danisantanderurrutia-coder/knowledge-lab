@@ -1866,6 +1866,7 @@ ${metadata.discussion_lead ? `${metadata.discussion_lead}\n\n` : ''}${discTex}
 
 ${metadata.conclusions}
 
+${metadata.ai_disclosure ? `\\section*{${isEn ? 'Author Contribution and AI Assistance Statement' : 'Declaración de Contribución y Uso de IA'}}\n${metadata.ai_disclosure}\n` : ''}
 \\begin{thebibliography}{99}
 ${bibTex}
 \\end{thebibliography}
@@ -2158,6 +2159,7 @@ ${metadata.appendix_c ? `\\vspace{1.5em}\n${metadata.appendix_c}` : ''}
           ${discHtml}
           <h2>${ui.secConclusions}</h2>
           <p>${linkGlossaryTerms(cleanLatexInline(metadata.conclusions))}</p>
+          ${metadata.ai_disclosure ? `<h2>${isEn ? 'Author Contribution and AI Assistance Statement' : 'Declaración de Contribución y Uso de IA'}</h2><p style="font-size:0.9rem; background:var(--bg-subtle); padding:10px 14px; border-radius:8px; border-left:3px solid var(--accent);">${cleanLatexInline(metadata.ai_disclosure)}</p>` : ''}
           <h2>${ui.secRefs}</h2>
           <ul style="list-style:none; padding-left:0;">${bibHtml}</ul>
         </div>
