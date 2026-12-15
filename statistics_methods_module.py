@@ -1,7 +1,7 @@
 # statistics_methods_module.py
 # Módulo autocontenido para integrar la División 6:
 # "Estadística & Métodos: Atlas Visual en R, Errores, Muestreo/Gap-Filling y Variedades Multidimensionales"
-# dentro de build_static_pages.py -> index.html (Knowledge Lab).
+# dentro de build_static_pages.py -> index.html (Science Lab).
 
 
 def get_statistics_methods_assets() -> tuple[str, str]:
@@ -9,7 +9,7 @@ def get_statistics_methods_assets() -> tuple[str, str]:
 
     section_html = r"""
     <!-- =====================================================================
-         DIVISIÓN 6: ESTADÍSTICA & MÉTODOS (KNOWLEDGE LAB)
+         DIVISIÓN 6: ESTADÍSTICA & MÉTODOS (SCIENCE LAB)
          ===================================================================== -->
     <section id="view-estadistica" class="view-section">
       <div class="paper-masthead">
@@ -25,7 +25,7 @@ def get_statistics_methods_assets() -> tuple[str, str]:
         </div>
       </div>
 
-      <!-- Navegación interna de 4 sub-secciones (usa .sub-view como el resto del Knowledge Lab) -->
+      <!-- Navegación interna de 4 sub-secciones (usa .sub-view como el resto del Science Lab) -->
       <div class="segmented-group" id="estadistica-nav" style="margin-bottom: 18px; flex-wrap: wrap;">
         <button class="seg-btn active" onclick="switchSub('est', 0, this)">1. Atlas en R &amp; GitHub (8 Familias)</button>
         <button class="seg-btn" onclick="switchSub('est', 1, this)">2. Errores e Incertidumbre</button>

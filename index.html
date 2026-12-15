@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>KNOWLEDGE LAB · Física Teórica, Estadística & Métodos</title>
+  <title>SCIENCE LAB · Física Teórica, Estadística & Métodos</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='none'%3E%3Crect width='64' height='64' rx='14' fill='%230F172A'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='11' transform='rotate(-28 32 32)' stroke='%2338BDF8' stroke-width='2.8'/%3E%3Cpath d='M10 40 C19 40 23 17 32 17 C41 17 45 40 54 40' stroke='%23F8FAFC' stroke-width='3.2' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='17' r='3.2' fill='%2338BDF8'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
@@ -192,6 +192,133 @@
       border-bottom: 1px solid var(--border-card);
       position: relative;
       z-index: 60;
+    }
+
+    /* HERO CABECERA */
+    .lab-hero {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      padding: 28px 32px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-card);
+      display: grid;
+      grid-template-columns: 1.35fr 0.95fr;
+      gap: 28px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .lab-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, var(--accent-soft) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .lab-hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .lab-hero-title {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin: 0 0 12px 0;
+    }
+    .lab-hero-desc {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin: 0 0 18px 0;
+    }
+    .lab-hero-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lab-hero-cta {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .lab-hero-cta:hover { transform: translateY(-1px); }
+    .lab-hero-cta.primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+    }
+    .lab-hero-cta.secondary {
+      background: var(--btn-sec-bg);
+      color: var(--btn-sec-text);
+      border-color: var(--btn-sec-border);
+    }
+    .lab-hero-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+      z-index: 1;
+    }
+    .lab-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-card);
+      text-align: center;
+    }
+    .lab-hero-stat-num {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--accent-text);
+    }
+    .lab-hero-stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .lab-hero-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .lab-hero-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .lab-hero-pill:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    @media (max-width: 900px) {
+      .lab-hero { grid-template-columns: 1fr; padding: 22px; }
     }
     .top-right-cluster {
       display: flex;
@@ -1277,7 +1404,7 @@
     <!-- CABECERA SUPERIOR + MENÚ A+B (CARRUSEL + MEGA-MENÚ DESPLEGABLE) + TEMA -->
     <header class="top-header">
       <div class="brand" onclick="switchDivision('timeline')" title="Volver al Inicio (Cronología)" style="display:flex; align-items:center; gap:10px; cursor:pointer;">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" fill="none" aria-label="Knowledge Lab Logo" style="flex-shrink:0;">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" fill="none" aria-label="Science Lab Logo" style="flex-shrink:0;">
           <ellipse cx="32" cy="32" rx="26" ry="12" transform="rotate(-28 32 32)" stroke="var(--accent)" stroke-width="2.8" stroke-linecap="round"/>
           <ellipse cx="32" cy="32" rx="26" ry="12" transform="rotate(28 32 32)" stroke="var(--accent)" stroke-width="1.6" stroke-opacity="0.4" stroke-dasharray="3 3"/>
           <path d="M10 40 C19 40, 23 17, 32 17 C41 17, 45 40, 54 40" stroke="var(--text-primary)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1285,7 +1412,7 @@
           <circle cx="51" cy="22" r="2.6" fill="var(--accent)"/>
         </svg>
         <div>
-          <span class="brand-logo">KNOWLEDGE LAB</span>
+          <span class="brand-logo">SCIENCE LAB</span>
           <span class="brand-sub">· FÍSICA TEÓRICA, ESTADÍSTICA & MÉTODOS</span>
         </div>
       </div>
@@ -1362,6 +1489,45 @@
          VISTA 0: LANDING · CRONOLOGÍA HISTÓRICA EN 2 SECCIONES + 5 ERAS
          ===================================================================== -->
     <section id="view-timeline" class="view-section active">
+      <!-- HERO CABECERA DEL PORTAL -->
+      <div class="lab-hero">
+        <div style="position:relative; z-index:1;">
+          <div class="lab-hero-badge">SCIENCE LAB · LABORATORIO DE INVESTIGACIÓN ABIERTA</div>
+          <h1 class="lab-hero-title">Física Teórica, Dinámica Latente y Estadística Visual en un solo entorno</h1>
+          <p class="lab-hero-desc">
+            Un espacio vivo para explorar la historia de la física con fuentes primarias, simular sistemas complejos en tiempo real y dominar herramientas visuales en R, teoría del error, muestreo y variedades multidimensionales.
+          </p>
+          <div class="lab-hero-actions">
+            <a href="#sec-carousel" class="lab-hero-cta primary">Explorar Cronología (67 Hitos)</a>
+            <button class="lab-hero-cta secondary" onclick="switchDivision('estadistica')">Ir a Estadística &amp; Métodos</button>
+          </div>
+        </div>
+        <div class="lab-hero-panel">
+          <div class="lab-hero-stats">
+            <div>
+              <div class="lab-hero-stat-num">67</div>
+              <div class="lab-hero-stat-lbl">Hitos Históricos</div>
+            </div>
+            <div>
+              <div class="lab-hero-stat-num">6</div>
+              <div class="lab-hero-stat-lbl">Divisiones Lab</div>
+            </div>
+            <div>
+              <div class="lab-hero-stat-num">100%</div>
+              <div class="lab-hero-stat-lbl">Interactivo</div>
+            </div>
+          </div>
+          <div class="lab-hero-pills">
+            <button class="lab-hero-pill" onclick="switchDivision('optica')">🌿 Ecología y Luz</button>
+            <button class="lab-hero-pill" onclick="switchDivision('bioacustica')">🔊 Bioacústica</button>
+            <button class="lab-hero-pill" onclick="switchDivision('informacional')">🌐 Informacional</button>
+            <button class="lab-hero-pill" onclick="switchDivision('fundamental')">⚛️ Fundamental</button>
+            <button class="lab-hero-pill" onclick="switchDivision('latente')">🧠 Dinámica Latente</button>
+            <button class="lab-hero-pill" onclick="switchDivision('estadistica')">📊 Estadística &amp; R</button>
+          </div>
+        </div>
+      </div>
+
       <div class="paper-masthead">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
           <div class="paper-pretitle" style="margin:0;">ARCHIVO HISTÓRICO INTERACTIVO · HISTORIA & FILOSOFÍA DE LA FÍSICA (250 a.C. – 2019)</div>
@@ -2505,7 +2671,7 @@
     
     
     <!-- =====================================================================
-         DIVISIÓN 6: ESTADÍSTICA & MÉTODOS (KNOWLEDGE LAB)
+         DIVISIÓN 6: ESTADÍSTICA & MÉTODOS (SCIENCE LAB)
          ===================================================================== -->
     <section id="view-estadistica" class="view-section">
       <div class="paper-masthead">
@@ -2521,7 +2687,7 @@
         </div>
       </div>
 
-      <!-- Navegación interna de 4 sub-secciones (usa .sub-view como el resto del Knowledge Lab) -->
+      <!-- Navegación interna de 4 sub-secciones (usa .sub-view como el resto del Science Lab) -->
       <div class="segmented-group" id="estadistica-nav" style="margin-bottom: 18px; flex-wrap: wrap;">
         <button class="seg-btn active" onclick="switchSub('est', 0, this)">1. Atlas en R &amp; GitHub (8 Familias)</button>
         <button class="seg-btn" onclick="switchSub('est', 1, this)">2. Errores e Incertidumbre</button>
