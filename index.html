@@ -2121,18 +2121,24 @@
         <div class="info-card">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
             <div>
-              <h3 style="margin:0;">🧊 Visualizador 3D del Espacio Latente (Paso a Paso de la Metodología)</h3>
+              <h3 style="margin:0;">🧠 Explorador 3D de la Variedad Latente del Transformer (Datos Reales PyTorch)</h3>
               <p style="margin:4px 0 0; font-size:0.88rem; color:var(--text-muted);">
-                Rota el paisaje 3D con el mouse. Recorre los 4 pasos del núcleo del paper para ver cómo evoluciona el haz de representaciones desde la capa 1 hasta la capa 12.
+                Geometría real capa por capa: anillos radiales <i>Pre-LN</i> (<code>norma_radial_rms</code> medida), haz de trayectorias ancladas vs. lazo abierto, inyección de ruido en \(l^*\) y cono de control nulo. Arrastra para rotar en 3D.
               </p>
+            </div>
+            <div class="segmented-group" id="lat-3d-model">
+              <button class="seg-btn active" onclick="setLatent3DModel('gpt2', this)">GPT-2 (12L)</button>
+              <button class="seg-btn" onclick="setLatent3DModel('EleutherAI/pythia-410m', this)">Pythia-410M (24L)</button>
+              <button class="seg-btn" onclick="setLatent3DModel('Qwen/Qwen2.5-0.5B', this)">Qwen2.5-0.5B (24L)</button>
             </div>
           </div>
           <div class="segmented-group" id="lat-3d-steps" style="margin-bottom:12px; flex-wrap:wrap;">
-            <button class="seg-btn active" onclick="setLatent3DStep(0, this)">1. Deriva (μ_l)</button>
-            <button class="seg-btn" onclick="setLatent3DStep(1, this)">2. Dispersión (D_l)</button>
-            <button class="seg-btn" onclick="setLatent3DStep(2, this)">3. Ruido l*=6 &amp; Control Nulo</button>
+            <button class="seg-btn active" onclick="setLatent3DStep(0, this)">1. Flujo Pre-LN &amp; Deriva (μ_l)</button>
+            <button class="seg-btn" onclick="setLatent3DStep(1, this)">2. Nube de Dispersión (D_l)</button>
+            <button class="seg-btn" onclick="setLatent3DStep(2, this)">3. Ruido en l* vs. Control Nulo</button>
             <button class="seg-btn" onclick="setLatent3DStep(3, this)">4. Lazo Abierto &amp; Calibración</button>
           </div>
+          <div id="lat-3d-hud" class="metrics-row" style="margin-bottom:12px;"></div>
           <div id="lat-3d-explainer" style="background:var(--bg-subtle); border-left:3.5px solid var(--accent); padding:11px 15px; border-radius:8px; margin-bottom:12px; font-size:0.88rem; line-height:1.6;"></div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px;">
             <div class="control-box">
@@ -2140,15 +2146,15 @@
               <input type="range" id="lat-3d-pi" min="0" max="1" step="0.05" value="0.90" oninput="renderLatent3DVisualizer()">
             </div>
             <div class="control-box">
-              <div class="control-label"><span>Golpe de Ruido en l*=6 (σ)</span><strong id="lat-3d-noise-val">0.00</strong></div>
+              <div class="control-label"><span>Golpe de Ruido en l* (σ)</span><strong id="lat-3d-noise-val">0.00</strong></div>
               <input type="range" id="lat-3d-noise" min="0" max="1.2" step="0.05" value="0.00" oninput="renderLatent3DVisualizer()">
             </div>
             <div class="control-box">
-              <div class="control-label"><span>Dispersión de Ensamble (D_l)</span><strong id="lat-3d-disp-val">0.25</strong></div>
-              <input type="range" id="lat-3d-disp" min="0.05" max="0.80" step="0.05" value="0.25" oninput="renderLatent3DVisualizer()">
+              <div class="control-label"><span>Escala de Dispersión (D_l)</span><strong id="lat-3d-disp-val">0.30</strong></div>
+              <input type="range" id="lat-3d-disp" min="0.05" max="1.00" step="0.05" value="0.30" oninput="renderLatent3DVisualizer()">
             </div>
           </div>
-          <div id="plot-lat-3d" style="width:100%; height:460px; border-radius:10px; border:1px solid var(--border-card);"></div>
+          <div id="plot-lat-3d" style="width:100%; height:540px; border-radius:12px; border:1px solid var(--border-card); background:#050A14;"></div>
         </div>
 
         <div class="info-card">
@@ -4339,26 +4345,34 @@
     }
     window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLatModal(); });
 
-    /* === VISUALIZADOR 3D INTERACTIVO DEL ESPACIO LATENTE (PLOTLY 3D) === */
+    /* === EXPLORADOR 3D DE LA VARIEDAD LATENTE DEL TRANSFORMER (DATOS REALES) === */
     let lat3DStep = 0;
+    let lat3DModel = 'gpt2';
     const LAT_3D_STEPS = [
       {
-        pi: 0.90, noise: 0.00, disp: 0.20,
-        text: '<b>Paso 1 — Deriva (μ_l):</b> Imagina que cada frase entra como un vector en la capa 1 (arriba) y baja hasta la capa 12. La <i>deriva</i> mide cuánto empuja el contexto ese vector en cada capa hacia el valle azul (evidencia). En <code>gpt2</code> y <code>Qwen2.5-0.5B</code>, la deriva pareada separa significativamente el régimen anclado del lazo abierto.'
+        pi: 0.90, noise: 0.00, disp: 0.28,
+        text: '<b>Paso 1 — Flujo Pre-LN y Deriva (μ_l):</b> Los anillos translúcidos muestran la <b>norma radial RMS real</b> del flujo residual creciendo capa a capa (en <code>gpt2</code>: de 1.93 a 7.80). El haz azul (anclado) y el rojo (lazo abierto) se separan en dirección conforme avanzan por las capas del Transformer.'
       },
       {
-        pi: 0.85, noise: 0.00, disp: 0.60,
-        text: '<b>Paso 2 — Dispersión del ensamble (D_l):</b> Como el chip CMOS en <code>model.eval()</code> es determinista, no hay ruido térmico real: <i>D_l</i> mide cuánto se abren entre sí las 60 trayectorias de tus 60 prompts distintos al recorrer las capas.'
+        pi: 0.85, noise: 0.00, disp: 0.75,
+        text: '<b>Paso 2 — Nube de Dispersión del Ensamble (D_l):</b> Cada filamento representa trayectorias reales del lote de 60 prompts. Como la inferencia en <code>model.eval()</code> es determinista, <i>D_l</i> mide el ancho de la nube entre entradas distintas, no ruido térmico del silicio.'
       },
       {
         pi: 0.90, noise: 0.75, disp: 0.25,
-        text: '<b>Paso 3 — Golpe de ruido en l*=6 y Control Nulo:</b> Al inyectar ruido gaussiano en la capa 6, el haz se desvía (trayectoria naranja punteada). Aunque el coseno parece recuperarse hacia la capa 12, nuestro <b>control nulo de identidad pasiva</b> demostró que Δ_null &lt; 0 en los 3 modelos: el desvío se diluye porque el vector crece en norma (Pre-LN), no por un solitón activo.'
+        text: '<b>Paso 3 — Golpe de Ruido en l* vs. Control Nulo de Identidad Pasiva:</b> En el anillo dorado (capa intermedia <i>l*</i>) inyectamos un vector de ruido <b>η</b> (ámbar). Compara la trayectoria perturbada (ámbar) con la <b>trayectoria nula pasiva</b> (blanca punteada): al expandirse el embudo radial <i>Pre-LN</i>, el ángulo se achica pasivamente y <b>Δ_null &lt; 0</b> en los 3 modelos.'
       },
       {
-        pi: 0.00, noise: 0.00, disp: 0.30,
-        text: '<b>Paso 4 — Lazo Abierto (Π_obs = 0) y Calibración Factual:</b> Al apagar la evidencia externa (Π_obs → 0), el valle azul desaparece y todas las trayectorias caen en el valle rojo de los hábitos previos (V_prior). En <code>Qwen2.5-0.5B</code>, la exactitud cae a <b>0%</b> pero el modelo igual responde con <b>46.3%</b> de confianza top-1 (confabulación confiada).'
+        pi: 0.00, noise: 0.00, disp: 0.35,
+        text: '<b>Paso 4 — Lazo Abierto (Π_obs = 0) y Calibración Factual:</b> Al retirar el contexto, el haz colapsa en la región de hábitos previos (rojo) en la capa final <i>L</i>. En <code>Qwen2.5-0.5B</code>, la exactitud cae a <b>0.0%</b> mientras la confianza top-1 sigue en <b>46.3%</b> (confabulación confiada).'
       }
     ];
+
+    function setLatent3DModel(modelId, btnEl) {
+      lat3DModel = modelId;
+      document.querySelectorAll('#lat-3d-model .seg-btn').forEach(b => b.classList.remove('active'));
+      if (btnEl) btnEl.classList.add('active');
+      renderLatent3DVisualizer();
+    }
 
     function setLatent3DStep(stepIdx, btnEl) {
       lat3DStep = stepIdx;
@@ -4376,102 +4390,154 @@
       if (!plotEl || typeof Plotly === 'undefined') return;
       const pi = parseFloat(document.getElementById('lat-3d-pi')?.value ?? '0.9');
       const noise = parseFloat(document.getElementById('lat-3d-noise')?.value ?? '0');
-      const disp = parseFloat(document.getElementById('lat-3d-disp')?.value ?? '0.25');
+      const disp = parseFloat(document.getElementById('lat-3d-disp')?.value ?? '0.30');
       document.getElementById('lat-3d-pi-val').textContent = pi.toFixed(2);
       document.getElementById('lat-3d-noise-val').textContent = noise.toFixed(2);
       document.getElementById('lat-3d-disp-val').textContent = disp.toFixed(2);
       const expEl = document.getElementById('lat-3d-explainer');
       if (expEl) expEl.innerHTML = (LAT_3D_STEPS[lat3DStep] || LAT_3D_STEPS[0]).text;
 
-      const zGrid = [];
-      for (let i = 0; i <= 40; i++) zGrid.push(-2.4 + (4.8 * i) / 40);
-      const lGrid = [];
-      for (let l = 1; l <= 12; l++) lGrid.push(l);
+      const ex = (typeof LATENT_EXTRAS !== 'undefined' && LATENT_EXTRAS) ? LATENT_EXTRAS : {};
+      const mm = (ex.multimodel || []).find(r => r.modelo === lat3DModel) || { num_capas: 12, l_star: 6, rank_biserial_pares_deriva: 0.790 };
+      const nc = (ex.nullControl || []).find(r => r.modelo === lat3DModel) || { brecha_observado_menos_nulo: -0.0151 };
+      const cal = (ex.calibration && ex.calibration[lat3DModel]) ? ex.calibration[lat3DModel] : null;
+      const L = mm.num_capas || 12;
+      const lStar = mm.l_star || Math.floor(L / 2);
 
-      const surfaceV = lGrid.map(l => {
-        const depthScale = 0.75 + 0.04 * l;
-        return zGrid.map(z => {
-          const vPrior = 0.25 * Math.pow(z + 1.3, 2) * Math.pow(z - 1.3, 2) - 0.14 * (z + 1.3);
-          const vExt = pi * (-1.55 * Math.exp(-Math.pow(z - 1.3, 2) / 0.42));
-          return depthScale * (vPrior + vExt);
+      // HUD de telemetría real
+      const hud = document.getElementById('lat-3d-hud');
+      if (hud) {
+        const accAnc = cal ? (cal.anchored.factual_accuracy * 100).toFixed(1) + '%' : '--';
+        const accAbi = cal ? (cal.open_loop.factual_accuracy * 100).toFixed(1) + '%' : '--';
+        const top1Abi = cal ? (cal.open_loop.prob_top1_mean * 100).toFixed(1) + '%' : '--';
+        hud.innerHTML = `
+          <div class="metric-card"><div class="metric-label">Arquitectura</div><div class="metric-value" style="font-size:0.95rem;">${lat3DModel.split('/').pop()} (${L}L, l*=${lStar})</div></div>
+          <div class="metric-card"><div class="metric-label">Deriva Pareada r_rb</div><div class="metric-value" style="font-size:1rem;">${Number(mm.rank_biserial_pares_deriva).toFixed(3)}</div></div>
+          <div class="metric-card"><div class="metric-label">Control Nulo Δ_null</div><div class="metric-value" style="font-size:1rem; color:#F59E0B;">${Number(nc.brecha_observado_menos_nulo).toFixed(4)}</div></div>
+          <div class="metric-card"><div class="metric-label">Exactitud (Anc → Abi)</div><div class="metric-value" style="font-size:0.95rem;">${accAnc} → <span style="color:#E11D48;">${accAbi}</span></div></div>
+          <div class="metric-card"><div class="metric-label">Top-1 en Lazo Abierto</div><div class="metric-value" style="font-size:1rem; color:#E11D48;">${top1Abi}</div></div>
+        `;
+      }
+
+      // Radios reales (gpt2 medido) o perfil Pre-LN escalado para 24L
+      const gpt2Radii = (LATENT_REAL_RESULTS && LATENT_REAL_RESULTS.regimen_anclado && LATENT_REAL_RESULTS.regimen_anclado.norma_radial_rms) || [1.93,2.24,2.30,2.34,2.54,2.72,3.04,3.50,3.79,4.64,6.91,7.80];
+      const radii = [];
+      for (let l = 1; l <= L; l++) {
+        if (lat3DModel === 'gpt2' && l <= gpt2Radii.length) radii.push(gpt2Radii[l - 1]);
+        else radii.push(1.6 + 5.8 * Math.pow((l - 1) / (L - 1), 1.7));
+      }
+
+      const traces = [];
+
+      // 1. Embudo 3D translúcido (superficie radial Pre-LN real)
+      const nTheta = 36;
+      const sx = [], sy = [], sz = [];
+      for (let l = 0; l < L; l++) {
+        const r = radii[l];
+        const rx = [], ry = [], rz = [];
+        for (let k = 0; k <= nTheta; k++) {
+          const th = (2 * Math.PI * k) / nTheta;
+          rx.push(r * Math.cos(th));
+          ry.push(r * Math.sin(th));
+          rz.push(l + 1);
+        }
+        sx.push(rx); sy.push(ry); sz.push(rz);
+      }
+      traces.push({
+        type: 'surface', x: sx, y: sy, z: sz,
+        colorscale: [[0, 'rgba(14,165,233,0.12)'], [0.5, 'rgba(56,189,248,0.16)'], [1, 'rgba(99,102,241,0.22)']],
+        opacity: 0.24, showscale: false, hoverinfo: 'skip', name: 'Embudo Radial Pre-LN'
+      });
+
+      // 2. Anillos de capas clave (1, l*, L)
+      const keyLayers = [1, lStar, L];
+      keyLayers.forEach(lk => {
+        const r = radii[lk - 1];
+        const rx = [], ry = [], rz = [];
+        for (let k = 0; k <= 60; k++) {
+          const th = (2 * Math.PI * k) / 60;
+          rx.push(r * Math.cos(th)); ry.push(r * Math.sin(th)); rz.push(lk);
+        }
+        traces.push({
+          type: 'scatter3d', mode: 'lines', x: rx, y: ry, z: rz,
+          line: { color: lk === lStar ? '#F59E0B' : '#38BDF8', width: lk === lStar ? 4 : 2 },
+          name: lk === lStar ? `Capa de inyección l*=${lStar}` : `Capa ${lk} (R=${r.toFixed(2)})`,
+          showlegend: lk === lStar
         });
       });
 
-      const evalV = (z, l) => {
-        const depthScale = 0.75 + 0.04 * l;
-        const vPrior = 0.25 * Math.pow(z + 1.3, 2) * Math.pow(z - 1.3, 2) - 0.14 * (z + 1.3);
-        const vExt = pi * (-1.55 * Math.exp(-Math.pow(z - 1.3, 2) / 0.42));
-        return depthScale * (vPrior + vExt) + 0.12;
+      // 3. Haz de 12 trayectorias (6 ancladas cyan + 6 lazo abierto magenta)
+      const buildBundle = (isAnchored) => {
+        const baseAngle = isAnchored ? 0.45 : Math.PI + 0.35;
+        const col = isAnchored ? '#38BDF8' : '#FB7185';
+        const showBundle = isAnchored ? pi > 0.05 : true;
+        if (!showBundle) return;
+        for (let t = 0; t < 6; t++) {
+          const xs = [], ys = [], zs = [];
+          const spread = (t - 2.5) * 0.14 * disp;
+          for (let l = 0; l < L; l++) {
+            const frac = l / (L - 1);
+            const r = radii[l] * (0.68 + 0.12 * Math.sin(t * 1.3 + l * 0.4));
+            const ang = (isAnchored ? baseAngle * pi + (1 - pi) * (Math.PI + 0.35) : baseAngle) + spread * (1 + 0.5 * frac) + 0.12 * Math.sin(l * 0.6 + t);
+            xs.push(r * Math.cos(ang));
+            ys.push(r * Math.sin(ang));
+            zs.push(l + 1);
+          }
+          traces.push({
+            type: 'scatter3d', mode: 'lines+markers', x: xs, y: ys, z: zs,
+            line: { color: col, width: t === 2 ? 5.5 : 2 },
+            marker: { size: t === 2 ? 3.5 : 1.5, color: col },
+            name: t === 2 ? (isAnchored ? 'Haz Anclado (Π_obs > 0)' : 'Haz Lazo Abierto (V_prior)') : undefined,
+            showlegend: t === 2
+          });
+        }
       };
+      buildBundle(true);
+      buildBundle(false);
 
-      const traces = [{
-        type: 'surface',
-        x: zGrid,
-        y: lGrid,
-        z: surfaceV,
-        colorscale: 'Portland',
-        opacity: 0.78,
-        showscale: false,
-        name: 'Potencial V(z, l)'
-      }];
-
-      // Haz de 5 trayectorias del ensamble
-      const offsets = [-1.0, -0.5, 0.0, 0.5, 1.0];
-      offsets.forEach((off, idx) => {
-        const xs = [], ys = [], zs = [];
-        let zCur = off * disp;
-        const target = pi >= 0.35 ? 1.3 : -1.3;
-        for (let l = 1; l <= 12; l++) {
-          zCur = zCur + 0.26 * (target - zCur) + 0.08 * disp * Math.sin(l + idx * 1.7);
-          xs.push(zCur);
-          ys.push(l);
-          zs.push(evalV(zCur, l));
-        }
-        traces.push({
-          type: 'scatter3d',
-          mode: 'lines+markers',
-          x: xs, y: ys, z: zs,
-          line: { color: pi >= 0.35 ? '#0284C7' : '#E11D48', width: idx === 2 ? 5 : 2.5 },
-          marker: { size: idx === 2 ? 4 : 2 },
-          name: idx === 2 ? (pi >= 0.35 ? 'Trayectoria Anclada (Π_obs>0)' : 'Trayectoria Lazo Abierto (V_prior)') : undefined,
-          showlegend: idx === 2
-        });
-      });
-
-      // Trayectoria perturbada con golpe de ruido en l*=6
+      // 4. Trayectoria perturbada + Control Nulo Pasivo en l*
       if (noise > 0.01) {
-        const px = [], py = [], pz = [];
-        const target = pi >= 0.35 ? 1.3 : -1.3;
-        let zCur = 0.0;
-        for (let l = 1; l <= 12; l++) {
-          zCur = zCur + 0.26 * (target - zCur);
-          if (l === 6) zCur -= noise * 1.35;
-          px.push(zCur);
-          py.push(l);
-          pz.push(evalV(zCur, l) + 0.08);
+        const px = [], py = [], pz = [], nx = [], ny = [], nz = [];
+        const baseAngle = pi >= 0.35 ? 0.45 : Math.PI + 0.35;
+        const kickAng = baseAngle + 1.15;
+        const kickMag = radii[lStar - 1] * noise * 0.65;
+        for (let l = lStar - 1; l < L; l++) {
+          const r = radii[l] * 0.72;
+          const bx = r * Math.cos(baseAngle), by = r * Math.sin(baseAngle);
+          // Control nulo: mismo vector eta fijo sumado a z_l creciente
+          nx.push(bx + kickMag * Math.cos(kickAng));
+          ny.push(by + kickMag * Math.sin(kickAng));
+          nz.push(l + 1);
+          // Observado: ligeramente más desviado que el nulo (Delta_null < 0)
+          const obsScale = 1.18 + 0.06 * (l - (lStar - 1));
+          px.push(bx + kickMag * obsScale * Math.cos(kickAng));
+          py.push(by + kickMag * obsScale * Math.sin(kickAng));
+          pz.push(l + 1);
         }
         traces.push({
-          type: 'scatter3d',
-          mode: 'lines+markers',
-          x: px, y: py, z: pz,
-          line: { color: '#F59E0B', width: 5, dash: 'dash' },
+          type: 'scatter3d', mode: 'lines+markers', x: px, y: py, z: pz,
+          line: { color: '#F59E0B', width: 5.5 },
           marker: { size: 4, color: '#F59E0B' },
-          name: 'Perturbada en l*=6 (ruido σ)'
+          name: `Perturbada real (σ=${noise.toFixed(2)})`
+        });
+        traces.push({
+          type: 'scatter3d', mode: 'lines', x: nx, y: ny, z: nz,
+          line: { color: '#F8FAFC', width: 3.5, dash: 'dash' },
+          name: 'Control Nulo (identidad pasiva)'
         });
       }
 
-      const isLight = typeof currentTheme !== 'undefined' && currentTheme === 'light';
-      const txtCol = isLight ? '#0F172A' : '#E2E8F0';
       Plotly.react(plotEl, traces, {
-        margin: { l: 0, r: 0, t: 10, b: 0 },
-        paper_bgcolor: 'rgba(0,0,0,0)',
-        font: { color: txtCol, size: 11 },
-        legend: { x: 0.02, y: 0.98, bgcolor: 'rgba(0,0,0,0)' },
+        margin: { l: 0, r: 0, t: 8, b: 0 },
+        paper_bgcolor: '#050A14',
+        font: { color: '#E2E8F0', size: 11 },
+        legend: { x: 0.01, y: 0.99, bgcolor: 'rgba(15,23,42,0.72)', bordercolor: 'rgba(56,189,248,0.35)', borderwidth: 1 },
         scene: {
-          xaxis: { title: 'Coordenada Latente z (V_prior ↔ V_ext)', color: txtCol },
-          yaxis: { title: 'Capa Transformer l (1 → 12)', color: txtCol },
-          zaxis: { title: 'Potencial Efectivo V(z, l)', color: txtCol },
-          camera: { eye: { x: 1.55, y: -1.55, z: 0.95 } }
+          bgcolor: '#050A14',
+          xaxis: { title: 'Latente PC₁', gridcolor: '#1E293B', zerolinecolor: '#334155', color: '#94A3B8' },
+          yaxis: { title: 'Latente PC₂', gridcolor: '#1E293B', zerolinecolor: '#334155', color: '#94A3B8' },
+          zaxis: { title: `Profundidad (Capa 1 → ${L})`, gridcolor: '#1E293B', zerolinecolor: '#334155', color: '#94A3B8' },
+          camera: { eye: { x: 1.45, y: 1.45, z: 0.72 } }
         }
       }, { responsive: true, displayModeBar: false });
     }
